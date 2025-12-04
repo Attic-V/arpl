@@ -25,26 +25,27 @@ void parser_detach (struct parser_parser *parser)
 	parser->scanner = NULL;
 }
 
-void parser_displayTokens (struct parser_parser *parser)
+struct ast_ast parser_getAst (struct parser_parser *parser)
 {
-	for (;;) {
-		struct token_token token = scanner_getToken(parser->scanner);
-		printf("%s ", token_getLabel(token.type));
-		switch (token.type) {
-			case token_type_eof:
-				break;
-			case token_type_newline:
-				break;
-			case token_type_number:
-				printf("%d", token.as.number.value);
-				break;
-			case token_type_unexpected:
-				printf("'%c'", token.as.unexpected.c);
-				break;
-		}
-		printf("\n");
-
-		if (token.type == token_type_eof) break;
+	struct token_token token = scanner_getToken(parser->scanner);
+	switch (token.type) {
+	case token_type_newline:
+		return parser_getAst(parser);
+	case token_type_number:
+		return (struct ast_ast){
+			.type = ast_type_number,
+			.as.number.value = token.as.number.value,
+		};
+	case token_type_unexpected:
+		return (struct ast_ast){
+			.type = ast_type_unexpected,
+			.as.unexpected.c = token.as.unexpected.c,
+		};
+	case token_type_eof:
+		return (struct ast_ast){
+			.type = ast_type_empty,
+		};
 	}
+	return (struct ast_ast){0};
 }
 

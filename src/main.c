@@ -21,7 +21,8 @@ int main (int argc, char **argv)
 	scanner_attach(scanner, reader);
 	parser_attach(parser, scanner);
 
-	parser_displayTokens(parser);
+	struct ast_ast ast = parser_getAst(parser);
+	ast_display(ast);
 
 	scanner_detach(scanner);
 	parser_detach(parser);
