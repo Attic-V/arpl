@@ -4,7 +4,6 @@
 enum ast_type {
 	ast_type_empty,
 	ast_type_number,
-	ast_type_unexpected,
 };
 
 struct ast_ast {
@@ -13,9 +12,6 @@ struct ast_ast {
 		struct {
 			int value;
 		} number;
-		struct {
-			char c;
-		} unexpected;
 	} as;
 };
 

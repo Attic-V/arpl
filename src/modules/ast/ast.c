@@ -11,9 +11,6 @@ void ast_display (struct ast_ast ast)
 	case ast_type_number:
 		printf("number %d\n", ast.as.number.value);
 		break;
-	case ast_type_unexpected:
-		printf("unexpected '%c'\n", ast.as.unexpected.c);
-		break;
 	}
 }
 

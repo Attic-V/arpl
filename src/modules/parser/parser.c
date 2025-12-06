@@ -37,10 +37,8 @@ struct ast_ast parser_getAst (struct parser_parser *parser)
 			.as.number.value = token.as.number.value,
 		};
 	case token_type_unexpected:
-		return (struct ast_ast){
-			.type = ast_type_unexpected,
-			.as.unexpected.c = token.as.unexpected.c,
-		};
+		fprintf(stderr, "unexpected '%c'\n", token.as.unexpected.c);
+		return parser_getAst(parser);
 	case token_type_eof:
 		return (struct ast_ast){
 			.type = ast_type_empty,
