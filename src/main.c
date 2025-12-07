@@ -4,6 +4,7 @@
 #include "file.h"
 #include "parser.h"
 #include "scanner.h"
+#include "semantic.h"
 
 int main (int argc, char **argv)
 {
@@ -23,6 +24,7 @@ int main (int argc, char **argv)
 
 	struct ast_ast ast = parser_getAst(parser);
 	ast_display(ast);
+	semantic_analyze(ast);
 
 	scanner_detach(scanner);
 	parser_detach(parser);
