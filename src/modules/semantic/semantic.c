@@ -10,6 +10,10 @@ void semantic_analyze (struct ast_ast ast)
 		break;
 	case ast_type_number:
 		break;
+	case ast_type_unexpected:
+		fprintf(stderr,
+			"unexpected character '%c'\n", ast.as.unexpected.c);
+		break;
 	}
 }
 
