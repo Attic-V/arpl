@@ -33,17 +33,26 @@ struct ast_ast parser_getAst (struct parser_parser *parser)
 		return parser_getAst(parser);
 	case token_type_number:
 		return (struct ast_ast){
-			.type = ast_type_number,
-			.as.number.value = token.as.number.value,
+			.type = ast_type_expression,
+			.as.expression = {
+				.type = ast_expressionType_number,
+				.as.number.value = token.as.number.value,
+			},
 		};
 	case token_type_unexpected:
 		return (struct ast_ast){
-			.type = ast_type_unexpected,
-			.as.unexpected.c = token.as.unexpected.c,
+			.type = ast_type_other,
+			.as.other = {
+				.type = ast_otherType_unexpected,
+				.as.unexpected.c = token.as.unexpected.c,
+			},
 		};
 	case token_type_eof:
 		return (struct ast_ast){
-			.type = ast_type_empty,
+			.type = ast_type_other,
+			.as.other = {
+				.type = ast_otherType_empty,
+			},
 		};
 	}
 	return (struct ast_ast){0};

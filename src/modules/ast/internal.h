@@ -3,5 +3,8 @@
 
 #include "ast.h"
 
+void displayExpression (struct ast_expression expression);
+void displayOther (struct ast_other other);
+
 #endif
 

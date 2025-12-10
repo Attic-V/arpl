@@ -3,5 +3,8 @@
 
 #include "semantic.h"
 
+void analyzeExpression (struct ast_expression expression);
+void analyzeOther (struct ast_other other);
+
 #endif
 
