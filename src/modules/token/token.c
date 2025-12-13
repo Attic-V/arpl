@@ -1,5 +1,7 @@
 #include "internal.h"
 
+#include <stdlib.h>
+
 char *token_getLabel (enum token_type type)
 {
 	switch (type) {
@@ -8,6 +10,6 @@ char *token_getLabel (enum token_type type)
 		case token_type_number: return "number";
 		case token_type_unexpected: return "unexpected";
 	}
-	return "unknown";
+	abort();
 }
 
