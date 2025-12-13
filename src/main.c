@@ -1,10 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "cst.h"
 #include "file.h"
 #include "parser.h"
 #include "scanner.h"
-#include "semantic.h"
 
 int main (int argc, char **argv)
 {
@@ -22,9 +22,9 @@ int main (int argc, char **argv)
 	scanner_attach(scanner, reader);
 	parser_attach(parser, scanner);
 
-	struct ast_ast ast = parser_getAst(parser);
-	ast_display(ast);
-	semantic_analyze(ast);
+	struct cst_cst *cst = parser_getCst(parser);
+	cst_display(cst);
+	cst_destroy(cst);
 
 	scanner_detach(scanner);
 	parser_detach(parser);
