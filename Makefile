@@ -4,8 +4,7 @@ APP_DIR := app
 APP_DIR_APPS := $(wildcard $(APP_DIR)/*)
 
 SRC_DIR := src
-SRC_MOD_DIR := $(SRC_DIR)/modules
-SRC_MOD_DIR_MOD_DIRS := $(wildcard $(SRC_MOD_DIR)/*)
+SRC_DIR_SRC_DIRS := $(wildcard $(SRC_DIR)/*)
 
 BUILD_DIR := build
 BUILD_BIN_DIR := $(BUILD_DIR)/bin
@@ -16,9 +15,9 @@ BUILD_OBJ_APP_DIR := $(BUILD_OBJ_DIR)/app
 BUILD_DEP_DIR := $(BUILD_DIR)/dep
 BUILD_DEP_APP_DIR := $(BUILD_DEP_DIR)/app
 BUILD_OBJ_DIR_OBJS := \
-	$(patsubst $(SRC_MOD_DIR)/%,$(BUILD_OBJ_DIR)/%.o,$(SRC_MOD_DIR_MOD_DIRS))
+	$(patsubst $(SRC_DIR)/%,$(BUILD_OBJ_DIR)/%.o,$(SRC_DIR_SRC_DIRS))
 BUILD_DEP_DIR_DEPS := \
-	$(patsubst $(SRC_MOD_DIR)/%,$(BUILD_DEP_DIR)/%.d,$(SRC_MOD_DIR_MOD_DIRS))
+	$(patsubst $(SRC_DIR)/%,$(BUILD_DEP_DIR)/%.d,$(SRC_DIR_SRC_DIRS))
 
 CC := gcc
 CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
@@ -37,7 +36,7 @@ $(BUILD_OBJ_APP_DIR)/%.o: \
 	@echo "compiling entry point '$*'"
 	@$(CC) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_APP_DIR)/$*.d -c -o $@ $<
 
-$(BUILD_OBJ_DIR)/%.o: $(SRC_MOD_DIR)/%/*.c | $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR)
+$(BUILD_OBJ_DIR)/%.o: $(SRC_DIR)/%/*.c | $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR)
 	@echo "compiling '$*'"
 	@$(CC) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_DIR)/$*.d -c -o $@ $<
 
