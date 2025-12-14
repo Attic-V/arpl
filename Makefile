@@ -8,7 +8,7 @@ LD := gcc
 LDFLAGS :=
 
 CC_CMD = @printf "CC %s\n" "$<"; $(CC) $(CPPFLAGS) $(CFLAGS)
-LD_CMD = @printf "LD %s\n" "$@"; $(LD) $(CFLAGS) $(LDFLAGS)
+LD_CMD = @printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 
 .SECONDARY:
 .PHONY: all clean
