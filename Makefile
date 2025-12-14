@@ -1,6 +1,7 @@
 CC := gcc
 CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
 CPPFLAGS := -MMD -MP -Iinclude
+LD := gcc
 LDFLAGS :=
 
 .SECONDARY:
@@ -29,8 +30,8 @@ all: $(BUILD_BIN_DIR_BINS)
 
 $(BUILD_BIN_DIR)/%: \
 	$(BUILD_OBJ_DIR_OBJS) $(BUILD_OBJ_APP_DIR)/%.o | $(BUILD_BIN_DIR)
-	@echo -n "[LINK] $@ ... "
-	@$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
+	@echo -n "[LD] $@ ... "
+	@$(LD) $(CFLAGS) $(LDFLAGS) $^ -o $@
 	@echo "done"
 
 $(BUILD_OBJ_APP_DIR)/%.o: \
