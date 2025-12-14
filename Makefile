@@ -3,6 +3,7 @@ CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
 CPPFLAGS := -MMD -MP -Iinclude
 LDFLAGS :=
 
+.SECONDARY:
 .PHONY: all clean
 
 APP_DIR := app
@@ -28,25 +29,26 @@ all: $(BUILD_BIN_DIR_BINS)
 
 $(BUILD_BIN_DIR)/%: \
 	$(BUILD_OBJ_DIR_OBJS) $(BUILD_OBJ_APP_DIR)/%.o | $(BUILD_BIN_DIR)
-	@echo "linking '$*'"
+	@echo "linking $@"
 	@$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
 
 $(BUILD_OBJ_APP_DIR)/%.o: \
 	$(APP_DIR)/%.c | $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR)
-	@echo "compiling entry point '$*'"
+	@echo "compiling $<"
 	@$(CC) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_APP_DIR)/$*.d -c -o $@ $<
 
 $(BUILD_OBJ_DIR)/%.o: $(SRC_DIR)/%/*.c | $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR)
-	@echo "compiling '$*'"
+	@echo "compiling $<"
 	@$(CC) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_DIR)/$*.d -c -o $@ $<
 
 $(BUILD_DIR) $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR) \
 $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR) $(BUILD_BIN_DIR):
-	@echo "creating directory '$@'"
+	@echo "creating $@"
 	@mkdir -p $@
 
 clean:
-	@$(RM) -rv $(BUILD_DIR)
+	@echo "removing build artifacts"
+	@$(RM) -r $(BUILD_DIR)
 
 -include $(BUILD_DEP_DIR_DEPS)
 
