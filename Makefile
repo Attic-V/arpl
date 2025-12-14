@@ -1,3 +1,5 @@
+MAKEFLAGS += -j$(shell nproc)
+
 CC := gcc
 CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
 CPPFLAGS := -MMD -MP -Iinclude
@@ -5,7 +7,7 @@ LD := gcc
 LDFLAGS :=
 
 .SECONDARY:
-.PHONY: all clean
+.PHONY: all info clean
 
 APP_DIR := app
 APP_DIR_APPS := $(wildcard $(APP_DIR)/*)
@@ -26,7 +28,11 @@ BUILD_OBJ_DIR_OBJS := \
 BUILD_DEP_DIR_DEPS := \
 	$(patsubst $(SRC_DIR)/%,$(BUILD_DEP_DIR)/%.d,$(SRC_DIR_SRC_DIRS))
 
-all: $(BUILD_BIN_DIR_BINS)
+all: info $(BUILD_BIN_DIR_BINS)
+
+info:
+	@echo "[INFO] building with \
+	$(patsubst -j%,%,$(filter -j%,$(MAKEFLAGS))) jobs"
 
 $(BUILD_BIN_DIR)/%: \
 	$(BUILD_OBJ_DIR_OBJS) $(BUILD_OBJ_APP_DIR)/%.o | $(BUILD_BIN_DIR)
