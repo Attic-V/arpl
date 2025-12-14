@@ -49,7 +49,6 @@ $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR) $(BUILD_BIN_DIR):
 	@mkdir -p $@
 
 clean:
-	@echo "[RM] build artifacts"
 	@$(RM) -r $(BUILD_DIR)
 
 -include $(BUILD_DEP_DIR_DEPS)
