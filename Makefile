@@ -7,8 +7,8 @@ CPPFLAGS := -MMD -MP -Iinclude
 LD := gcc
 LDFLAGS :=
 
-CC_CMD = @printf "CC %s\n" "$<"; $(CC)
-LD_CMD = @printf "LD %s\n" "$@"; $(LD)
+CC_CMD = @printf "CC %s\n" "$<"; $(CC) $(CPPFLAGS) $(CFLAGS)
+LD_CMD = @printf "LD %s\n" "$@"; $(LD) $(CFLAGS) $(LDFLAGS)
 
 .SECONDARY:
 .PHONY: all clean
@@ -36,14 +36,14 @@ all: $(BUILD_BIN_DIR_BINS)
 
 $(BUILD_BIN_DIR)/%: \
 	$(BUILD_OBJ_DIR_OBJS) $(BUILD_OBJ_APP_DIR)/%.o | $(BUILD_BIN_DIR)
-	@$(LD_CMD) $(CFLAGS) $(LDFLAGS) $^ -o $@
+	@$(LD_CMD) $^ -o $@
 
 $(BUILD_OBJ_APP_DIR)/%.o: \
 	$(APP_DIR)/%.c | $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR)
-	@$(CC_CMD) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_APP_DIR)/$*.d -c -o $@ $<
+	@$(CC_CMD) -MF $(BUILD_DEP_APP_DIR)/$*.d -c -o $@ $<
 
 $(BUILD_OBJ_DIR)/%.o: $(SRC_DIR)/%/*.c | $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR)
-	@$(CC_CMD) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_DIR)/$*.d -c -o $@ $<
+	@$(CC_CMD) -MF $(BUILD_DEP_DIR)/$*.d -c -o $@ $<
 
 $(BUILD_DIR) $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR) \
 $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR) $(BUILD_BIN_DIR):
