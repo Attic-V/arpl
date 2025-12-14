@@ -50,7 +50,6 @@ $(BUILD_OBJ_DIR)/%.o: $(SRC_DIR)/%/*.c | $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR)
 
 $(BUILD_DIR) $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR) \
 $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR) $(BUILD_BIN_DIR):
-	@echo "[MKDIR] $@"
 	@mkdir -p $@
 
 clean:
