@@ -7,7 +7,7 @@ LD := gcc
 LDFLAGS :=
 
 .SECONDARY:
-.PHONY: all info clean
+.PHONY: all clean
 
 APP_DIR := app
 APP_DIR_APPS := $(wildcard $(APP_DIR)/*)
@@ -28,11 +28,7 @@ BUILD_OBJ_DIR_OBJS := \
 BUILD_DEP_DIR_DEPS := \
 	$(patsubst $(SRC_DIR)/%,$(BUILD_DEP_DIR)/%.d,$(SRC_DIR_SRC_DIRS))
 
-all: info $(BUILD_BIN_DIR_BINS)
-
-info:
-	@echo "[INFO] building with \
-	$(patsubst -j%,%,$(filter -j%,$(MAKEFLAGS))) jobs"
+all: $(BUILD_BIN_DIR_BINS)
 
 $(BUILD_BIN_DIR)/%: \
 	$(BUILD_OBJ_DIR_OBJS) $(BUILD_OBJ_APP_DIR)/%.o | $(BUILD_BIN_DIR)
