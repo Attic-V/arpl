@@ -31,6 +31,8 @@ BUILD_OBJ_DIR_OBJS := \
 	$(patsubst $(SRC_DIR)/%,$(BUILD_OBJ_DIR)/%.o,$(SRC_DIR_SRC_DIRS))
 BUILD_DEP_DIR_DEPS := \
 	$(patsubst $(SRC_DIR)/%,$(BUILD_DEP_DIR)/%.d,$(SRC_DIR_SRC_DIRS))
+BUILD_DEP_APP_DIR_DEPS := \
+	$(patsubst $(APP_DIR)/%.c,$(BUILD_DEP_APP_DIR)/%.d,$(APP_DIR_APPS))
 
 all: $(BUILD_BIN_DIR_BINS)
 
@@ -53,4 +55,5 @@ clean:
 	@$(RM) -r $(BUILD_DIR)
 
 -include $(BUILD_DEP_DIR_DEPS)
+-include $(BUILD_DEP_APP_DIR_DEPS)
 
