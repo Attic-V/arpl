@@ -14,7 +14,7 @@ LD_CMD = @printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 .PHONY: all clean
 
 APP_DIR := app
-APP_DIR_APPS := $(wildcard $(APP_DIR)/*)
+APP_DIR_APPS := $(wildcard $(APP_DIR)/*.c)
 
 SRC_DIR := src
 SRC_DIR_SRC_DIRS := $(wildcard $(SRC_DIR)/*)
