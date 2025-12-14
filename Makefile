@@ -29,26 +29,31 @@ all: $(BUILD_BIN_DIR_BINS)
 
 $(BUILD_BIN_DIR)/%: \
 	$(BUILD_OBJ_DIR_OBJS) $(BUILD_OBJ_APP_DIR)/%.o | $(BUILD_BIN_DIR)
-	@echo "linking $@"
+	@echo -n "[linking $@ ... "
 	@$(CC) $(CFLAGS) $(LDFLAGS) $^ -o $@
+	@echo "done]"
 
 $(BUILD_OBJ_APP_DIR)/%.o: \
 	$(APP_DIR)/%.c | $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR)
-	@echo "compiling $<"
+	@echo -n "[compiling $< ... "
 	@$(CC) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_APP_DIR)/$*.d -c -o $@ $<
+	@echo "done]"
 
 $(BUILD_OBJ_DIR)/%.o: $(SRC_DIR)/%/*.c | $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR)
-	@echo "compiling $<"
+	@echo -n "[compiling $< ... "
 	@$(CC) $(CPPFLAGS) $(CFLAGS) -MF $(BUILD_DEP_DIR)/$*.d -c -o $@ $<
+	@echo "done]"
 
 $(BUILD_DIR) $(BUILD_OBJ_DIR) $(BUILD_DEP_DIR) \
 $(BUILD_OBJ_APP_DIR) $(BUILD_DEP_APP_DIR) $(BUILD_BIN_DIR):
-	@echo "creating $@"
+	@echo -n "[creating $@ ... "
 	@mkdir -p $@
+	@echo "done]"
 
 clean:
-	@echo "removing build artifacts"
+	@echo -n "[removing build artifacts ... "
 	@$(RM) -r $(BUILD_DIR)
+	@echo "done]"
 
 -include $(BUILD_DEP_DIR_DEPS)
 
