@@ -1,3 +1,8 @@
+CC := gcc
+CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
+CPPFLAGS := -MMD -MP -Iinclude
+LDFLAGS :=
+
 .PHONY: all clean
 
 APP_DIR := app
@@ -18,11 +23,6 @@ BUILD_OBJ_DIR_OBJS := \
 	$(patsubst $(SRC_DIR)/%,$(BUILD_OBJ_DIR)/%.o,$(SRC_DIR_SRC_DIRS))
 BUILD_DEP_DIR_DEPS := \
 	$(patsubst $(SRC_DIR)/%,$(BUILD_DEP_DIR)/%.d,$(SRC_DIR_SRC_DIRS))
-
-CC := gcc
-CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
-CPPFLAGS := -MMD -MP -Iinclude
-LDFLAGS :=
 
 all: $(BUILD_BIN_DIR_BINS)
 
