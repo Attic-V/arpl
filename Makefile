@@ -22,8 +22,9 @@ AR_CMD = printf "AR %s\n" "$@"; $(AR) $(ARFLAGS)
 BUILD_DIR := build
 BUILD_LIB_DIR := $(BUILD_DIR)/lib
 
-INCLUDE_DIR_PUBLIC := public
-INCLUDE_DIR_PRIVATE := private
+INCLUDE_DIR := include
+PUBLIC_DIR := $(INCLUDE_DIR)/public
+PRIVATE_DIR := $(INCLUDE_DIR)/private
 
 SRC_DIR := src
 LIB_DIR := lib
@@ -43,7 +44,7 @@ LIB_DEPS := $(patsubst $(LIB_DIR)/%,$(DEP_DIR)/%.d,$(LIBS))
 
 BUILD_LIBS := $(patsubst $(LIB_DIR)/%,$(BUILD_LIB_DIR)/%.a,$(LIBS))
 
-CPPFLAGS += $(patsubst %,-I%/$(INCLUDE_DIR_PUBLIC),$(LIBS))
+CPPFLAGS += $(patsubst %,-I%/$(PUBLIC_DIR),$(LIBS))
 
 all: $(BINS)
 
@@ -57,8 +58,7 @@ $(BUILD_LIB_DIR)/%.a: $(OBJ_DIR)/%.o | $(BUILD_LIB_DIR)
 	$(AR_CMD) $@ $^
 
 $(OBJ_DIR)/%.o: $(LIB_DIR)/%/*.c | $(OBJ_DIR) $(DEP_DIR)
-	$(CC_CMD) -MF $(DEP_DIR)/$*.d -c -o $@ $< \
-		-I$(LIB_DIR)/$*/$(INCLUDE_DIR_PRIVATE)
+	$(CC_CMD) -MF $(DEP_DIR)/$*.d -c -o $@ $< -I$(LIB_DIR)/$*/$(PRIVATE_DIR)
 
 $(BUILD_DIR) $(OBJ_DIR) $(DEP_DIR) $(BIN_DIR) \
 $(BUILD_LIB_DIR) $(SRC_OBJ_DIR) $(SRC_DEP_DIR):
