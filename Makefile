@@ -3,7 +3,7 @@ MAKEFLAGS += -s
 
 CC := gcc
 CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
-CPPFLAGS := -Iinclude
+CPPFLAGS :=
 DEPFLAGS := -MMD -MP
 
 LD := gcc
@@ -39,6 +39,8 @@ SRC_DEPS := $(patsubst $(SRC_DIR)/%.c,$(SRC_DEP_DIR)/%.d,$(SRCS))
 LIB_DEPS := $(patsubst $(LIB_DIR)/%,$(DEP_DIR)/%.d,$(LIBS))
 
 BUILD_LIBS := $(patsubst $(LIB_DIR)/%,$(BUILD_LIB_DIR)/%.a,$(LIBS))
+
+CPPFLAGS += $(patsubst %,-I%/include,$(LIBS))
 
 all: $(BINS)
 
