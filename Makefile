@@ -3,13 +3,14 @@ MAKEFLAGS += -s
 
 CC := gcc
 CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
-CPPFLAGS := -MMD -MP -Iinclude
+CPPFLAGS := -Iinclude
+DEPFLAGS := -MMD -MP
 LD := gcc
 LDFLAGS :=
 AR := ar
 ARFLAGS := rcs
 
-CC_CMD = printf "CC %s\n" "$<"; $(CC) $(CPPFLAGS) $(CFLAGS)
+CC_CMD = printf "CC %s\n" "$<"; $(CC) $(CPPFLAGS) $(CFLAGS) $(DEPFLAGS)
 LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 AR_CMD = printf "AR %s\n" "$@"; $(AR) $(ARFLAGS)
 
