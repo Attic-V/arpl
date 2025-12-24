@@ -17,7 +17,7 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 
 OUT_DIR := out
 
-PUBLIC_DIR := public
+API_DIR := api
 PRIVATE_DIR := private
 
 ENT_DIR := ent
@@ -37,7 +37,7 @@ OUT_DIRS := $(foreach lib,$(LIBS),$(LIB_DIR)/$(lib)/$(OUT_DIR))
 
 ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/%.d,$(ENTS))
 
-CPPFLAGS += $(patsubst %,-I%/$(PUBLIC_DIR),$(LIB_DIRS))
+CPPFLAGS += $(patsubst %,-I%/$(API_DIR),$(LIB_DIRS))
 
 all: $(BINS)
 
