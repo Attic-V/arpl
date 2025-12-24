@@ -57,7 +57,7 @@ $(SRC_OBJ_DIR)/%.o: $(SRC_DIR)/%.c | $(SRC_OBJ_DIR) $(SRC_DEP_DIR)
 $(BUILD_LIB_DIR)/%.a: $(OBJ_DIR)/%.o | $(BUILD_LIB_DIR)
 	$(AR_CMD) $@ $^
 
-$(OBJ_DIR)/%.o: $(LIB_DIR)/%/*.c | $(OBJ_DIR) $(DEP_DIR)
+$(OBJ_DIR)/%.o: $(LIB_DIR)/%/$(SRC_DIR)/*.c | $(OBJ_DIR) $(DEP_DIR)
 	$(CC_CMD) -MF $(DEP_DIR)/$*.d -c -o $@ $< -I$(LIB_DIR)/$*/$(PRIVATE_DIR)
 
 $(BUILD_DIR) $(OBJ_DIR) $(DEP_DIR) $(BIN_DIR) \
