@@ -9,12 +9,8 @@ DEPFLAGS := -MMD -MP
 LD := gcc
 LDFLAGS :=
 
-AR := ar
-ARFLAGS := rcs
-
 CC_CMD = printf "CC %s\n" "$<"; $(CC) $(CPPFLAGS) $(CFLAGS) $(DEPFLAGS)
 LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
-AR_CMD = printf "AR %s\n" "$@"; $(AR) $(ARFLAGS)
 
 .SECONDARY:
 .PHONY: all clean
@@ -39,24 +35,20 @@ ENT_DEP_DIR := $(DEP_DIR)/$(ENT_DIR)
 ENTS := $(wildcard $(ENT_DIR)/*.c)
 LIBS := $(wildcard $(LIB_DIR)/*)
 BINS := $(patsubst $(ENT_DIR)/%.c,$(BIN_DIR)/%,$(ENTS))
+OBJS := $(patsubst $(LIB_DIR)/%,$(OBJ_DIR)/%.o,$(LIBS))
 
 ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(ENT_DEP_DIR)/%.d,$(ENTS))
 LIB_DEPS := $(patsubst $(LIB_DIR)/%,$(DEP_DIR)/%.d,$(LIBS))
-
-BUILD_LIBS := $(patsubst $(LIB_DIR)/%,$(BUILD_LIB_DIR)/%.a,$(LIBS))
 
 CPPFLAGS += $(patsubst %,-I%/$(PUBLIC_DIR),$(LIBS))
 
 all: $(BINS)
 
-$(BIN_DIR)/%: $(ENT_OBJ_DIR)/%.o $(BUILD_LIBS) | $(BIN_DIR)
+$(BIN_DIR)/%: $(ENT_OBJ_DIR)/%.o $(OBJS) | $(BIN_DIR)
 	$(LD_CMD) $^ -o $@
 
 $(ENT_OBJ_DIR)/%.o: $(ENT_DIR)/%.c | $(ENT_OBJ_DIR) $(ENT_DEP_DIR)
 	$(CC_CMD) -MF $(ENT_DEP_DIR)/$*.d -c -o $@ $<
-
-$(BUILD_LIB_DIR)/%.a: $(OBJ_DIR)/%.o | $(BUILD_LIB_DIR)
-	$(AR_CMD) $@ $^
 
 $(OBJ_DIR)/%.o: $(LIB_DIR)/%/$(SRC_DIR)/*.c | $(OBJ_DIR) $(DEP_DIR)
 	$(CC_CMD) -MF $(DEP_DIR)/$*.d -c -o $@ $< -I$(LIB_DIR)/$*/$(PRIVATE_DIR)
