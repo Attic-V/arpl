@@ -29,32 +29,28 @@ OBJ_DIR := $(BUILD_DIR)/obj
 DEP_DIR := $(BUILD_DIR)/dep
 BIN_DIR := $(BUILD_DIR)/bin
 
-ENT_OBJ_DIR := $(OBJ_DIR)/$(ENT_DIR)
-ENT_DEP_DIR := $(DEP_DIR)/$(ENT_DIR)
-
 ENTS := $(wildcard $(ENT_DIR)/*.c)
 LIBS := $(wildcard $(LIB_DIR)/*)
 BINS := $(patsubst $(ENT_DIR)/%.c,$(BIN_DIR)/%,$(ENTS))
 OBJS := $(patsubst $(LIB_DIR)/%,$(OBJ_DIR)/%.o,$(LIBS))
 
-ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(ENT_DEP_DIR)/%.d,$(ENTS))
+ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(BIN_DIR)/%.d,$(ENTS))
 LIB_DEPS := $(patsubst $(LIB_DIR)/%,$(DEP_DIR)/%.d,$(LIBS))
 
 CPPFLAGS += $(patsubst %,-I%/$(PUBLIC_DIR),$(LIBS))
 
 all: $(BINS)
 
-$(BIN_DIR)/%: $(ENT_OBJ_DIR)/%.o $(OBJS) | $(BIN_DIR)
+$(BIN_DIR)/%: $(BIN_DIR)/%.o $(OBJS) | $(BIN_DIR)
 	$(LD_CMD) $^ -o $@
 
-$(ENT_OBJ_DIR)/%.o: $(ENT_DIR)/%.c | $(ENT_OBJ_DIR) $(ENT_DEP_DIR)
-	$(CC_CMD) -MF $(ENT_DEP_DIR)/$*.d -c -o $@ $<
+$(BIN_DIR)/%.o: $(ENT_DIR)/%.c | $(BIN_DIR)
+	$(CC_CMD) -MF $(BIN_DIR)/$*.d -c -o $@ $<
 
 $(OBJ_DIR)/%.o: $(LIB_DIR)/%/$(SRC_DIR)/*.c | $(OBJ_DIR) $(DEP_DIR)
 	$(CC_CMD) -MF $(DEP_DIR)/$*.d -c -o $@ $< -I$(LIB_DIR)/$*/$(PRIVATE_DIR)
 
-$(BUILD_DIR) $(OBJ_DIR) $(DEP_DIR) $(BIN_DIR) \
-$(BUILD_LIB_DIR) $(ENT_OBJ_DIR) $(ENT_DEP_DIR):
+$(BUILD_DIR) $(OBJ_DIR) $(DEP_DIR) $(BIN_DIR) $(BUILD_LIB_DIR):
 	mkdir -p $@
 
 clean:
