@@ -16,7 +16,6 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 .PHONY: all clean
 
 BUILD_DIR := build
-BUILD_LIB_DIR := $(BUILD_DIR)/lib
 
 INCLUDE_DIR := include
 PUBLIC_DIR := $(INCLUDE_DIR)/public
@@ -25,36 +24,45 @@ PRIVATE_DIR := $(INCLUDE_DIR)/private
 ENT_DIR := ent
 SRC_DIR := src
 LIB_DIR := lib
-OBJ_DIR := $(BUILD_DIR)/obj
-DEP_DIR := $(BUILD_DIR)/dep
-BIN_DIR := $(BUILD_DIR)/bin
+
+LIB_DIRS := $(wildcard $(LIB_DIR)/*)
 
 ENTS := $(wildcard $(ENT_DIR)/*.c)
-LIBS := $(wildcard $(LIB_DIR)/*)
-BINS := $(patsubst $(ENT_DIR)/%.c,$(BIN_DIR)/%,$(ENTS))
-OBJS := $(patsubst $(LIB_DIR)/%,$(OBJ_DIR)/%.o,$(LIBS))
+LIBS := $(subst $(LIB_DIR)/,,$(LIB_DIRS))
+BINS := $(patsubst $(ENT_DIR)/%.c,$(BUILD_DIR)/%,$(ENTS))
 
-ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(BIN_DIR)/%.d,$(ENTS))
-LIB_DEPS := $(patsubst $(LIB_DIR)/%,$(DEP_DIR)/%.d,$(LIBS))
+OBJS := $(foreach lib,$(LIBS),$(LIB_DIR)/$(lib)/$(BUILD_DIR)/$(lib).o)
+DEPS := $(OBJS:.o=.d)
 
-CPPFLAGS += $(patsubst %,-I%/$(PUBLIC_DIR),$(LIBS))
+BUILD_DIRS := $(foreach lib,$(LIBS),$(LIB_DIR)/$(lib)/$(BUILD_DIR))
+
+ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(BUILD_DIR)/%.d,$(ENTS))
+
+CPPFLAGS += $(patsubst %,-I%/$(PUBLIC_DIR),$(LIB_DIRS))
 
 all: $(BINS)
 
-$(BIN_DIR)/%: $(BIN_DIR)/%.o $(OBJS) | $(BIN_DIR)
+$(BUILD_DIR)/%: $(BUILD_DIR)/%.o $(OBJS) | $(BUILD_DIR)
 	$(LD_CMD) $^ -o $@
 
-$(BIN_DIR)/%.o: $(ENT_DIR)/%.c | $(BIN_DIR)
-	$(CC_CMD) -MF $(BIN_DIR)/$*.d -c -o $@ $<
+$(BUILD_DIR)/%.o: $(ENT_DIR)/%.c | $(BUILD_DIR)
+	$(CC_CMD) -MF $(BUILD_DIR)/$*.d -c -o $@ $<
 
-$(OBJ_DIR)/%.o: $(LIB_DIR)/%/$(SRC_DIR)/*.c | $(OBJ_DIR) $(DEP_DIR)
-	$(CC_CMD) -MF $(DEP_DIR)/$*.d -c -o $@ $< -I$(LIB_DIR)/$*/$(PRIVATE_DIR)
+define OBJ-RULE
+$(LIB_DIR)/$(1)/$(BUILD_DIR)/$(1).o: \
+$(LIB_DIR)/$(1)/$(SRC_DIR)/$(1).c | $(LIB_DIR)/$(1)/$(BUILD_DIR)
+	$$(CC_CMD) -MF $(LIB_DIR)/$(1)/$(BUILD_DIR)/$(1).d -c -o $$@ $$< \
+	-I$(LIB_DIR)/$(1)/$(PRIVATE_DIR)
+endef
 
-$(BUILD_DIR) $(OBJ_DIR) $(DEP_DIR) $(BIN_DIR) $(BUILD_LIB_DIR):
+$(foreach lib,$(LIBS),$(eval $(call OBJ-RULE,$(lib))))
+
+$(BUILD_DIR) $(BUILD_DIRS):
 	mkdir -p $@
 
 clean:
 	$(RM) -r $(BUILD_DIR)
+	$(RM) -r $(foreach lib,$(LIBS),lib/$(lib)/build)
 
 -include $(ENT_DEPS)
--include $(LIB_DEPS)
+-include $(DEPS)
