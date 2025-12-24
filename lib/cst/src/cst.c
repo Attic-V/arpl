@@ -62,23 +62,3 @@ void cst_display (struct cst_cst *cst)
 {
 	cst->vtable->display(cst);
 }
-
-bool cst_isEmpty (struct cst_cst *cst)
-{
-	return cst->vtable == &emptyVtable;
-}
-
-bool cst_isNewline (struct cst_cst *cst)
-{
-	return cst->vtable == &newlineVtable;
-}
-
-bool cst_isNumber (struct cst_cst *cst)
-{
-	return cst->vtable == &numberVtable;
-}
-
-bool cst_isUnexpected (struct cst_cst *cst)
-{
-	return cst->vtable == &unexpectedVtable;
-}
