@@ -30,7 +30,8 @@ ENTS := $(wildcard $(ENT_DIR)/*.c)
 LIBS := $(subst $(LIB_DIR)/,,$(LIB_DIRS))
 BINS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/%,$(ENTS))
 
-OBJS := $(foreach lib,$(LIBS),$(LIB_DIR)/$(lib)/$(OUT_DIR)/$(lib).o)
+SRCS := $(wildcard $(LIB_DIR)/*/$(SRC_DIR)/*.c)
+OBJS := $(subst $(SRC_DIR),$(OUT_DIR),$(SRCS:.c=.o))
 DEPS := $(OBJS:.o=.d)
 
 OUT_DIRS := $(foreach lib,$(LIBS),$(LIB_DIR)/$(lib)/$(OUT_DIR))
@@ -48,9 +49,9 @@ $(OUT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)
 	$(CC_CMD) -MF $(OUT_DIR)/$*.d -c -o $@ $<
 
 define OBJ-RULE
-$(LIB_DIR)/$(1)/$(OUT_DIR)/$(1).o: \
-$(LIB_DIR)/$(1)/$(SRC_DIR)/$(1).c | $(LIB_DIR)/$(1)/$(OUT_DIR)
-	$$(CC_CMD) -MF $(LIB_DIR)/$(1)/$(OUT_DIR)/$(1).d -c -o $$@ $$< \
+$(LIB_DIR)/$(1)/$(OUT_DIR)/%.o: \
+$(LIB_DIR)/$(1)/$(SRC_DIR)/%.c | $(LIB_DIR)/$(1)/$(OUT_DIR)
+	$$(CC_CMD) -MF $(LIB_DIR)/$(1)/$(OUT_DIR)/$$*.d -c -o $$@ $$< \
 	-I$(LIB_DIR)/$(1)/$(PRIVATE_DIR)
 endef
 
