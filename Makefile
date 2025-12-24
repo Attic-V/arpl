@@ -17,9 +17,8 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 
 OUT_DIR := out
 
-INCLUDE_DIR := include
-PUBLIC_DIR := $(INCLUDE_DIR)/public
-PRIVATE_DIR := $(INCLUDE_DIR)/private
+PUBLIC_DIR := public
+PRIVATE_DIR := private
 
 ENT_DIR := ent
 SRC_DIR := src
