@@ -36,17 +36,17 @@ DEPS := $(OBJS:.o=.d)
 
 OUT_DIRS := $(foreach mod,$(MODS),$(MOD_DIR)/$(mod)/$(OUT_DIR))
 
-ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/%.d,$(ENTS))
+ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/$(ENT_DIR)/%.d,$(ENTS))
 
 CPPFLAGS += $(patsubst %,-I%/$(API_DIR),$(MOD_DIRS))
 
 all: $(BINS)
 
-$(OUT_DIR)/%: $(OUT_DIR)/%.o $(OBJS) | $(OUT_DIR)
+$(OUT_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(OBJS) | $(OUT_DIR)
 	$(LD_CMD) $^ -o $@
 
-$(OUT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)
-	$(CC_CMD) -MF $(OUT_DIR)/$*.d -c -o $@ $<
+$(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
+	$(CC_CMD) -c -o $@ $<
 
 define OBJ-RULE
 $(MOD_DIR)/$(1)/$(OUT_DIR)/%.o: \
@@ -57,7 +57,7 @@ endef
 
 $(foreach mod,$(MODS),$(eval $(call OBJ-RULE,$(mod))))
 
-$(OUT_DIR) $(OUT_DIRS):
+$(OUT_DIR) $(OUT_DIRS) $(OUT_DIR)/$(ENT_DIR):
 	mkdir -p $@
 
 clean:
