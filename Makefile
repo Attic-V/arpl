@@ -22,23 +22,23 @@ PRIVATE_DIR := private
 
 ENT_DIR := ent
 SRC_DIR := src
-LIB_DIR := lib
+MOD_DIR := mod
 
-LIB_DIRS := $(wildcard $(LIB_DIR)/*)
+MOD_DIRS := $(wildcard $(MOD_DIR)/*)
 
 ENTS := $(wildcard $(ENT_DIR)/*.c)
-LIBS := $(subst $(LIB_DIR)/,,$(LIB_DIRS))
+MODS := $(subst $(MOD_DIR)/,,$(MOD_DIRS))
 BINS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/%,$(ENTS))
 
-SRCS := $(wildcard $(LIB_DIR)/*/$(SRC_DIR)/*.c)
+SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
 OBJS := $(subst $(SRC_DIR),$(OUT_DIR),$(SRCS:.c=.o))
 DEPS := $(OBJS:.o=.d)
 
-OUT_DIRS := $(foreach lib,$(LIBS),$(LIB_DIR)/$(lib)/$(OUT_DIR))
+OUT_DIRS := $(foreach mod,$(MODS),$(MOD_DIR)/$(mod)/$(OUT_DIR))
 
 ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/%.d,$(ENTS))
 
-CPPFLAGS += $(patsubst %,-I%/$(API_DIR),$(LIB_DIRS))
+CPPFLAGS += $(patsubst %,-I%/$(API_DIR),$(MOD_DIRS))
 
 all: $(BINS)
 
@@ -49,20 +49,20 @@ $(OUT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)
 	$(CC_CMD) -MF $(OUT_DIR)/$*.d -c -o $@ $<
 
 define OBJ-RULE
-$(LIB_DIR)/$(1)/$(OUT_DIR)/%.o: \
-$(LIB_DIR)/$(1)/$(SRC_DIR)/%.c | $(LIB_DIR)/$(1)/$(OUT_DIR)
-	$$(CC_CMD) -MF $(LIB_DIR)/$(1)/$(OUT_DIR)/$$*.d -c -o $$@ $$< \
-	-I$(LIB_DIR)/$(1)/$(PRIVATE_DIR)
+$(MOD_DIR)/$(1)/$(OUT_DIR)/%.o: \
+$(MOD_DIR)/$(1)/$(SRC_DIR)/%.c | $(MOD_DIR)/$(1)/$(OUT_DIR)
+	$$(CC_CMD) -MF $(MOD_DIR)/$(1)/$(OUT_DIR)/$$*.d -c -o $$@ $$< \
+	-I$(MOD_DIR)/$(1)/$(PRIVATE_DIR)
 endef
 
-$(foreach lib,$(LIBS),$(eval $(call OBJ-RULE,$(lib))))
+$(foreach mod,$(MODS),$(eval $(call OBJ-RULE,$(mod))))
 
 $(OUT_DIR) $(OUT_DIRS):
 	mkdir -p $@
 
 clean:
 	$(RM) -r $(OUT_DIR)
-	$(RM) -r $(foreach lib,$(LIBS),$(LIB_DIR)/$(lib)/$(OUT_DIR))
+	$(RM) -r $(foreach mod,$(MODS),$(MOD_DIR)/$(mod)/$(OUT_DIR))
 
 -include $(ENT_DEPS)
 -include $(DEPS)
