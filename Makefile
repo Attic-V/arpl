@@ -18,7 +18,7 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 OUT_DIR := out
 
 API_DIR := api
-PRIVATE_DIR := private
+INT_DIR := int
 
 ENT_DIR := ent
 SRC_DIR := src
@@ -52,7 +52,7 @@ define OBJ-RULE
 $(MOD_DIR)/$(1)/$(OUT_DIR)/%.o: \
 $(MOD_DIR)/$(1)/$(SRC_DIR)/%.c | $(MOD_DIR)/$(1)/$(OUT_DIR)
 	$$(CC_CMD) -MF $(MOD_DIR)/$(1)/$(OUT_DIR)/$$*.d -c -o $$@ $$< \
-	-I$(MOD_DIR)/$(1)/$(PRIVATE_DIR)
+	-I$(MOD_DIR)/$(1)/$(INT_DIR)
 endef
 
 $(foreach mod,$(MODS),$(eval $(call OBJ-RULE,$(mod))))
