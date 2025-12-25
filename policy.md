@@ -52,6 +52,9 @@ into M(N) then we would consider A to have Level 2 access to B.
 
 ## Rules
 
+All modules are considered to have **Level 0** access to all other modules
+unless stated otherwise below.
+
 - **Parent to Child**\
 Parents may access children at **Level 2.**\
 A parent can call a child's public API and manage its objects.
