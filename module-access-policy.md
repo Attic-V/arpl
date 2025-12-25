@@ -59,12 +59,7 @@ unless stated otherwise below.
 Parents may access children at **Level 2.**\
 A parent can call a child's public API and manage its objects.
 
-- **Child to Parent**\
-Children may access their parent at **Level 1.**\
-A child can see types or interfaces defined by the parent but cannot
-directly invoke functions or instantiate objects.
-
 - **Sibling to Sibling**\
 Siblings may access each other at **Level 1.**\
-Siblings can see each other's types but cannot invoke functions or
-instantiate objects.
+Siblings can see each other's types and prototypes but cannot invoke or
+instantiate each other's functions or objects.
