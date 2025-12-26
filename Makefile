@@ -50,13 +50,11 @@ $(OUT_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(OBJS) | $(OUT_DIR)
 $(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
 	$(CC_CMD) -c -o $@ $<
 
-define OBJ-RULE
-$(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: \
-$(MOD_DIR)/$(1)/$(SRC_DIR)/%.c | $(OUT_DIR)/$(MOD_DIR)/$(1)
-	$$(CC_CMD) -c -o $$@ $$< -I$(MOD_DIR)/$(1)/$(INT_DIR)
-endef
-
-$(foreach mod,$(MODS),$(eval $(call OBJ-RULE,$(mod))))
+$(foreach mod,$(MODS),$(eval \
+	$(OUT_DIR)/$(MOD_DIR)/$(mod)/%.o: \
+	$(MOD_DIR)/$(mod)/$(SRC_DIR)/%.c | $(OUT_DIR)/$(MOD_DIR)/$(mod) ; \
+		$$(CC_CMD) -c -o $$@ $$< -I$(MOD_DIR)/$(mod)/$(INT_DIR) \
+))
 
 $(OUT_DIRS):
 	mkdir -p $@
