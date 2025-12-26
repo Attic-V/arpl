@@ -1,5 +1,5 @@
-#ifndef CST_H
-#define CST_H
+#ifndef CST_API_H
+#define CST_API_H
 
 struct cst_cst;
 

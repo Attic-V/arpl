@@ -1,5 +1,5 @@
-#ifndef FILE_H
-#define FILE_H
+#ifndef FILE_API_H
+#define FILE_API_H
 
 struct file_reader;
 
