@@ -10,5 +10,12 @@ void cst_destroy (struct cst_cst *cst)
 
 void cst_display (struct cst_cst *cst)
 {
-	cst->vtable->display(cst);
+	char *buf = cst_format(cst);
+	puts(buf);
+	free(buf);
+}
+
+char *cst_format (struct cst_cst *cst)
+{
+	return cst->vtable->format(cst);
 }

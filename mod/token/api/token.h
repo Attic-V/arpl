@@ -9,6 +9,7 @@ struct token_token *token_createNumber (int value);
 struct token_token *token_createUnexpected (char c);
 
 void token_destroy (struct token_token *token);
+char *token_format (struct token_token *token);
 
 bool token_isEof (struct token_token *token);
 bool token_isNewline (struct token_token *token);

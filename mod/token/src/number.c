@@ -1,5 +1,6 @@
 #include "internal.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 struct number {
@@ -12,8 +13,22 @@ static void destroy (struct token_token *self)
 	free(self);
 }
 
+static char *format (struct token_token *self)
+{
+	struct number *this = (struct number *)self;
+
+	char *format = "number %d";
+	int len = snprintf(NULL, 0, format, this->value);
+
+	char *buf = malloc(len + 1);
+	sprintf(buf, format, this->value);
+
+	return buf;
+}
+
 static struct vtable vtable = {
 	.destroy = destroy,
+	.format = format,
 };
 
 struct token_token *token_createNumber (int value)

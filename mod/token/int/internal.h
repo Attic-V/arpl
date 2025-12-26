@@ -5,6 +5,7 @@
 
 struct vtable {
 	void (*destroy)(struct token_token *self);
+	char *(*format)(struct token_token *self);
 };
 
 struct token_token {

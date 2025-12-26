@@ -5,7 +5,7 @@
 
 struct vtable {
 	void (*destroy)(struct cst_cst *self);
-	void (*display)(struct cst_cst *self);
+	char *(*format)(struct cst_cst *self);
 };
 
 struct cst_cst {
