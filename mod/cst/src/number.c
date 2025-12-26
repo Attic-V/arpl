@@ -8,21 +8,18 @@ struct number {
 	int value;
 };
 
-void numberDestroy (struct cst_cst *self);
-void numberDisplay (struct cst_cst *self);
-
-void numberDestroy (struct cst_cst *self)
+static void numberDestroy (struct cst_cst *self)
 {
 	free(self);
 }
 
-void numberDisplay (struct cst_cst *self)
+static void numberDisplay (struct cst_cst *self)
 {
 	struct number *this = (struct number *)self;
 	printf("<number> %d\n", this->value);
 }
 
-struct vtable numberVtable = {
+static struct vtable numberVtable = {
 	.destroy = numberDestroy,
 	.display = numberDisplay,
 };

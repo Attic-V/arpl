@@ -8,10 +8,18 @@ struct unexpected {
 	char c;
 };
 
-void unexpectedDestroy (struct cst_cst *self);
-void unexpectedDisplay (struct cst_cst *self);
+static void unexpectedDestroy (struct cst_cst *self)
+{
+	free(self);
+}
 
-struct vtable unexpectedVtable = {
+static void unexpectedDisplay (struct cst_cst *self)
+{
+	struct unexpected *this = (struct unexpected *)self;
+	printf("<unexpected> %c\n", this->c);
+}
+
+static struct vtable unexpectedVtable = {
 	.destroy = unexpectedDestroy,
 	.display = unexpectedDisplay,
 };
@@ -22,15 +30,4 @@ struct cst_cst *cst_createUnexpected (char c)
 	this->base.vtable = &unexpectedVtable;
 	this->c = c;
 	return (struct cst_cst *)this;
-}
-
-void unexpectedDestroy (struct cst_cst *self)
-{
-	free(self);
-}
-
-void unexpectedDisplay (struct cst_cst *self)
-{
-	struct unexpected *this = (struct unexpected *)self;
-	printf("<unexpected> %c\n", this->c);
 }
