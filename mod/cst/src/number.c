@@ -1,7 +1,15 @@
-#include "internal_number.h"
+#include "internal.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+
+struct number {
+	struct cst_cst base;
+	int value;
+};
+
+void numberDestroy (struct cst_cst *self);
+void numberDisplay (struct cst_cst *self);
 
 void numberDestroy (struct cst_cst *self)
 {

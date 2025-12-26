@@ -1,7 +1,15 @@
-#include "internal_unexpected.h"
+#include "internal.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+
+struct unexpected {
+	struct cst_cst base;
+	char c;
+};
+
+void unexpectedDestroy (struct cst_cst *self);
+void unexpectedDisplay (struct cst_cst *self);
 
 struct vtable unexpectedVtable = {
 	.destroy = unexpectedDestroy,

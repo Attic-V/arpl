@@ -1,7 +1,14 @@
-#include "internal_newline.h"
+#include "internal.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+
+struct newline {
+	struct cst_cst base;
+};
+
+void newlineDestroy (struct cst_cst *self);
+void newlineDisplay (struct cst_cst *self);
 
 struct vtable newlineVtable = {
 	.destroy = newlineDestroy,

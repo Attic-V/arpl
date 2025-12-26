@@ -1,7 +1,14 @@
-#include "internal_empty.h"
+#include "internal.h"
 
 #include <stdio.h>
 #include <stdlib.h>
+
+struct empty {
+	struct cst_cst base;
+};
+
+void emptyDestroy (struct cst_cst *self);
+void emptyDisplay (struct cst_cst *self);
 
 struct vtable emptyVtable = {
 	.destroy = emptyDestroy,
