@@ -22,25 +22,31 @@ API_DIR := api
 INT_DIR := int
 SRC_DIR := src
 
+BIN_DIR := bin
 OUT_DIR := out
 
-ENTS := $(wildcard $(ENT_DIR)/*.c)
+ENTS := $(basename $(notdir $(wildcard $(ENT_DIR)/*.c)))
 MODS := $(subst $(MOD_DIR)/,,$(wildcard $(MOD_DIR)/*))
 
-BINS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/%,$(ENTS))
+ENT_SRCS := $(addprefix $(ENT_DIR)/,$(addsuffix .c,$(ENTS)))
+ENT_OBJS := $(addprefix $(OUT_DIR)/,$(ENT_SRCS:.c=.o))
+ENT_DEPS := $(ENT_OBJS:.o=.d)
 
-SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
-OBJS := $(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,,$(SRCS:.c=.o)))
-DEPS := $(OBJS:.o=.d)
+MOD_SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
+MOD_OBJS := $(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,,$(MOD_SRCS:.c=.o)))
+MOD_DEPS := $(MOD_OBJS:.o=.d)
 
-ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/$(ENT_DIR)/%.d,$(ENTS))
+API_SRCS := $(wildcard $(MOD_DIR)/*/$(API_DIR)/*.h)
+API_DIRS := $(dir $(API_SRCS))
 
-CPPFLAGS += $(patsubst %,-I$(MOD_DIR)/%/$(API_DIR),$(MODS))
+BINS := $(addprefix $(BIN_DIR)/,$(ENTS))
+
+CPPFLAGS += $(addprefix -I,$(API_DIRS))
 
 all: $(BINS)
 
-$(OUT_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(OBJS) | $(OUT_DIR)
-	$(LD_CMD) $^ -o $@
+$(BIN_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(MOD_OBJS) | $(BIN_DIR)
+	$(LD_CMD) -o $@ $^
 
 $(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
 	$(CC_CMD) -c -o $@ $<
@@ -51,7 +57,11 @@ $(foreach mod,$(MODS),$(eval \
 		$$(CC_CMD) -c -o $$@ $$< -I$(MOD_DIR)/$(mod)/$(INT_DIR) \
 ))
 
-OUT_DIRS := $(patsubst %/,%,$(sort $(dir $(OBJS) $(BINS) $(ENT_DEPS))))
+OUT_DIRS := $(patsubst %/,%,$(sort $(dir \
+	$(ENT_OBJS) $(ENT_DEPS) \
+	$(MOD_OBJS) $(MOD_DEPS) \
+	$(BINS) \
+)))
 
 $(OUT_DIRS):
 	mkdir -p $@
@@ -60,4 +70,4 @@ clean:
 	$(RM) -r $(OUT_DIRS)
 
 -include $(ENT_DEPS)
--include $(DEPS)
+-include $(MOD_DEPS)
