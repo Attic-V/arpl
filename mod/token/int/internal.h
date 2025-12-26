@@ -4,6 +4,7 @@
 #include "token.h"
 
 struct vtable {
+	struct token_token *(*copy)(struct token_token *self);
 	void (*destroy)(struct token_token *self);
 	char *(*format)(struct token_token *self);
 };

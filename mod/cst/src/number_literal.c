@@ -8,6 +8,13 @@ struct numberLiteral {
 	struct token_token *token;
 };
 
+static struct cst_cst *copy (struct cst_cst *self)
+{
+	struct numberLiteral *this = (struct numberLiteral *)self;
+	struct token_token *token = token_copy(this->token);
+	return cst_createNumberLiteral(token);
+}
+
 static void destroy (struct cst_cst *self)
 {
 	struct numberLiteral *this = (struct numberLiteral *)self;
@@ -31,6 +38,7 @@ static char *format (struct cst_cst *self)
 }
 
 static struct vtable vtable = {
+	.copy = copy,
 	.destroy = destroy,
 	.format = format,
 };

@@ -4,6 +4,7 @@
 #include "cst.h"
 
 struct vtable {
+	struct cst_cst *(*copy)(struct cst_cst *self);
 	void (*destroy)(struct cst_cst *self);
 	char *(*format)(struct cst_cst *self);
 };

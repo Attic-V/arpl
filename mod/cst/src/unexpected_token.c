@@ -8,6 +8,13 @@ struct unexpectedToken {
 	struct token_token *token;
 };
 
+static struct cst_cst *copy (struct cst_cst *self)
+{
+	struct unexpectedToken *this = (struct unexpectedToken *)self;
+	struct token_token *token = token_copy(this->token);
+	return cst_createUnexpectedToken(token);
+}
+
 static void destroy (struct cst_cst *self)
 {
 	struct unexpectedToken *this = (struct unexpectedToken *)self;
@@ -32,6 +39,7 @@ static char *format (struct cst_cst *self)
 }
 
 static struct vtable vtable = {
+	.copy = copy,
 	.destroy = destroy,
 	.format = format,
 };

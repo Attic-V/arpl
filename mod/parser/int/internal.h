@@ -5,6 +5,7 @@
 
 struct parser_parser {
 	struct scanner_scanner *scanner;
+	struct cst_cst *cst;
 };
 
 #endif

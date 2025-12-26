@@ -8,6 +8,8 @@ struct token_token *token_createNewline (void);
 struct token_token *token_createNumber (int value);
 struct token_token *token_createUnexpected (char c);
 
+struct token_token *token_copy (struct token_token *token);
+
 void token_destroy (struct token_token *token);
 char *token_format (struct token_token *token);
 

@@ -1,5 +1,10 @@
 #include "internal.h"
 
+struct token_token *token_copy (struct token_token *token)
+{
+	return token->vtable->copy(token);
+}
+
 void token_destroy (struct token_token *token)
 {
 	token->vtable->destroy(token);

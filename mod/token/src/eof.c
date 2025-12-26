@@ -7,6 +7,12 @@ struct eof {
 	struct token_token base;
 };
 
+static struct token_token *copy (struct token_token *self)
+{
+	(void)self;
+	return token_createEof();
+}
+
 static void destroy (struct token_token *self)
 {
 	free(self);
@@ -19,6 +25,7 @@ static char *format (struct token_token *self)
 }
 
 static struct vtable vtable = {
+	.copy = copy,
 	.destroy = destroy,
 	.format = format,
 };
