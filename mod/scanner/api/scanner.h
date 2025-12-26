@@ -1,5 +1,5 @@
-#ifndef SCANNER_API_H
-#define SCANNER_API_H
+#ifndef SCANNER_H
+#define SCANNER_H
 
 #include "file.h"
 
