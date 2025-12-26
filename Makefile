@@ -67,7 +67,7 @@ $(OUT_DIRS):
 	mkdir -p $@
 
 clean:
-	$(RM) -r $(OUT_DIRS)
+	$(RM) -r $(BIN_DIR) $(OUT_DIR)
 
 -include $(ENT_DEPS)
 -include $(MOD_DEPS)
