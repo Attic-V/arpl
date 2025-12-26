@@ -20,7 +20,5 @@ struct token_token {
 	} as;
 };
 
-char *token_getLabel (enum token_type type);
-
 #endif
 
