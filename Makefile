@@ -35,8 +35,6 @@ DEPS := $(OBJS:.o=.d)
 
 ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/$(ENT_DIR)/%.d,$(ENTS))
 
-OUT_DIRS := $(patsubst %/,%,$(sort $(dir $(OBJS) $(BINS) $(ENT_DEPS))))
-
 CPPFLAGS += $(patsubst %,-I$(MOD_DIR)/%/$(API_DIR),$(MODS))
 
 all: $(BINS)
@@ -53,11 +51,13 @@ $(foreach mod,$(MODS),$(eval \
 		$$(CC_CMD) -c -o $$@ $$< -I$(MOD_DIR)/$(mod)/$(INT_DIR) \
 ))
 
+OUT_DIRS := $(patsubst %/,%,$(sort $(dir $(OBJS) $(BINS) $(ENT_DEPS))))
+
 $(OUT_DIRS):
 	mkdir -p $@
 
 clean:
-	$(RM) -r $(OUT_DIR)
+	$(RM) -r $(OUT_DIRS)
 
 -include $(ENT_DEPS)
 -include $(DEPS)
