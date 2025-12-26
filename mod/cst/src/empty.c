@@ -7,20 +7,20 @@ struct empty {
 	struct cst_cst base;
 };
 
-static void emptyDestroy (struct cst_cst *self)
+static void destroy (struct cst_cst *self)
 {
 	free(self);
 }
 
-static void emptyDisplay (struct cst_cst *self)
+static void display (struct cst_cst *self)
 {
 	(void)self;
 	printf("<empty>\n");
 }
 
 static struct vtable emptyVtable = {
-	.destroy = emptyDestroy,
-	.display = emptyDisplay,
+	.destroy = destroy,
+	.display = display,
 };
 
 struct cst_cst *cst_createEmpty (void)

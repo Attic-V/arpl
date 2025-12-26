@@ -7,20 +7,20 @@ struct newline {
 	struct cst_cst base;
 };
 
-static void newlineDestroy (struct cst_cst *self)
+static void destroy (struct cst_cst *self)
 {
 	free(self);
 }
 
-static void newlineDisplay (struct cst_cst *self)
+static void display (struct cst_cst *self)
 {
 	(void)self;
 	printf("<newline>\n");
 }
 
 static struct vtable newlineVtable = {
-	.destroy = newlineDestroy,
-	.display = newlineDisplay,
+	.destroy = destroy,
+	.display = display,
 };
 
 struct cst_cst *cst_createNewline (void)

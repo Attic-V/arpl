@@ -8,20 +8,20 @@ struct unexpected {
 	char c;
 };
 
-static void unexpectedDestroy (struct cst_cst *self)
+static void destroy (struct cst_cst *self)
 {
 	free(self);
 }
 
-static void unexpectedDisplay (struct cst_cst *self)
+static void display (struct cst_cst *self)
 {
 	struct unexpected *this = (struct unexpected *)self;
 	printf("<unexpected> %c\n", this->c);
 }
 
 static struct vtable unexpectedVtable = {
-	.destroy = unexpectedDestroy,
-	.display = unexpectedDisplay,
+	.destroy = destroy,
+	.display = display,
 };
 
 struct cst_cst *cst_createUnexpected (char c)
