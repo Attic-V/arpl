@@ -15,19 +15,18 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 .SECONDARY:
 .PHONY: all clean
 
-OUT_DIR := out
+ENT_DIR := ent
+MOD_DIR := mod
 
 API_DIR := api
 INT_DIR := int
-
-ENT_DIR := ent
 SRC_DIR := src
-MOD_DIR := mod
 
-MOD_DIRS := $(wildcard $(MOD_DIR)/*)
+OUT_DIR := out
 
 ENTS := $(wildcard $(ENT_DIR)/*.c)
-MODS := $(subst $(MOD_DIR)/,,$(MOD_DIRS))
+MODS := $(subst $(MOD_DIR)/,,$(wildcard $(MOD_DIR)/*))
+
 BINS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/%,$(ENTS))
 
 SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
@@ -40,7 +39,7 @@ ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/$(ENT_DIR)/%.d,$(ENTS))
 
 OUT_DIRS := $(patsubst %/,%,$(sort $(dir $(OBJS) $(BINS) $(ENT_DEPS))))
 
-CPPFLAGS += $(patsubst %,-I%/$(API_DIR),$(MOD_DIRS))
+CPPFLAGS += $(patsubst %,-I$(MOD_DIR)/%/$(API_DIR),$(MODS))
 
 all: $(BINS)
 
