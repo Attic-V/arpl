@@ -1,24 +1,21 @@
 #ifndef TOKEN_H
 #define TOKEN_H
 
-enum token_type {
-	token_type_eof,
-	token_type_newline,
-	token_type_number,
-	token_type_unexpected,
-};
+struct token_token;
 
-struct token_token {
-	enum token_type type;
-	union {
-		struct {
-			int value;
-		} number;
-		struct {
-			char c;
-		} unexpected;
-	} as;
-};
+struct token_token *token_createEof (void);
+struct token_token *token_createNewline (void);
+struct token_token *token_createNumber (int value);
+struct token_token *token_createUnexpected (char c);
+
+void token_destroy (struct token_token *token);
+
+bool token_isEof (struct token_token *token);
+bool token_isNewline (struct token_token *token);
+bool token_isNumber (struct token_token *token);
+bool token_isUnexpected (struct token_token *token);
+
+int token_getNumberValue (struct token_token *token);
+char token_getUnexpectedC (struct token_token *token);
 
 #endif
-

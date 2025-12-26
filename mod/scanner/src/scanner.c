@@ -26,22 +26,18 @@ void scanner_detach (struct scanner_scanner *scanner)
 	scanner->reader = NULL;
 }
 
-struct token_token scanner_getToken (struct scanner_scanner *scanner)
+struct token_token *scanner_getToken (struct scanner_scanner *scanner)
 {
 	int c = file_peekChar(scanner->reader);
 
 	if (c == EOF) {
 		file_getChar(scanner->reader);
-		return (struct token_token){
-			.type = token_type_eof,
-		};
+		return token_createEof();
 	}
 
 	if (c == '\n') {
 		file_getChar(scanner->reader);
-		return (struct token_token){
-			.type = token_type_newline,
-		};
+		return token_createNewline();
 	}
 
 	if ('0' <= c && c <= '9') {
@@ -51,15 +47,9 @@ struct token_token scanner_getToken (struct scanner_scanner *scanner)
 			value *= 10;
 			value += c - '0';
 		}
-		return (struct token_token){
-			.type = token_type_number,
-			.as.number.value = value,
-		};
+		return token_createNumber(value);
 	}
 
-	return (struct token_token){
-		.type = token_type_unexpected,
-		.as.unexpected.c = file_getChar(scanner->reader),
-	};
+	return token_createUnexpected(file_getChar(scanner->reader));
 }
 

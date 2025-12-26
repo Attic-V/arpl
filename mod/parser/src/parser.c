@@ -4,6 +4,7 @@
 #include <stdlib.h>
 
 #include "cst.h"
+#include "token.h"
 
 struct parser_parser *parser_create (void)
 {
@@ -29,21 +30,32 @@ void parser_detach (struct parser_parser *parser)
 
 struct cst_cst *parser_getCst (struct parser_parser *parser)
 {
-	struct token_token token = scanner_getToken(parser->scanner);
-	switch (token.type) {
-	case token_type_eof:
-		return cst_createEmpty();
-		break;
-	case token_type_newline:
-		return cst_createNewline();
-		break;
-	case token_type_number:
-		return cst_createNumber(token.as.number.value);
-		break;
-	case token_type_unexpected:
-		return cst_createUnexpected(token.as.unexpected.c);
-		break;
+	struct token_token *token = scanner_getToken(parser->scanner);
+
+	if (token_isEof(token)) {
+		struct cst_cst *cst = cst_createEmpty();
+		token_destroy(token);
+		return cst;
 	}
+	if (token_isNewline(token)) {
+		struct cst_cst *cst = cst_createNewline();
+		token_destroy(token);
+		return cst;
+	}
+	if (token_isNumber(token)) {
+		struct cst_cst *cst =
+			cst_createNumber(token_getNumberValue(token));
+		token_destroy(token);
+		return cst;
+	}
+	if (token_isUnexpected(token)) {
+		struct cst_cst *cst =
+			cst_createUnexpected(token_getUnexpectedC(token));
+		token_destroy(token);
+		return cst;
+	}
+
+	token_destroy(token);
 	abort();
 }
 
