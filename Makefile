@@ -33,8 +33,6 @@ SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
 OBJS := $(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,,$(SRCS:.c=.o)))
 DEPS := $(OBJS:.o=.d)
 
-MOD_OUT_DIRS := $(foreach mod,$(MODS),$(OUT_DIR)/$(MOD_DIR)/$(mod))
-
 ENT_DEPS := $(patsubst $(ENT_DIR)/%.c,$(OUT_DIR)/$(ENT_DIR)/%.d,$(ENTS))
 
 OUT_DIRS := $(patsubst %/,%,$(sort $(dir $(OBJS) $(BINS) $(ENT_DEPS))))
