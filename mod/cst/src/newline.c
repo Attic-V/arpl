@@ -1,4 +1,4 @@
-#include "internal.h"
+#include "internal_newline.h"
 
 #include <stdio.h>
 #include <stdlib.h>
