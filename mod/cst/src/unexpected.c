@@ -19,7 +19,7 @@ static void display (struct cst_cst *self)
 	printf("<unexpected> %c\n", this->c);
 }
 
-static struct vtable unexpectedVtable = {
+static struct vtable vtable = {
 	.destroy = destroy,
 	.display = display,
 };
@@ -27,7 +27,7 @@ static struct vtable unexpectedVtable = {
 struct cst_cst *cst_createUnexpected (char c)
 {
 	struct unexpected *this = malloc(sizeof(struct unexpected));
-	this->base.vtable = &unexpectedVtable;
+	this->base.vtable = &vtable;
 	this->c = c;
 	return (struct cst_cst *)this;
 }

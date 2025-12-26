@@ -19,7 +19,7 @@ static void display (struct cst_cst *self)
 	printf("<number> %d\n", this->value);
 }
 
-static struct vtable numberVtable = {
+static struct vtable vtable = {
 	.destroy = destroy,
 	.display = display,
 };
@@ -27,7 +27,7 @@ static struct vtable numberVtable = {
 struct cst_cst *cst_createNumber (int value)
 {
 	struct number *this = malloc(sizeof(struct number));
-	this->base.vtable = &numberVtable;
+	this->base.vtable = &vtable;
 	this->value = value;
 	return (struct cst_cst *)this;
 }

@@ -18,7 +18,7 @@ static void display (struct cst_cst *self)
 	printf("<empty>\n");
 }
 
-static struct vtable emptyVtable = {
+static struct vtable vtable = {
 	.destroy = destroy,
 	.display = display,
 };
@@ -26,6 +26,6 @@ static struct vtable emptyVtable = {
 struct cst_cst *cst_createEmpty (void)
 {
 	struct empty *this = malloc(sizeof(struct empty));
-	this->base.vtable = &emptyVtable;
+	this->base.vtable = &vtable;
 	return (struct cst_cst *)this;
 }
