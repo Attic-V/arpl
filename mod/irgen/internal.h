@@ -8,6 +8,7 @@ struct irgen_gen {
 	struct hir_hir *hir;
 	struct mir_mir *mir;
 	struct tac_tac *tac;
+	struct ssa_ssa *ssa;
 };
 
 #endif

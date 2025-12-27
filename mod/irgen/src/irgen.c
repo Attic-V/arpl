@@ -7,6 +7,7 @@ struct irgen_gen *irgen_create (void)
 	gen->hir = NULL;
 	gen->mir = NULL;
 	gen->tac = NULL;
+	gen->ssa = NULL;
 	return gen;
 }
 
@@ -21,6 +22,7 @@ void irgen_attach (struct irgen_gen *gen, struct parser_parser *parser)
 	gen->hir = NULL;
 	gen->mir = NULL;
 	gen->tac = NULL;
+	gen->ssa = NULL;
 }
 
 void irgen_detach (struct irgen_gen *gen)
@@ -29,4 +31,5 @@ void irgen_detach (struct irgen_gen *gen)
 	hir_destroy(gen->hir);
 	mir_destroy(gen->mir);
 	tac_destroy(gen->tac);
+	ssa_destroy(gen->ssa);
 }

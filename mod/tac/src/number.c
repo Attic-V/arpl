@@ -43,3 +43,13 @@ struct tac_tac *tac_createNumber (int value)
 	this->value = value;
 	return (struct tac_tac *)this;
 }
+
+bool tac_isNumber (struct tac_tac *tac)
+{
+	return tac->vtable == &vtable;
+}
+
+int tac_getNumberValue (struct tac_tac *tac)
+{
+	return ((struct number *)tac)->value;
+}
