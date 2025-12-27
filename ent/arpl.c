@@ -6,6 +6,7 @@
 #include "file.h"
 #include "hir.h"
 #include "irgen.h"
+#include "mir.h"
 #include "parser.h"
 #include "semantic.h"
 #include "scanner.h"
@@ -49,7 +50,6 @@ int main (int argc, char **argv)
 		return EXIT_FAILURE;
 	}
 
-	ast_display(ast);
 	semantic_analyze(ast);
 	ast_destroy(ast);
 
@@ -61,6 +61,11 @@ int main (int argc, char **argv)
 
 	hir_display(hir);
 	hir_destroy(hir);
+
+	struct mir_mir *mir = irgen_getMir(gen);
+
+	mir_display(mir);
+	mir_destroy(mir);
 
 	irgen_detach(gen);
 

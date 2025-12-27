@@ -43,3 +43,13 @@ struct hir_hir *hir_createNumber (int value)
 	this->value = value;
 	return (struct hir_hir *)this;
 }
+
+bool hir_isNumber (struct hir_hir *hir)
+{
+	return hir->vtable == &vtable;
+}
+
+int hir_getNumberValue (struct hir_hir *hir)
+{
+	return ((struct number *)hir)->value;
+}

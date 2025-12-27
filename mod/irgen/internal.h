@@ -6,6 +6,7 @@
 struct irgen_gen {
 	struct parser_parser *parser;
 	struct hir_hir *hir;
+	struct mir_mir *mir;
 };
 
 #endif

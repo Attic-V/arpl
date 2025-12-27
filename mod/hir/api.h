@@ -11,4 +11,8 @@ void hir_destroy (struct hir_hir *hir);
 void hir_display (struct hir_hir *hir);
 char *hir_format (struct hir_hir *hir);
 
+bool hir_isNumber (struct hir_hir *hir);
+
+int hir_getNumberValue (struct hir_hir *hir);
+
 #endif

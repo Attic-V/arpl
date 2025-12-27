@@ -2,6 +2,7 @@
 #define IRGEN_API_H
 
 #include "hir.h"
+#include "mir.h"
 #include "parser.h"
 
 struct irgen_gen;
@@ -12,5 +13,6 @@ void irgen_attach (struct irgen_gen *gen, struct parser_parser *parser);
 void irgen_detach (struct irgen_gen *gen);
 
 struct hir_hir *irgen_getHir (struct irgen_gen *gen);
+struct mir_mir *irgen_getMir (struct irgen_gen *gen);
 
 #endif
