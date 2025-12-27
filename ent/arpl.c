@@ -8,6 +8,20 @@
 #include "semantic.h"
 #include "scanner.h"
 
+static void teardown (
+	struct parser_parser *parser,
+	struct scanner_scanner *scanner,
+	struct file_reader *reader
+)
+{
+	scanner_detach(scanner);
+	parser_detach(parser);
+
+	file_close(reader);
+	scanner_destroy(scanner);
+	parser_destroy(parser);
+}
+
 int main (int argc, char **argv)
 {
 	if (argc != 2) {
@@ -25,26 +39,24 @@ int main (int argc, char **argv)
 	parser_attach(parser, scanner);
 
 	struct cst_cst *cst = parser_getCst(parser);
+	struct ast_ast *ast = parser_getAst(parser);
+
+	if (!ast) {
+		fprintf(stderr, "parsing failed\n");
+
+		teardown(parser, scanner, reader);
+		return EXIT_FAILURE;
+	}
+
 	cst_display(cst);
 	cst_destroy(cst);
 
-	struct ast_ast *ast = parser_getAst(parser);
-	if (ast) {
-		ast_display(ast);
-		ast_destroy(ast);
+	ast_display(ast);
+	ast_destroy(ast);
 
-		semantic_analyze(ast);
-	} else {
-		fprintf(stderr, "parsing failed\n");
-	}
+	semantic_analyze(ast);
 
-	scanner_detach(scanner);
-	parser_detach(parser);
-
-	file_close(reader);
-	scanner_destroy(scanner);
-	parser_destroy(parser);
-
-	return 0;
+	teardown(parser, scanner, reader);
+	return EXIT_SUCCESS;
 }
 
