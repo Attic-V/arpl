@@ -51,3 +51,8 @@ struct cst_cst *cst_createUnexpectedToken (struct token_token *token)
 	this->token = token;
 	return (struct cst_cst *)this;
 }
+
+bool cst_isUnexpectedToken (struct cst_cst *cst)
+{
+	return cst->vtable == &vtable;
+}

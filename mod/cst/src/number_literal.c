@@ -50,3 +50,13 @@ struct cst_cst *cst_createNumberLiteral (struct token_token *token)
 	this->token = token;
 	return (struct cst_cst *)this;
 }
+
+bool cst_isNumberLiteral (struct cst_cst *cst)
+{
+	return cst->vtable == &vtable;
+}
+
+int cst_getNumberLiteralValue (struct cst_cst *cst)
+{
+	return token_getNumberValue(((struct numberLiteral *)cst)->token);
+}

@@ -14,4 +14,9 @@ void cst_destroy (struct cst_cst *cst);
 void cst_display (struct cst_cst *cst);
 char *cst_format (struct cst_cst *cst);
 
+bool cst_isNumberLiteral (struct cst_cst *cst);
+bool cst_isUnexpectedToken (struct cst_cst *cst);
+
+int cst_getNumberLiteralValue (struct cst_cst *cst);
+
 #endif

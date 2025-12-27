@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "ast.h"
 #include "cst.h"
 #include "file.h"
 #include "parser.h"
@@ -25,6 +26,10 @@ int main (int argc, char **argv)
 	struct cst_cst *cst = parser_getCst(parser);
 	cst_display(cst);
 	cst_destroy(cst);
+
+	struct ast_ast *ast = parser_getAst(parser);
+	ast_display(ast);
+	ast_destroy(ast);
 
 	scanner_detach(scanner);
 	parser_detach(parser);
