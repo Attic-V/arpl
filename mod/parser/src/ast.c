@@ -16,7 +16,7 @@ static struct ast_ast *convert (struct cst_cst *cst)
 		char *format = cst_format(cst);
 		fprintf(stderr, "%s\n", format);
 		free(format);
-		return ast_createDud();
+		return NULL;
 	}
 
 	abort();

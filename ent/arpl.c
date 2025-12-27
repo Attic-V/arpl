@@ -28,8 +28,12 @@ int main (int argc, char **argv)
 	cst_destroy(cst);
 
 	struct ast_ast *ast = parser_getAst(parser);
-	ast_display(ast);
-	ast_destroy(ast);
+	if (ast) {
+		ast_display(ast);
+		ast_destroy(ast);
+	} else {
+		fprintf(stderr, "parsing failed\n");
+	}
 
 	scanner_detach(scanner);
 	parser_detach(parser);

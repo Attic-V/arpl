@@ -5,11 +5,15 @@
 
 struct ast_ast *ast_copy (struct ast_ast *ast)
 {
+	if (!ast) return NULL;
+
 	return ast->vtable->copy(ast);
 }
 
 void ast_destroy (struct ast_ast *ast)
 {
+	if (!ast) return;
+
 	ast->vtable->destroy(ast);
 }
 

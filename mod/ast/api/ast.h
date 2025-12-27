@@ -3,7 +3,6 @@
 
 struct ast_ast;
 
-struct ast_ast *ast_createDud (void);
 struct ast_ast *ast_createNumber (int value);
 
 struct ast_ast *ast_copy (struct ast_ast *ast);
