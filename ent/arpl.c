@@ -48,9 +48,8 @@ int main (int argc, char **argv)
 	}
 
 	ast_display(ast);
-	ast_destroy(ast);
-
 	semantic_analyze(ast);
+	ast_destroy(ast);
 
 	teardown(parser, scanner, reader);
 	return EXIT_SUCCESS;
