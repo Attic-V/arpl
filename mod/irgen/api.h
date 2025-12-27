@@ -4,6 +4,7 @@
 #include "hir.h"
 #include "mir.h"
 #include "parser.h"
+#include "tac.h"
 
 struct irgen_gen;
 
@@ -14,5 +15,6 @@ void irgen_detach (struct irgen_gen *gen);
 
 struct hir_hir *irgen_getHir (struct irgen_gen *gen);
 struct mir_mir *irgen_getMir (struct irgen_gen *gen);
+struct tac_tac *irgen_getTac (struct irgen_gen *gen);
 
 #endif

@@ -43,3 +43,13 @@ struct mir_mir *mir_createNumber (int value)
 	this->value = value;
 	return (struct mir_mir *)this;
 }
+
+bool mir_isNumber (struct mir_mir *mir)
+{
+	return mir->vtable == &vtable;
+}
+
+int mir_getNumberValue (struct mir_mir *mir)
+{
+	return ((struct number *)mir)->value;
+}

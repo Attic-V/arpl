@@ -11,4 +11,8 @@ void mir_destroy (struct mir_mir *mir);
 void mir_display (struct mir_mir *mir);
 char *mir_format (struct mir_mir *mir);
 
+bool mir_isNumber (struct mir_mir *mir);
+
+int mir_getNumberValue (struct mir_mir *mir);
+
 #endif

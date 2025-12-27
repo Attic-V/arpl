@@ -57,15 +57,15 @@ int main (int argc, char **argv)
 
 	irgen_attach(gen, parser);
 
-	struct hir_hir *hir = irgen_getHir(gen);
-
-	hir_display(hir);
-	hir_destroy(hir);
-
 	struct mir_mir *mir = irgen_getMir(gen);
 
 	mir_display(mir);
 	mir_destroy(mir);
+
+	struct tac_tac *tac = irgen_getTac(gen);
+
+	tac_display(tac);
+	tac_destroy(tac);
 
 	irgen_detach(gen);
 
