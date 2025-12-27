@@ -4,6 +4,8 @@
 #include "ast.h"
 #include "cst.h"
 #include "file.h"
+#include "hir.h"
+#include "irgen.h"
 #include "parser.h"
 #include "semantic.h"
 #include "scanner.h"
@@ -51,6 +53,18 @@ int main (int argc, char **argv)
 	semantic_analyze(ast);
 	ast_destroy(ast);
 
+	struct irgen_gen *gen = irgen_create();
+
+	irgen_attach(gen, parser);
+
+	struct hir_hir *hir = irgen_getHir(gen);
+
+	hir_display(hir);
+	hir_destroy(hir);
+
+	irgen_detach(gen);
+
+	irgen_destroy(gen);
 	teardown(parser, scanner, reader);
 	return EXIT_SUCCESS;
 }

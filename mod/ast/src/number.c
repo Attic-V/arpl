@@ -42,3 +42,13 @@ struct ast_ast *ast_createNumber (int value)
 	this->value = value;
 	return (struct ast_ast *)this;
 }
+
+bool ast_isNumber (struct ast_ast *ast)
+{
+	return ast->vtable == &vtable;
+}
+
+int ast_getNumberValue (struct ast_ast *ast)
+{
+	return ((struct number *)ast)->value;
+}

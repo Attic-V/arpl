@@ -11,4 +11,8 @@ void ast_destroy (struct ast_ast *ast);
 void ast_display (struct ast_ast *ast);
 char *ast_format (struct ast_ast *ast);
 
+bool ast_isNumber (struct ast_ast *ast);
+
+int ast_getNumberValue (struct ast_ast *ast);
+
 #endif
