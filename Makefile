@@ -13,7 +13,7 @@ CC_CMD = printf "CC %s\n" "$<"; $(CC) $(CPPFLAGS) $(CFLAGS) $(DEPFLAGS)
 LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 
 .SECONDARY:
-.PHONY: all clean
+.PHONY: setup all clean
 
 ENT_DIR := ent
 MOD_DIR := mod
@@ -44,7 +44,9 @@ BINS := $(addprefix $(BIN_DIR)/,$(ENTS))
 
 CPPFLAGS += -I$(API_DIR)
 
-all: $(BINS)
+all: setup $(BINS)
+
+setup: | $(API_GENS)
 
 $(BIN_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(MOD_OBJS) | $(BIN_DIR)
 	$(LD_CMD) -o $@ $^
@@ -54,7 +56,7 @@ $(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
 
 $(foreach mod,$(MODS),$(eval \
 	$(OUT_DIR)/$(MOD_DIR)/$(mod)/%.o: $(MOD_DIR)/$(mod)/$(SRC_DIR)/%.c \
-	| $(OUT_DIR)/$(MOD_DIR)/$(mod) $(API_DIR)/$(mod).h ; \
+	| $(OUT_DIR)/$(MOD_DIR)/$(mod) ; \
 		$$(CC_CMD) -c -o $$@ $$< \
 		-include $(MOD_DIR)/$(mod)/$(INTERNAL_H) \
 ))
