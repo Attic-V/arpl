@@ -1,7 +1,7 @@
 #ifndef TOKEN_INTERNAL_H
 #define TOKEN_INTERNAL_H
 
-#include "token.h"
+#include "api.h"
 
 struct vtable {
 	struct token_token *(*copy)(struct token_token *self);

@@ -1,5 +1,5 @@
-#ifndef TOKEN_H
-#define TOKEN_H
+#ifndef TOKEN_API_H
+#define TOKEN_API_H
 
 struct token_token;
 

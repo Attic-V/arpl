@@ -1,5 +1,5 @@
-#ifndef AST_H
-#define AST_H
+#ifndef AST_API_H
+#define AST_API_H
 
 struct ast_ast;
 

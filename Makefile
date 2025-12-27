@@ -17,13 +17,14 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 
 ENT_DIR := ent
 MOD_DIR := mod
-
-API_DIR := api
-INT_DIR := int
 SRC_DIR := src
 
+API_DIR := api
 BIN_DIR := bin
 OUT_DIR := out
+
+API_SRC := api.h
+INTERNAL_H := internal.h
 
 ENTS := $(basename $(notdir $(wildcard $(ENT_DIR)/*.c)))
 MODS := $(subst $(MOD_DIR)/,,$(wildcard $(MOD_DIR)/*))
@@ -36,12 +37,12 @@ MOD_SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
 MOD_OBJS := $(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,,$(MOD_SRCS:.c=.o)))
 MOD_DEPS := $(MOD_OBJS:.o=.d)
 
-API_SRCS := $(wildcard $(MOD_DIR)/*/$(API_DIR)/*.h)
-API_DIRS := $(dir $(API_SRCS))
+API_SRCS := $(wildcard $(MOD_DIR)/*/$(API_SRC))
+API_GENS := $(patsubst $(MOD_DIR)/%/$(API_SRC),$(API_DIR)/%.h,$(API_SRCS))
 
 BINS := $(addprefix $(BIN_DIR)/,$(ENTS))
 
-CPPFLAGS += $(addprefix -I,$(API_DIRS))
+CPPFLAGS += -I$(API_DIR)
 
 all: $(BINS)
 
@@ -52,22 +53,27 @@ $(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
 	$(CC_CMD) -c -o $@ $<
 
 $(foreach mod,$(MODS),$(eval \
-	$(OUT_DIR)/$(MOD_DIR)/$(mod)/%.o: \
-	$(MOD_DIR)/$(mod)/$(SRC_DIR)/%.c | $(OUT_DIR)/$(MOD_DIR)/$(mod) ; \
-		$$(CC_CMD) -c -o $$@ $$< -I$(MOD_DIR)/$(mod)/$(INT_DIR) \
+	$(OUT_DIR)/$(MOD_DIR)/$(mod)/%.o: $(MOD_DIR)/$(mod)/$(SRC_DIR)/%.c \
+	| $(OUT_DIR)/$(MOD_DIR)/$(mod) $(API_DIR)/$(mod).h ; \
+		$$(CC_CMD) -c -o $$@ $$< \
+		-include $(MOD_DIR)/$(mod)/$(INTERNAL_H) \
 ))
+
+$(API_DIR)/%.h: $(MOD_DIR)/%/$(API_SRC) | $(API_DIR)
+	cp $< $@
 
 OUT_DIRS := $(patsubst %/,%,$(sort $(dir \
 	$(ENT_OBJS) $(ENT_DEPS) \
 	$(MOD_OBJS) $(MOD_DEPS) \
 	$(BINS) \
+	$(API_GENS) \
 )))
 
 $(OUT_DIRS):
 	mkdir -p $@
 
 clean:
-	$(RM) -r $(BIN_DIR) $(OUT_DIR)
+	$(RM) -r $(BIN_DIR) $(OUT_DIR) $(API_DIR)
 
 -include $(ENT_DEPS)
 -include $(MOD_DEPS)

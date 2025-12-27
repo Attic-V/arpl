@@ -1,5 +1,5 @@
-#ifndef PARSER_H
-#define PARSER_H
+#ifndef PARSER_API_H
+#define PARSER_API_H
 
 #include "scanner.h"
 

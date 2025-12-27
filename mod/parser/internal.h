@@ -1,7 +1,7 @@
 #ifndef PARSER_INTERNAL_H
 #define PARSER_INTERNAL_H
 
-#include "parser.h"
+#include "api.h"
 
 struct parser_parser {
 	struct scanner_scanner *scanner;

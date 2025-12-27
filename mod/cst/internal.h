@@ -1,7 +1,7 @@
 #ifndef CST_INTERNAL_H
 #define CST_INTERNAL_H
 
-#include "cst.h"
+#include "api.h"
 
 struct vtable {
 	struct cst_cst *(*copy)(struct cst_cst *self);

@@ -1,5 +1,3 @@
-#include "internal.h"
-
 #include <string.h>
 
 struct scanner_scanner *scanner_create (void)

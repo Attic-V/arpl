@@ -1,5 +1,3 @@
-#include "internal.h"
-
 #include "cst.h"
 
 static struct cst_cst *getNumberLiteral (struct parser_parser *parser)

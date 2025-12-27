@@ -1,5 +1,3 @@
-#include "internal.h"
-
 struct file_reader *file_open (char *path)
 {
 	FILE *file = fopen(path, "rb");
