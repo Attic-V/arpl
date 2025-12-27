@@ -38,7 +38,6 @@ int main (int argc, char **argv)
 	scanner_attach(scanner, reader);
 	parser_attach(parser, scanner);
 
-	struct cst_cst *cst = parser_getCst(parser);
 	struct ast_ast *ast = parser_getAst(parser);
 
 	if (!ast) {
@@ -47,9 +46,6 @@ int main (int argc, char **argv)
 		teardown(parser, scanner, reader);
 		return EXIT_FAILURE;
 	}
-
-	cst_display(cst);
-	cst_destroy(cst);
 
 	ast_display(ast);
 	ast_destroy(ast);
