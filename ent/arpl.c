@@ -5,6 +5,7 @@
 #include "cst.h"
 #include "file.h"
 #include "parser.h"
+#include "semantic.h"
 #include "scanner.h"
 
 int main (int argc, char **argv)
@@ -31,6 +32,8 @@ int main (int argc, char **argv)
 	if (ast) {
 		ast_display(ast);
 		ast_destroy(ast);
+
+		semantic_analyze(ast);
 	} else {
 		fprintf(stderr, "parsing failed\n");
 	}
