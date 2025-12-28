@@ -53,8 +53,7 @@ API_GENS := $(patsubst $(MOD_DIR)/%/$(API_SRC),$(API_DIR)/%.h,$(API_SRCS))
 TEST_SRCS := $(wildcard $(MOD_DIR)/*/$(TEST_DIR)/*.c)
 TEST_OBJS := $(addprefix $(OUT_DIR)/,$(TEST_SRCS:.c=.o))
 TEST_DEPS := $(TEST_OBJS:.o=.d)
-TEST_BINS := $(addprefix $(BIN_DIR)/$(TEST_DIR)/, \
-	$(subst $(TEST_DIR)/,,$(subst $(MOD_DIR)/,,$(TEST_SRCS:.c=))))
+TEST_BINS := $(addprefix $(BIN_DIR)/$(TEST_DIR)/,$(MODS))
 
 MOD_LIBS := $(addprefix $(OUT_DIR)/$(MOD_DIR)/,$(addsuffix /$(LIB_A),$(MODS)))
 
@@ -84,9 +83,11 @@ $(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)/%.o: $(MOD_DIR)/$(1)/$(TEST_DIR)/%.c \
 | $(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)
 	$$(CC_CMD) -c -o $$@ $$<
 
-$(BIN_DIR)/$(TEST_DIR)/$(1)/%: \
-$(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)/%.o $(OUT_DIR)/$(MOD_DIR)/$(1)/$(LIB_A) \
-| $(BIN_DIR)/$(TEST_DIR)/$(mod)
+$(BIN_DIR)/$(TEST_DIR)/$(1): \
+$(addprefix $(OUT_DIR)/, \
+$(subst .c,.o,$(wildcard $(MOD_DIR)/$(1)/$(TEST_DIR)/*.c))) \
+$(OUT_DIR)/$(MOD_DIR)/$(1)/$(LIB_A) \
+| $(BIN_DIR)/$(TEST_DIR)
 	$$(LD_CMD) -o $$@ $$^ -lcriterion
 
 $(OUT_DIR)/$(MOD_DIR)/$(1)/$(LIB_A): \
