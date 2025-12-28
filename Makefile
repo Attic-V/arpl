@@ -17,7 +17,7 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 AR_CMD = printf "AR %s\n" "$@"; $(AR) $(ARFLAGS)
 
 .SECONDARY:
-.PHONY: setup all clean test
+.PHONY: all clean apis test
 
 ENT_DIR := ent
 MOD_DIR := mod
@@ -59,11 +59,15 @@ MOD_LIBS := $(addprefix $(OUT_DIR)/$(MOD_DIR)/,$(addsuffix /$(LIB_A),$(MODS)))
 
 DISTS := $(addprefix $(BIN_DIR)/$(DIST_DIR)/,$(ENTS))
 
+OBJS := $(ENT_OBJS) $(MOD_OBJS) $(TEST_OBJS)
+
 CPPFLAGS += -I$(API_DIR)
 
-all: setup $(DISTS) $(TEST_BINS)
+all: $(DISTS) $(TEST_BINS)
 
-setup: | $(API_GENS)
+apis: $(API_GENS)
+
+$(OBJS): | apis
 
 $(BIN_DIR)/$(DIST_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(MOD_LIBS) \
 | $(BIN_DIR)/$(DIST_DIR)
@@ -107,8 +111,7 @@ OUT_DIRS := $(patsubst %/,%,$(sort $(dir \
 	$(MOD_OBJS) $(MOD_DEPS) \
 	$(DISTS) \
 	$(API_GENS) \
-	$(TEST_OBJS) \
-	$(TEST_BINS) \
+	$(TEST_OBJS) $(TEST_DEPS) $(TEST_BINS) \
 	$(MOD_LIBS) \
 )))
 
@@ -118,7 +121,7 @@ $(OUT_DIRS):
 clean:
 	$(RM) -r $(BIN_DIR) $(OUT_DIR) $(API_DIR)
 
-test: setup $(TEST_BINS)
+test: $(TEST_BINS)
 	$(foreach test,$(TEST_BINS),./$(test);)
 
 -include $(ENT_DEPS)
