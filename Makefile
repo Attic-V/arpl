@@ -52,6 +52,7 @@ API_GENS := $(patsubst $(MOD_DIR)/%/$(API_SRC),$(API_DIR)/%.h,$(API_SRCS))
 
 TEST_SRCS := $(wildcard $(MOD_DIR)/*/$(TEST_DIR)/*.c)
 TEST_OBJS := $(addprefix $(OUT_DIR)/,$(TEST_SRCS:.c=.o))
+TEST_DEPS := $(TEST_OBJS:.o=.d)
 TEST_BINS := $(addprefix $(BIN_DIR)/$(TEST_DIR)/, \
 	$(subst $(TEST_DIR)/,,$(subst $(MOD_DIR)/,,$(TEST_SRCS:.c=))))
 
@@ -65,45 +66,40 @@ all: setup $(DISTS) $(TEST_BINS)
 
 setup: | $(API_GENS)
 
-$(BIN_DIR)/$(DIST_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(MOD_OBJS) \
+$(BIN_DIR)/$(DIST_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(MOD_LIBS) \
 | $(BIN_DIR)/$(DIST_DIR)
-	$(LD_CMD) -o $@ $^
+	$(LD_CMD) -o $@ -Wl,--start-group $^ -Wl,--end-group
 
 $(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
 	$(CC_CMD) -c -o $@ $<
 
-$(foreach mod,$(MODS),$(eval \
-	$(OUT_DIR)/$(MOD_DIR)/$(mod)/%.o: $(MOD_DIR)/$(mod)/$(SRC_DIR)/%.c \
-	| $(OUT_DIR)/$(MOD_DIR)/$(mod) ; \
-		$$(CC_CMD) -c -o $$@ $$< \
-		-include $(MOD_DIR)/$(mod)/$(SRC_DIR)/$(INTERNAL_H) \
-))
+define MODULE_RULES # args: mod
+
+$(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: $(MOD_DIR)/$(1)/$(SRC_DIR)/%.c \
+| $(OUT_DIR)/$(MOD_DIR)/$(1)
+	$$(CC_CMD) -c -o $$@ $$< \
+	-include $(MOD_DIR)/$(1)/$(SRC_DIR)/$(INTERNAL_H)
+
+$(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)/%.o: $(MOD_DIR)/$(1)/$(TEST_DIR)/%.c \
+| $(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)
+	$$(CC_CMD) -c -o $$@ $$<
+
+$(BIN_DIR)/$(TEST_DIR)/$(1)/%: \
+$(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)/%.o $(OUT_DIR)/$(MOD_DIR)/$(1)/$(LIB_A) \
+| $(BIN_DIR)/$(TEST_DIR)/$(mod)
+	$$(LD_CMD) -o $$@ $$^ -lcriterion
+
+$(OUT_DIR)/$(MOD_DIR)/$(1)/$(LIB_A): \
+$(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,, \
+$(subst .c,.o,$(wildcard $(MOD_DIR)/$(1)/$(SRC_DIR)/*.c)))) \
+| $(OUT_DIR)/$(MOD_DIR)/$(mod)
+	$$(AR_CMD) $$@ $$^
+endef
+
+$(foreach mod,$(MODS),$(eval $(call MODULE_RULES,$(mod))))
 
 $(API_DIR)/%.h: $(MOD_DIR)/%/$(API_SRC) | $(API_DIR)
 	cp $< $@
-
-$(foreach mod,$(MODS),$(eval \
-	$(OUT_DIR)/$(MOD_DIR)/$(mod)/$(TEST_DIR)/%.o: \
-	$(MOD_DIR)/$(mod)/$(TEST_DIR)/%.c \
-	| $(OUT_DIR)/$(MOD_DIR)/$(mod)/$(TEST_DIR) ; \
-		$$(CC_CMD) -c -o $$@ $$< \
-))
-
-$(foreach mod,$(MODS),$(eval \
-	$(BIN_DIR)/$(TEST_DIR)/$(mod)/%: \
-	$(OUT_DIR)/$(MOD_DIR)/$(mod)/$(TEST_DIR)/%.o \
-	$(OUT_DIR)/$(MOD_DIR)/$(mod)/$(LIB_A) \
-	| $(BIN_DIR)/$(TEST_DIR)/$(mod) ; \
-		$$(LD_CMD) -o $$@ $$^ -lcriterion \
-))
-
-$(foreach mod,$(MODS),$(eval \
-	$(OUT_DIR)/$(MOD_DIR)/$(mod)/$(LIB_A): \
-	$(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,, \
-	$(subst .c,.o,$(wildcard $(MOD_DIR)/$(mod)/$(SRC_DIR)/*.c)))) \
-	| $(OUT_DIR)/$(MOD_DIR)/$(mod) ; \
-		$$(AR_CMD) $$@ $$^ \
-))
 
 OUT_DIRS := $(patsubst %/,%,$(sort $(dir \
 	$(ENT_OBJS) $(ENT_DEPS) \
@@ -126,3 +122,4 @@ test: setup $(TEST_BINS)
 
 -include $(ENT_DEPS)
 -include $(MOD_DEPS)
+-include $(TEST_DEPS)
