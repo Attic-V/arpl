@@ -118,7 +118,7 @@ clean:
 	$(RM) -r $(BIN_DIR) $(OUT_DIR) $(API_DIR)
 
 test: setup $(TEST_BINS)
-	$(TEST_BINS)
+	$(foreach test,$(TEST_BINS),./$(test);)
 
 -include $(ENT_DEPS)
 -include $(MOD_DEPS)
