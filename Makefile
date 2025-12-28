@@ -17,7 +17,7 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 AR_CMD = printf "AR %s\n" "$@"; $(AR) $(ARFLAGS)
 
 .SECONDARY:
-.PHONY: all clean apis test
+.PHONY: all clean apis test docs
 
 ENT_DIR := ent
 MOD_DIR := mod
@@ -33,6 +33,8 @@ API_SRC := api.h
 INTERNAL_H := internal.h
 
 TEST_DIR := test
+
+DOCS_DIR := docs
 
 LIB_A := lib.a
 
@@ -70,6 +72,9 @@ CPPFLAGS += -I$(API_DIR)
 all: $(DISTS) $(TEST_BINS)
 
 apis: $(API_GENS)
+
+docs: apis
+	doxygen
 
 $(OBJS): | apis
 
@@ -118,7 +123,7 @@ $(OUT_DIRS):
 	mkdir -p $@
 
 clean:
-	$(RM) -r $(BIN_DIR) $(OUT_DIR) $(API_DIR)
+	$(RM) -r $(BIN_DIR) $(OUT_DIR) $(API_DIR) $(DOCS_DIR)
 
 test: $(TEST_BINS)
 	$(foreach test,$(TEST_BINS),./$(test);)

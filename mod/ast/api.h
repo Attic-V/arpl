@@ -1,8 +1,29 @@
+/**
+ * @file
+ * @brief test brief
+ *
+ * test description
+ */
+
 #ifndef AST_API_H
 #define AST_API_H
 
+/**
+ * @struct ast_ast
+ * @brief test brief
+ *
+ * test description
+ */
 struct ast_ast;
 
+/**
+ * @brief test brief
+ *
+ * test description
+ *
+ * @param value test desc
+ * @return test ret val
+ */
 struct ast_ast *ast_createNumber (int value);
 
 struct ast_ast *ast_copy (struct ast_ast *ast);
