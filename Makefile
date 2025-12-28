@@ -81,7 +81,7 @@ $(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: $(MOD_DIR)/$(1)/$(SRC_DIR)/%.c \
 
 $(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)/%.o: $(MOD_DIR)/$(1)/$(TEST_DIR)/%.c \
 | $(OUT_DIR)/$(MOD_DIR)/$(1)/$(TEST_DIR)
-	$$(CC_CMD) -c -o $$@ $$<
+	$$(CC_CMD) -c -o $$@ $$< -include criterion/criterion.h
 
 $(BIN_DIR)/$(TEST_DIR)/$(1): \
 $(addprefix $(OUT_DIR)/, \

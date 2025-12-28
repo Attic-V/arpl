@@ -1,5 +1,3 @@
-#include <criterion/criterion.h>
-
 #include "ast.h"
 
 Test(ast, WHEN_copyIsCalled_THEN_newPointerIsReturned) {
