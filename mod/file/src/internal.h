@@ -1,7 +1,7 @@
 #ifndef FILE_INTERNAL_H
 #define FILE_INTERNAL_H
 
-#include "api.h"
+#include "file.h"
 
 #include <errno.h>
 #include <stdio.h>

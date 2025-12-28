@@ -1,7 +1,7 @@
 #ifndef TAC_INTERNAL_H
 #define TAC_INTERNAL_H
 
-#include "api.h"
+#include "tac.h"
 
 struct vtable {
 	struct tac_tac *(*copy)(struct tac_tac *self);

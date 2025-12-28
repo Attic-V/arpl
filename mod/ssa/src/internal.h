@@ -1,7 +1,7 @@
 #ifndef SSA_INTERNAL_H
 #define SSA_INTERNAL_H
 
-#include "api.h"
+#include "ssa.h"
 
 struct vtable {
 	struct ssa_ssa *(*copy)(struct ssa_ssa *self);

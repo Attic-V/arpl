@@ -1,7 +1,7 @@
 #ifndef HIR_INTERNAL_H
 #define HIR_INTERNAL_H
 
-#include "api.h"
+#include "hir.h"
 
 struct vtable {
 	struct hir_hir *(*copy)(struct hir_hir *self);

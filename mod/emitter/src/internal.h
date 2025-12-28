@@ -1,7 +1,7 @@
 #ifndef EMITTER_INTERNAL_H
 #define EMITTER_INTERNAL_H
 
-#include "api.h"
+#include "emitter.h"
 
 struct vtable {
 	void (*destroy)(struct emitter_emitter *self);

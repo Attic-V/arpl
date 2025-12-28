@@ -1,7 +1,7 @@
 #ifndef MIR_INTERNAL_H
 #define MIR_INTERNAL_H
 
-#include "api.h"
+#include "mir.h"
 
 struct vtable {
 	struct mir_mir *(*copy)(struct mir_mir *self);

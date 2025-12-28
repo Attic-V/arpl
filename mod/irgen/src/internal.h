@@ -1,7 +1,7 @@
 #ifndef IRGEN_INTERNAL_H
 #define IRGEN_INTERNAL_H
 
-#include "api.h"
+#include "irgen.h"
 
 struct irgen_gen {
 	struct parser_parser *parser;

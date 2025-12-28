@@ -1,7 +1,7 @@
 #ifndef SCANNER_INTERNAL_H
 #define SCANNER_INTERNAL_H
 
-#include "api.h"
+#include "scanner.h"
 
 #include <stdio.h>
 #include <stdlib.h>

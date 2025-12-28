@@ -58,7 +58,7 @@ $(foreach mod,$(MODS),$(eval \
 	$(OUT_DIR)/$(MOD_DIR)/$(mod)/%.o: $(MOD_DIR)/$(mod)/$(SRC_DIR)/%.c \
 	| $(OUT_DIR)/$(MOD_DIR)/$(mod) ; \
 		$$(CC_CMD) -c -o $$@ $$< \
-		-include $(MOD_DIR)/$(mod)/$(INTERNAL_H) \
+		-include $(MOD_DIR)/$(mod)/$(SRC_DIR)/$(INTERNAL_H) \
 ))
 
 $(API_DIR)/%.h: $(MOD_DIR)/%/$(API_SRC) | $(API_DIR)
