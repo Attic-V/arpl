@@ -60,6 +60,10 @@ MOD_LIBS := $(addprefix $(OUT_DIR)/$(MOD_DIR)/,$(addsuffix /$(LIB_A),$(MODS)))
 DISTS := $(addprefix $(BIN_DIR)/$(DIST_DIR)/,$(ENTS))
 
 OBJS := $(ENT_OBJS) $(MOD_OBJS) $(TEST_OBJS)
+DEPS := $(ENT_DEPS) $(MOD_DEPS) $(TEST_DEPS)
+LIBS := $(MOD_LIBS)
+BINS := $(DISTS) $(TEST_BINS)
+HEDS := $(API_GENS)
 
 CPPFLAGS += -I$(API_DIR)
 
@@ -107,12 +111,7 @@ $(API_DIR)/%.h: $(MOD_DIR)/%/$(API_SRC) | $(API_DIR)
 	cp $< $@
 
 OUT_DIRS := $(patsubst %/,%,$(sort $(dir \
-	$(ENT_OBJS) $(ENT_DEPS) \
-	$(MOD_OBJS) $(MOD_DEPS) \
-	$(DISTS) \
-	$(API_GENS) \
-	$(TEST_OBJS) $(TEST_DEPS) $(TEST_BINS) \
-	$(MOD_LIBS) \
+	$(OBJS) $(DEPS) $(LIBS) $(BINS) $(HEDS) \
 )))
 
 $(OUT_DIRS):
@@ -124,6 +123,4 @@ clean:
 test: $(TEST_BINS)
 	$(foreach test,$(TEST_BINS),./$(test);)
 
--include $(ENT_DEPS)
--include $(MOD_DEPS)
--include $(TEST_DEPS)
+-include $(DEPS)
