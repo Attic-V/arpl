@@ -8,6 +8,8 @@ struct hir_hir *hir_copy (struct hir_hir *hir)
 
 void hir_destroy (struct hir_hir *hir)
 {
+	if (!hir) return;
+
 	hir->vtable->destroy(hir);
 }
 

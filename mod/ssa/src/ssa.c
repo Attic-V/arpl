@@ -8,6 +8,8 @@ struct ssa_ssa *ssa_copy (struct ssa_ssa *ssa)
 
 void ssa_destroy (struct ssa_ssa *ssa)
 {
+	if (!ssa) return;
+
 	ssa->vtable->destroy(ssa);
 }
 

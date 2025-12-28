@@ -3,6 +3,7 @@
 
 #include "ast.h"
 #include "cst.h"
+#include "emitter.h"
 #include "file.h"
 #include "hir.h"
 #include "irgen.h"
@@ -54,22 +55,19 @@ int main (int argc, char **argv)
 	ast_destroy(ast);
 
 	struct irgen_gen *gen = irgen_create();
+	struct emitter_emitter *cEmitter = emitter_createCEmitter();
 
 	irgen_attach(gen, parser);
+	emitter_attach(cEmitter, gen);
 
-	struct tac_tac *tac = irgen_getTac(gen);
-
-	tac_display(tac);
-	tac_destroy(tac);
-
-	struct ssa_ssa *ssa = irgen_getSsa(gen);
-
-	ssa_display(ssa);
-	ssa_destroy(ssa);
+	emitter_target(cEmitter, stdout);
+	emitter_emit(cEmitter);
 
 	irgen_detach(gen);
+	emitter_detach(cEmitter);
 
 	irgen_destroy(gen);
+	emitter_destroy(cEmitter);
 	teardown(parser, scanner, reader);
 	return EXIT_SUCCESS;
 }

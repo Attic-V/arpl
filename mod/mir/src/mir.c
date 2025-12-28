@@ -8,6 +8,8 @@ struct mir_mir *mir_copy (struct mir_mir *mir)
 
 void mir_destroy (struct mir_mir *mir)
 {
+	if (!mir) return;
+
 	mir->vtable->destroy(mir);
 }
 

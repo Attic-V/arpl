@@ -8,6 +8,8 @@ struct tac_tac *tac_copy (struct tac_tac *tac)
 
 void tac_destroy (struct tac_tac *tac)
 {
+	if (!tac) return;
+
 	tac->vtable->destroy(tac);
 }
 

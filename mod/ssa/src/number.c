@@ -43,3 +43,13 @@ struct ssa_ssa *ssa_createNumber (int value)
 	this->value = value;
 	return (struct ssa_ssa *)this;
 }
+
+bool ssa_isNumber (struct ssa_ssa *ssa)
+{
+	return ssa->vtable == &vtable;
+}
+
+int ssa_getNumberValue (struct ssa_ssa *ssa)
+{
+	return ((struct number *)ssa)->value;
+}

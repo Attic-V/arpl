@@ -11,4 +11,8 @@ void ssa_destroy (struct ssa_ssa *ssa);
 void ssa_display (struct ssa_ssa *ssa);
 char *ssa_format (struct ssa_ssa *ssa);
 
+bool ssa_isNumber (struct ssa_ssa *ssa);
+
+int ssa_getNumberValue (struct ssa_ssa *ssa);
+
 #endif
