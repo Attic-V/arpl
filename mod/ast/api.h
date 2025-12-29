@@ -3,112 +3,118 @@
 
 /**
  * @defgroup ast_api AST API
- * @brief brief
+ * @brief Tools for working with ASTs.
  *
- * description
+ * The AST API provides tools for creating, manipulating, and inspecting
+ * abstract syntax trees.
  */
 
 /**
  * @defgroup ast_types Types
  * @ingroup ast_api
- * @brief brief
+ * @brief Data types used for interacting with the AST API.
  *
- * description
+ * This group defines the types that represent AST nodes. Clients should treat
+ * these types as handles and interact with them only through functions provided
+ * by the API.
  */
 
 /**
  * @defgroup ast_core Core
  * @ingroup ast_api
- * @brief brief
+ * @brief Essential functions for managing AST lifecycles.
  *
- * description
+ * Core functions are the backbone of the API. They provide lifecycle operations
+ * for ASTs such as constructors and destructors. Anything that fundamentally
+ * manages the existence of an AST is part of Core.
  */
 
 /**
  * @defgroup ast_utilities Utilities
  * @ingroup ast_api
- * @brief brief
+ * @brief Functions for general handling of ASTs.
  *
- * description
+ * Utility functions allow clients to interact with AST nodes and query their
+ * properties and states.
  */
 
 /**
- * @brief type
+ * @brief Opaque AST type.
  * @ingroup ast_types
  *
- * the ast type
+ * Represents a node in an abstract syntax tree. The internal structure is
+ * hidden; use the API functions to manipulate and inspect nodes.
  */
-typedef struct ast_ast ast_ast;
-// ^-- change this later. only exists for temporary docs configuration
+typedef struct ast_ast *ast_Ast;
 
 /**
  * @brief Create an AST object representing a number.
  * @ingroup ast_core
  *
  * @param value The integer value to store in the AST node.
- * @return A pointer to the newly created AST node, or NULL on failure.
+ * @return The newly created AST node.
  */
-struct ast_ast *ast_createNumber (int value);
+ast_Ast ast_createNumber (int value);
 
 /**
  * @brief Create a deep copy of an AST.
  * @ingroup ast_core
  *
- * @param ast Pointer to the AST node to copy.
- * @return A pointer to the newly allocated copy, or NULL on failure.
+ * @param ast The AST to copy.
+ * @return The newly created copy.
  */
-struct ast_ast *ast_copy (struct ast_ast *ast);
+ast_Ast ast_copy (ast_Ast ast);
 
 /**
- * @brief Destroy an AST and free its memory.
+ * @brief Destroy an AST.
  * @ingroup ast_core
  *
- * @param ast Pointer to the AST node to destroy.
- *
- * @note Safe to call with NULL; the function will do nothing.
+ * @param ast The AST to destroy.
  */
-void ast_destroy (struct ast_ast *ast);
+void ast_destroy (ast_Ast ast);
 
 /**
- * @brief Display an AST to standard output.
+ * @brief Write the representation an AST to `stdout`.
  * @ingroup ast_utilities
  *
- * @param ast Pointer to the AST node to display.
+ * @param ast The AST to display.
  *
  * @note Output format is implementation-defined and may change.
  */
-void ast_display (struct ast_ast *ast);
+void ast_display (ast_Ast ast);
 
 /**
  * @brief Format an AST as a string.
  * @ingroup ast_utilities
  *
- * @param ast Pointer to the AST node to format.
+ * @param ast The AST to format.
  * @return A newly allocated string containing the formatted AST.
  *
  * @warning The returned string must be freed with free().
  */
-char *ast_format (struct ast_ast *ast);
+char *ast_format (ast_Ast ast);
 
 /**
- * @brief Check whether an AST node represents a number.
+ * @brief Check whether an AST represents a number.
  * @ingroup ast_utilities
  *
- * @param ast Pointer to the AST node to query.
- * @return true if the node is a number, false otherwise.
+ * @param ast The AST to query.
+ * @return `true` if the node is a number, `false` otherwise.
  */
-bool ast_isNumber (struct ast_ast *ast);
+bool ast_isNumber (ast_Ast ast);
 
 /**
- * @brief Get the numeric value stored in an AST node.
+ * @brief Get the value stored in a number AST.
  * @ingroup ast_utilities
  *
- * @param ast Pointer to the AST node to query.
+ * @param ast The AST to query.
  * @return The integer value stored in the AST node.
  *
  * @warning Behavior is undefined if the node is not a number.
- *          Use ast_isNumber() first to check.
+ * Use ast_isNumber() first to check its type.
+ *
+ * @see ast_isNumber
  */
-int ast_getNumberValue (struct ast_ast *ast);
+int ast_getNumberValue (ast_Ast ast);
 
 #endif
