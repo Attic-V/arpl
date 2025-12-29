@@ -1,18 +1,28 @@
 #ifndef SSA_API_H
 #define SSA_API_H
 
-struct ssa_ssa;
+/**
+ * \defgroup ssa_api SSA Api
+ * \brief Static Single Assignment
+ *
+ * This API is currently highly subject to change and as a result is not
+ * documented.
+ */
 
-struct ssa_ssa *ssa_createNumber (int value);
+typedef struct ssa_ssa *ssa_Ssa;
 
-struct ssa_ssa *ssa_copy (struct ssa_ssa *ssa);
+ssa_Ssa ssa_createNumber (int value);
 
-void ssa_destroy (struct ssa_ssa *ssa);
-void ssa_display (struct ssa_ssa *ssa);
-char *ssa_format (struct ssa_ssa *ssa);
+ssa_Ssa ssa_copy (ssa_Ssa ssa);
 
-bool ssa_isNumber (struct ssa_ssa *ssa);
+void ssa_destroy (ssa_Ssa ssa);
 
-int ssa_getNumberValue (struct ssa_ssa *ssa);
+void ssa_display (ssa_Ssa ssa);
+
+char *ssa_format (ssa_Ssa ssa);
+
+bool ssa_isNumber (ssa_Ssa ssa);
+
+int ssa_getNumberValue (ssa_Ssa ssa);
 
 #endif
