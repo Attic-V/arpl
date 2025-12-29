@@ -116,7 +116,7 @@ bool token_isUnexpected (token_Token token);
  * \param token
  * \return value
  *
- * \warning Using this on a non number token will result in undefine behavior.
+ * \warning Using this on a non number token will result in undefined behavior.
  *
  * \see `token_isNumber()`
  */
