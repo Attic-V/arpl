@@ -3,6 +3,17 @@
 
 #include "ast.h"
 
-void semantic_analyze (struct ast_ast *ast);
+/**
+ * \defgroup semantic_api Semantic API
+ * \brief Semantic Analysis
+ */
+
+/**
+ * \brief Perform semantic analysis on an AST.
+ * \ingroup semantic_api
+ *
+ * \param ast Ast
+ */
+void semantic_analyze (ast_Ast ast);
 
 #endif
