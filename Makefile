@@ -74,7 +74,7 @@ all: $(DISTS) $(TEST_BINS)
 apis: $(API_GENS)
 
 docs: apis
-	doxygen
+	doxygen -q
 
 $(OBJS): | apis
 
