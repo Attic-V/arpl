@@ -100,6 +100,7 @@ $(BIN_DIR)/$(TEST_DIR)/$(1): \
 $(addprefix $(OUT_DIR)/, \
 $(subst .c,.o,$(wildcard $(MOD_DIR)/$(1)/$(TEST_DIR)/*.c))) \
 $(OUT_DIR)/$(MOD_DIR)/$(1)/$(LIB_A) \
+$(MOD_LIBS) \
 | $(BIN_DIR)/$(TEST_DIR)
 	$$(LD_CMD) -o $$@ $$^ -lcriterion
 
