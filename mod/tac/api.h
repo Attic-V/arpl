@@ -1,18 +1,25 @@
 #ifndef TAC_API_H
 #define TAC_API_H
 
-struct tac_tac;
+/**
+ * \defgroup tac_api TAC Api
+ * \brief Three Address Code
+ *
+ * This API will change in the near future and is not documented as a result.
+ */
 
-struct tac_tac *tac_createNumber (int value);
+typedef struct tac_tac *tac_Tac;
 
-struct tac_tac *tac_copy (struct tac_tac *tac);
+tac_Tac tac_createNumber (int value);
 
-void tac_destroy (struct tac_tac *tac);
-void tac_display (struct tac_tac *tac);
-char *tac_format (struct tac_tac *tac);
+tac_Tac tac_copy (tac_Tac tac);
 
-bool tac_isNumber (struct tac_tac *tac);
+void tac_destroy (tac_Tac tac);
+void tac_display (tac_Tac tac);
+char *tac_format (tac_Tac tac);
 
-int tac_getNumberValue (struct tac_tac *tac);
+bool tac_isNumber (tac_Tac tac);
+
+int tac_getNumberValue (tac_Tac tac);
 
 #endif
