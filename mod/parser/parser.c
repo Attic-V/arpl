@@ -36,12 +36,15 @@ static ast_Ast getNumber (parser_Parser parser)
 	token_Token token = scanner_getToken(parser->scanner);
 
 	if (token_isNumber(token)) {
-		return ast_createNumber(token_getNumberValue(token));
+		int value = token_getNumberValue(token);
+		token_destroy(token);
+		return ast_createNumber(value);
 	}
 
 	char *format = token_format(token);
 	fprintf(stderr, "Unexpected token: %s\n", format);
 	free(format);
+	token_destroy(token);
 	return NULL;
 }
 
