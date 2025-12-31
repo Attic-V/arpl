@@ -39,7 +39,7 @@ struct token_token *scanner_getToken (struct scanner_scanner *scanner)
 
 	if (c == '\n') {
 		fgetc(scanner->stream);
-		return token_createNewline();
+		return scanner_getToken(scanner);
 	}
 
 	if ('0' <= c && c <= '9') {
