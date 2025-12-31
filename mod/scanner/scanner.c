@@ -3,28 +3,17 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct scanner_scanner *scanner_create (void)
+scanner_Scanner scanner_create (FILE *stream)
 {
 	struct scanner_scanner *scanner = malloc(sizeof(struct scanner_scanner));
-
-	scanner->stream = NULL;
-
+	scanner->stream = stream;
 	return scanner;
 }
 
 void scanner_destroy (struct scanner_scanner *scanner)
 {
+	fclose(scanner->stream);
 	free(scanner);
-}
-
-void scanner_attach (scanner_Scanner scanner, FILE *stream)
-{
-	scanner->stream = stream;
-}
-
-void scanner_detach (struct scanner_scanner *scanner)
-{
-	scanner->stream = NULL;
 }
 
 struct token_token *scanner_getToken (struct scanner_scanner *scanner)
