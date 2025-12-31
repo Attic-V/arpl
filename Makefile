@@ -17,7 +17,7 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 AR_CMD = printf "AR %s\n" "$@"; $(AR) $(ARFLAGS)
 
 .SECONDARY:
-.PHONY: all clean apis test docs
+.PHONY: all clean test docs
 
 ENT_DIR := ent
 MOD_DIR := mod
@@ -29,7 +29,6 @@ OUT_DIR := out
 
 DIST_DIR := dist
 
-API_SRC := api.h
 INTERNAL_H := internal.h
 
 TEST_DIR := test
@@ -49,9 +48,6 @@ MOD_SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
 MOD_OBJS := $(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,,$(MOD_SRCS:.c=.o)))
 MOD_DEPS := $(MOD_OBJS:.o=.d)
 
-API_SRCS := $(wildcard $(MOD_DIR)/*/$(API_SRC))
-API_GENS := $(patsubst $(MOD_DIR)/%/$(API_SRC),$(API_DIR)/%.h,$(API_SRCS))
-
 TEST_SRCS := $(wildcard $(MOD_DIR)/*/$(TEST_DIR)/*.c)
 TEST_OBJS := $(addprefix $(OUT_DIR)/,$(TEST_SRCS:.c=.o))
 TEST_DEPS := $(TEST_OBJS:.o=.d)
@@ -65,18 +61,13 @@ OBJS := $(ENT_OBJS) $(MOD_OBJS) $(TEST_OBJS)
 DEPS := $(ENT_DEPS) $(MOD_DEPS) $(TEST_DEPS)
 LIBS := $(MOD_LIBS)
 BINS := $(DISTS) $(TEST_BINS)
-HEDS := $(API_GENS)
 
 CPPFLAGS += -I$(API_DIR)
 
 all: $(DISTS) $(TEST_BINS)
 
-apis: $(API_GENS)
-
-docs: apis
+docs:
 	doxygen -q
-
-$(OBJS): | apis
 
 $(BIN_DIR)/$(DIST_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(MOD_LIBS) \
 | $(BIN_DIR)/$(DIST_DIR)
@@ -113,18 +104,15 @@ endef
 
 $(foreach mod,$(MODS),$(eval $(call MODULE_RULES,$(mod))))
 
-$(API_DIR)/%.h: $(MOD_DIR)/%/$(API_SRC) | $(API_DIR)
-	cp $< $@
-
 OUT_DIRS := $(patsubst %/,%,$(sort $(dir \
-	$(OBJS) $(DEPS) $(LIBS) $(BINS) $(HEDS) \
+	$(OBJS) $(DEPS) $(LIBS) $(BINS) \
 )))
 
 $(OUT_DIRS):
 	mkdir -p $@
 
 clean:
-	$(RM) -r $(BIN_DIR) $(OUT_DIR) $(API_DIR) $(DOCS_DIR)
+	$(RM) -r $(BIN_DIR) $(OUT_DIR) $(DOCS_DIR)
 
 test: $(TEST_BINS)
 	$(foreach test,$(TEST_BINS),./$(test);)
