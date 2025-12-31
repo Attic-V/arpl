@@ -48,6 +48,7 @@ struct token_token *scanner_getToken (struct scanner_scanner *scanner)
 		return token_createNumber(value);
 	}
 
-	return token_createUnexpected(file_getChar(scanner->reader));
+	fprintf(stderr, "unexpected '%c'\n", file_getChar(scanner->reader));
+	return scanner_getToken(scanner);
 }
 

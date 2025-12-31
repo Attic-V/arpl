@@ -37,15 +37,6 @@ token_Token token_createNewline (void);
 token_Token token_createNumber (int value);
 
 /**
- * \brief Create an unexpected character token.
- * \ingroup token_api
- *
- * \param c The unexpected character.
- * \return Token.
- */
-token_Token token_createUnexpected (char c);
-
-/**
  * \brief Deep copy a token.
  * \ingroup token_api
  *
@@ -101,15 +92,6 @@ bool token_isNewline (token_Token token);
 bool token_isNumber (token_Token token);
 
 /**
- * \brief Check if a token is unexpected.
- * \ingroup token_api
- *
- * \param token
- * \return bool
- */
-bool token_isUnexpected (token_Token token);
-
-/**
  * \brief Get the value of a number token.
  * \ingroup token_api
  *
@@ -121,19 +103,5 @@ bool token_isUnexpected (token_Token token);
  * \see `token_isNumber()`
  */
 int token_getNumberValue (token_Token token);
-
-/**
- * \brief Get the character of an unexpected token.
- * \ingroup token_api
- *
- * \param token
- * \return character
- *
- * \warning Using this on a non unexpected token will result in undefined
- * behavior.
- *
- * \see `token_isUnexpected()`
- */
-char token_getUnexpectedC (token_Token token);
 
 #endif
