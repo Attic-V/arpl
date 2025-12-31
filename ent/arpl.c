@@ -9,13 +9,13 @@
 static void teardown (
 	struct parser_parser *parser,
 	struct scanner_scanner *scanner,
-	struct file_reader *reader
+	FILE *stream
 )
 {
 	scanner_detach(scanner);
 	parser_detach(parser);
 
-	file_close(reader);
+	fclose(stream);
 	scanner_destroy(scanner);
 	parser_destroy(parser);
 }
@@ -29,11 +29,12 @@ int main (int argc, char **argv)
 
 	char *path = argv[1];
 
-	struct file_reader *reader = file_open(path);
+	FILE *stream = fopen(path, "r");
+
 	struct scanner_scanner *scanner = scanner_create();
 	struct parser_parser *parser = parser_create();
 
-	scanner_attach(scanner, reader);
+	scanner_attach(scanner, stream);
 	parser_attach(parser, scanner);
 
 	struct ast_ast *ast = parser_getAst(parser);
@@ -41,14 +42,14 @@ int main (int argc, char **argv)
 	if (!ast) {
 		fprintf(stderr, "parsing failed\n");
 
-		teardown(parser, scanner, reader);
+		teardown(parser, scanner, stream);
 		return EXIT_FAILURE;
 	}
 
 	ast_display(ast);
 	ast_destroy(ast);
 
-	teardown(parser, scanner, reader);
+	teardown(parser, scanner, stream);
 	return EXIT_SUCCESS;
 }
 

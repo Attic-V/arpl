@@ -4,7 +4,7 @@ struct scanner_scanner *scanner_create (void)
 {
 	struct scanner_scanner *scanner = malloc(sizeof(struct scanner_scanner));
 
-	scanner->reader = NULL;
+	scanner->stream = NULL;
 
 	return scanner;
 }
@@ -14,41 +14,42 @@ void scanner_destroy (struct scanner_scanner *scanner)
 	free(scanner);
 }
 
-void scanner_attach (struct scanner_scanner *scanner, struct file_reader *reader)
+void scanner_attach (scanner_Scanner scanner, FILE *stream)
 {
-	scanner->reader = reader;
+	scanner->stream = stream;
 }
 
 void scanner_detach (struct scanner_scanner *scanner)
 {
-	scanner->reader = NULL;
+	scanner->stream = NULL;
 }
 
 struct token_token *scanner_getToken (struct scanner_scanner *scanner)
 {
-	int c = file_peekChar(scanner->reader);
+	int c = fgetc(scanner->stream);
+	ungetc(c, scanner->stream);
 
 	if (c == EOF) {
-		file_getChar(scanner->reader);
+		fgetc(scanner->stream);
 		return token_createEof();
 	}
 
 	if (c == '\n') {
-		file_getChar(scanner->reader);
+		fgetc(scanner->stream);
 		return token_createNewline();
 	}
 
 	if ('0' <= c && c <= '9') {
 		int value = 0;
-		for (; '0' <= c && c <= '9'; c = file_peekChar(scanner->reader)) {
-			file_getChar(scanner->reader);
+		for (; '0' <= c && c <= '9'; c = fgetc(scanner->stream)) {
+			fgetc(scanner->stream);
 			value *= 10;
 			value += c - '0';
 		}
 		return token_createNumber(value);
 	}
 
-	fprintf(stderr, "unexpected '%c'\n", file_getChar(scanner->reader));
+	fprintf(stderr, "unexpected '%c'\n", fgetc(scanner->stream));
 	return scanner_getToken(scanner);
 }
 

@@ -1,7 +1,8 @@
 #ifndef SCANNER_API_H
 #define SCANNER_API_H
 
-#include "file.h"
+#include <stdio.h>
+
 #include "token.h"
 
 /**
@@ -32,16 +33,16 @@ scanner_Scanner scanner_create (void);
 void scanner_destroy (scanner_Scanner scanner);
 
 /**
- * \brief Attach a scanner to a file reader.
+ * \brief Attach a scanner to a file stream.
  * \ingroup scanner_api
  *
  * \param scanner
- * \param reader
+ * \param stream
  */
-void scanner_attach (scanner_Scanner scanner, struct file_reader *reader);
+void scanner_attach (scanner_Scanner scanner, FILE *stream);
 
 /**
- * \brief Detach a scanner from a file reader.
+ * \brief Detach a scanner from a file stream.
  * \ingroup scanner_api
  *
  * \param scanner
