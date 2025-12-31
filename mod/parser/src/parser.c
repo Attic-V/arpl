@@ -1,3 +1,5 @@
+#include "parser_internal.h"
+
 #include <stdlib.h>
 
 #include "ast.h"

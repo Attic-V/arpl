@@ -1,3 +1,5 @@
+#include "token_internal.h"
+
 struct token_token *token_copy (struct token_token *token)
 {
 	return token->vtable->copy(token);

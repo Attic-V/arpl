@@ -39,7 +39,7 @@ OBJS := $(ENT_OBJS) $(MOD_OBJS)
 DEPS := $(ENT_DEPS) $(MOD_DEPS)
 BINS := $(addprefix $(BIN_DIR)/,$(ENTS))
 
-CPPFLAGS += -I$(API_DIR)
+CPPFLAGS += -I$(API_DIR) -I$(INT_DIR)
 
 all: $(BINS)
 
@@ -53,7 +53,7 @@ define MODULE_RULES # args: mod
 
 $(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: $(MOD_DIR)/$(1)/$(SRC_DIR)/%.c \
 | $(OUT_DIR)/$(MOD_DIR)/$(1)
-	$$(CC_CMD) -c -o $$@ $$< -include $(INT_DIR)/$(1)_internal.h
+	$$(CC_CMD) -c -o $$@ $$<
 endef
 
 $(foreach mod,$(MODS),$(eval $(call MODULE_RULES,$(mod))))

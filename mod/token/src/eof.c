@@ -1,3 +1,5 @@
+#include "token_internal.h"
+
 #include <stdlib.h>
 #include <string.h>
 

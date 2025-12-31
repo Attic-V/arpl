@@ -1,3 +1,6 @@
+#include "scanner_internal.h"
+
+#include <stdlib.h>
 #include <string.h>
 
 struct scanner_scanner *scanner_create (void)
