@@ -3,13 +3,8 @@
 
 #include "ast.h"
 #include "cst.h"
-#include "emitter.h"
 #include "file.h"
-#include "hir.h"
-#include "irgen.h"
-#include "mir.h"
 #include "parser.h"
-#include "semantic.h"
 #include "scanner.h"
 
 static void teardown (
@@ -51,23 +46,9 @@ int main (int argc, char **argv)
 		return EXIT_FAILURE;
 	}
 
-	semantic_analyze(ast);
+	ast_display(ast);
 	ast_destroy(ast);
 
-	struct irgen_gen *gen = irgen_create();
-	struct emitter_emitter *cEmitter = emitter_createCEmitter();
-
-	irgen_attach(gen, parser);
-	emitter_attach(cEmitter, gen);
-
-	emitter_target(cEmitter, stdout);
-	emitter_emit(cEmitter);
-
-	irgen_detach(gen);
-	emitter_detach(cEmitter);
-
-	irgen_destroy(gen);
-	emitter_destroy(cEmitter);
 	teardown(parser, scanner, reader);
 	return EXIT_SUCCESS;
 }
