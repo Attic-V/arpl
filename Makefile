@@ -48,13 +48,11 @@ $(BIN_DIR)/%: $(OUT_DIR)/$(ENT_DIR)/%.o $(MOD_OBJS) | $(BIN_DIR)
 $(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
 	$(CC_CMD) -c -o $@ $<
 
-define MODULE_RULES # args: mod
-
-$(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: $(MOD_DIR)/$(1)/%.c | $(OUT_DIR)/$(MOD_DIR)/$(1)
-	$$(CC_CMD) -c -o $$@ $$<
-endef
-
-$(foreach mod,$(MODS),$(eval $(call MODULE_RULES,$(mod))))
+$(foreach mod_path,$(addprefix $(MOD_DIR)/,$(MODS)),$(eval \
+	$(OUT_DIR)/$(mod_path)/%.o: $(mod_path)/%.c \
+	| $(OUT_DIR)/$(mod_path) ; \
+		$$(CC_CMD) -c -o $$@ $$< \
+))
 
 OUT_DIRS := $(patsubst %/,%,$(sort $(dir \
 	$(OBJS) $(DEPS) $(BINS) \
