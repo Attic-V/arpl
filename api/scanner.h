@@ -5,59 +5,16 @@
 
 #include "token.h"
 
-/**
- * \defgroup scanner_api Scanner API
- * \brief Perform lexical analysis.
- */
-
-/**
- * \brief Scanner object type.
- * \ingroup scanner_api
- */
 typedef struct scanner_scanner *scanner_Scanner;
 
-/**
- * \brief Create a scanner object.
- * \ingroup scanner_api
- *
- * \return Scanner.
- */
 scanner_Scanner scanner_create (void);
 
-/**
- * \brief Destroy a scanner object.
- * \ingroup scanner_api
- *
- * \param scanner Scaner.
- */
 void scanner_destroy (scanner_Scanner scanner);
 
-/**
- * \brief Attach a scanner to a file stream.
- * \ingroup scanner_api
- *
- * \param scanner
- * \param stream
- */
 void scanner_attach (scanner_Scanner scanner, FILE *stream);
 
-/**
- * \brief Detach a scanner from a file stream.
- * \ingroup scanner_api
- *
- * \param scanner
- */
 void scanner_detach (scanner_Scanner scanner);
 
-/**
- * \brief Get the next unconsumed token from a scanner.
- * \ingroup scanner_api
- *
- * \param scanner
- * \return token
- *
- * \important The token must be destroyed with `token_destroy()`.
- */
 struct token_token *scanner_getToken (scanner_Scanner scanner);
 
 #endif
