@@ -18,12 +18,11 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 ENT_DIR := ent
 MOD_DIR := mod
 SRC_DIR := src
+INT_DIR := int
 
 API_DIR := api
 BIN_DIR := bin
 OUT_DIR := out
-
-INTERNAL_H := internal.h
 
 ENTS := $(basename $(notdir $(wildcard $(ENT_DIR)/*.c)))
 MODS := $(subst $(MOD_DIR)/,,$(wildcard $(MOD_DIR)/*))
@@ -54,8 +53,7 @@ define MODULE_RULES # args: mod
 
 $(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: $(MOD_DIR)/$(1)/$(SRC_DIR)/%.c \
 | $(OUT_DIR)/$(MOD_DIR)/$(1)
-	$$(CC_CMD) -c -o $$@ $$< \
-	-include $(MOD_DIR)/$(1)/$(SRC_DIR)/$(INTERNAL_H)
+	$$(CC_CMD) -c -o $$@ $$< -include $(INT_DIR)/$(1)_internal.h
 endef
 
 $(foreach mod,$(MODS),$(eval $(call MODULE_RULES,$(mod))))
