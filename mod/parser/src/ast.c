@@ -2,30 +2,25 @@
 #include <stdlib.h>
 
 #include "ast.h"
-#include "cst.h"
 
-static struct ast_ast *convert (struct cst_cst *cst)
+static ast_Ast getNumber (parser_Parser parser)
 {
-	if (cst_isNumberLiteral(cst)) {
-		return ast_createNumber(cst_getNumberLiteralValue(cst));
+	token_Token token = scanner_getToken(parser->scanner);
+
+	if (token_isNumber(token)) {
+		return ast_createNumber(token_getNumberValue(token));
 	}
 
-	if (cst_isUnexpectedToken(cst)) {
-		char *format = cst_format(cst);
-		fprintf(stderr, "%s\n", format);
-		free(format);
-		return NULL;
-	}
-
-	abort();
+	char *format = token_format(token);
+	fprintf(stderr, "Unexpected token: %s\n", format);
+	free(format);
+	return NULL;
 }
 
-struct ast_ast *parser_getAst (struct parser_parser *parser)
+ast_Ast parser_getAst (parser_Parser parser)
 {
 	if (!parser->ast) {
-		struct cst_cst *cst = parser_getCst(parser);
-		parser->ast = convert(cst);
-		cst_destroy(cst);
+		parser->ast = getNumber(parser);
 	}
 
 	return ast_copy(parser->ast);

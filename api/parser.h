@@ -63,16 +63,4 @@ void parser_detach (parser_Parser parser);
  */
 struct ast_ast *parser_getAst (parser_Parser parser);
 
-/**
- * \brief Get a CST from a parser.
- * \ingroup parser_api
- *
- * \param parser Parser
- * \return CST
- *
- * \note The CST must be destroyed with `cst_destroy()`.
- * \important The parser must be attached to a scanner.
- */
-struct cst_cst *parser_getCst (parser_Parser parser);
-
 #endif
