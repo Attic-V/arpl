@@ -2,7 +2,6 @@
 #include <stdlib.h>
 
 #include "ast.h"
-#include "file.h"
 #include "parser.h"
 #include "scanner.h"
 
