@@ -15,12 +15,11 @@ LD_CMD = printf "LD %s\n" "$@"; $(LD) $(LDFLAGS)
 .SECONDARY:
 .PHONY: all clean
 
+API_DIR := api
+INT_DIR := int
 ENT_DIR := ent
 MOD_DIR := mod
-SRC_DIR := src
-INT_DIR := int
 
-API_DIR := api
 BIN_DIR := bin
 OUT_DIR := out
 
@@ -31,8 +30,8 @@ ENT_SRCS := $(addprefix $(ENT_DIR)/,$(addsuffix .c,$(ENTS)))
 ENT_OBJS := $(addprefix $(OUT_DIR)/,$(ENT_SRCS:.c=.o))
 ENT_DEPS := $(ENT_OBJS:.o=.d)
 
-MOD_SRCS := $(wildcard $(MOD_DIR)/*/$(SRC_DIR)/*.c)
-MOD_OBJS := $(addprefix $(OUT_DIR)/,$(subst $(SRC_DIR)/,,$(MOD_SRCS:.c=.o)))
+MOD_SRCS := $(wildcard $(MOD_DIR)/*/*.c)
+MOD_OBJS := $(addprefix $(OUT_DIR)/,$(MOD_SRCS:.c=.o))
 MOD_DEPS := $(MOD_OBJS:.o=.d)
 
 OBJS := $(ENT_OBJS) $(MOD_OBJS)
@@ -51,8 +50,7 @@ $(OUT_DIR)/$(ENT_DIR)/%.o: $(ENT_DIR)/%.c | $(OUT_DIR)/$(ENT_DIR)
 
 define MODULE_RULES # args: mod
 
-$(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: $(MOD_DIR)/$(1)/$(SRC_DIR)/%.c \
-| $(OUT_DIR)/$(MOD_DIR)/$(1)
+$(OUT_DIR)/$(MOD_DIR)/$(1)/%.o: $(MOD_DIR)/$(1)/%.c | $(OUT_DIR)/$(MOD_DIR)/$(1)
 	$$(CC_CMD) -c -o $$@ $$<
 endef
 
