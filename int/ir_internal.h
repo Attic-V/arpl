@@ -7,7 +7,6 @@ struct vtable {
 
 struct ir_instruction {
 	struct vtable *vtable;
-	int id;
 };
 
 #endif

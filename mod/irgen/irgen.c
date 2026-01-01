@@ -5,9 +5,9 @@
 
 #include "ast.h"
 
-static int getId (irgen_Generator generator)
+static int getTemp (irgen_Generator generator)
 {
-	return ++generator->nextId;
+	return generator->nextTemp++;
 }
 
 static void append (ir_Instruction instruction, irgen_Generator generator)
@@ -21,28 +21,29 @@ static void append (ir_Instruction instruction, irgen_Generator generator)
 
 static int transform (ast_Ast ast, irgen_Generator generator)
 {
+	int t0 = getTemp(generator);
 	ir_Instruction instruction;
 
 	if (ast_isNumber(ast)) {
 		int value = ast_getNumberValue(ast);
-		instruction = ir_createImmediate(getId(generator), value);
+		instruction = ir_createImmediate(t0, value);
 	}
 	if (ast_isSum(ast)) {
 		int t1 = transform(ast_getSumLeft(ast), generator);
 		int t2 = transform(ast_getSumRight(ast), generator);
-		instruction = ir_createSum(getId(generator), t1, t2);
+		instruction = ir_createSum(t0, t1, t2);
 	}
 
 	append(instruction, generator);
-	return ir_getId(instruction);
+	return t0;
 }
 
 static void generate (irgen_Generator generator)
 {
 	ast_Ast ast = parser_getAst(generator->parser);
 
-	int final = transform(ast, generator);
-	ir_Instruction instruction = ir_createOutput(getId(generator), final);
+	int t0 = transform(ast, generator);
+	ir_Instruction instruction = ir_createOutput(t0);
 	append(instruction, generator);
 
 	ast_destroy(ast);
@@ -53,7 +54,7 @@ irgen_Generator irgen_createGenerator (parser_Parser parser)
 	irgen_Generator generator = malloc(sizeof(struct irgen_generator));
 	generator->parser = parser;
 
-	generator->nextId = 0;
+	generator->nextTemp = 0;
 	generator->instructions = malloc(sizeof(void *));
 	generator->irCount = 0;
 	generator->irCurrent = 0;

@@ -27,14 +27,14 @@ void emitter_setTarget (emitter_Emitter emitter, FILE *stream)
 
 static void emitImmediate (ir_Instruction instruction, FILE *stream)
 {
-	int t0 = ir_getId(instruction);
+	int t0 = ir_getImmediateT0(instruction);
 	int v = ir_getImmediateValue(instruction);
 	fprintf(stream, "int t%d = %d;\n", t0, v);
 }
 
 static void emitSum (ir_Instruction instruction, FILE *stream)
 {
-	int t0 = ir_getId(instruction);
+	int t0 = ir_getSumT0(instruction);
 	int t1 = ir_getSumT1(instruction);
 	int t2 = ir_getSumT2(instruction);
 	fprintf(stream, "int t%d = t%d + t%d;\n", t0, t1, t2);
@@ -42,8 +42,8 @@ static void emitSum (ir_Instruction instruction, FILE *stream)
 
 static void emitOutput (ir_Instruction instruction, FILE *stream)
 {
-	int t1 = ir_getOutputT1(instruction);
-	fprintf(stream, "return t%d;\n", t1);
+	int t0 = ir_getOutputT0(instruction);
+	fprintf(stream, "return t%d;\n", t0);
 }
 
 static void emit (ir_Instruction instruction, FILE *stream)

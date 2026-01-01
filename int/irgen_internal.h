@@ -3,7 +3,7 @@
 
 struct irgen_generator {
 	parser_Parser parser;
-	int nextId;
+	int nextTemp;
 	ir_Instruction *instructions;
 	int irCount;
 	int irCurrent;
