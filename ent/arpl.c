@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "ast.h"
+#include "generator.h"
 #include "parser.h"
 #include "scanner.h"
 
@@ -17,20 +18,12 @@ int main (int argc, char **argv)
 	FILE *stream = fopen(path, "r");
 	scanner_Scanner scanner = scanner_create(stream);
 	parser_Parser parser = parser_create(scanner);
+	generator_Generator generator = generator_create(parser);
 
-	struct ast_ast *ast = parser_getAst(parser);
+	generator_setTarget(generator, stdout);
+	generator_generate(generator);
 
-	if (!ast) {
-		fprintf(stderr, "parsing failed\n");
-
-		parser_destroy(parser);
-		return EXIT_FAILURE;
-	}
-
-	ast_display(ast);
-	ast_destroy(ast);
-
-	parser_destroy(parser);
+	generator_destroy(generator);
 	return EXIT_SUCCESS;
 }
 
