@@ -4,8 +4,9 @@
 #include "parser.h"
 
 struct emitter_emitter {
-	ir_Generator generator;
+	parser_Parser parser;
 	FILE *stream;
+	int nextTemp;
 };
 
 #endif

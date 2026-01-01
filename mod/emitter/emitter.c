@@ -4,19 +4,19 @@
 #include <stdlib.h>
 
 #include "ast.h"
-#include "ir.h"
 
-emitter_Emitter emitter_create (ir_Generator generator)
+emitter_Emitter emitter_create (parser_Parser parser)
 {
 	emitter_Emitter emitter = malloc(sizeof(struct emitter_emitter));
-	emitter->generator = generator;
+	emitter->parser = parser;
 	emitter->stream = NULL;
+	emitter->nextTemp = 0;
 	return emitter;
 }
 
 void emitter_destroy (emitter_Emitter emitter)
 {
-	ir_destroyGenerator(emitter->generator);
+	parser_destroy(emitter->parser);
 	free(emitter);
 }
 
@@ -25,41 +25,28 @@ void emitter_setTarget (emitter_Emitter emitter, FILE *stream)
 	emitter->stream = stream;
 }
 
-static void emitImmediate (ir_Instruction instruction, FILE *stream)
+static int getTemp (emitter_Emitter emitter)
 {
-	int t0 = ir_getImmediateT0(instruction);
-	int v = ir_getImmediateValue(instruction);
-	fprintf(stream, "int t%d = %d;\n", t0, v);
+	return emitter->nextTemp++;
 }
 
-static void emitSum (ir_Instruction instruction, FILE *stream)
+static int emit (ast_Ast ast, emitter_Emitter emitter)
 {
-	int t0 = ir_getSumT0(instruction);
-	int t1 = ir_getSumT1(instruction);
-	int t2 = ir_getSumT2(instruction);
-	fprintf(stream, "int t%d = t%d + t%d;\n", t0, t1, t2);
-}
+	if (ast_isNumber(ast)) {
+		int t0 = getTemp(emitter);
+		int value = ast_getNumberValue(ast);
+		fprintf(emitter->stream, "int t%d = %d;\n", t0, value);
+		return t0;
+	}
+	if (ast_isSum(ast)) {
+		int t0 = getTemp(emitter);
+		int t1 = emit(ast_getSumLeft(ast), emitter);
+		int t2 = emit(ast_getSumRight(ast), emitter);
+		fprintf(emitter->stream, "int t%d = t%d + t%d;\n", t0, t1, t2);
+		return t0;
+	}
 
-static void emitOutput (ir_Instruction instruction, FILE *stream)
-{
-	int t0 = ir_getOutputT0(instruction);
-	fprintf(stream, "return t%d;\n", t0);
-}
-
-static void emit (ir_Instruction instruction, FILE *stream)
-{
-	if (ir_isImmediate(instruction)) {
-		emitImmediate(instruction, stream);
-		return;
-	}
-	if (ir_isSum(instruction)) {
-		emitSum(instruction, stream);
-		return;
-	}
-	if (ir_isOutput(instruction)) {
-		emitOutput(instruction, stream);
-		return;
-	}
+	abort();
 }
 
 void emitter_emit (emitter_Emitter emitter)
@@ -67,13 +54,9 @@ void emitter_emit (emitter_Emitter emitter)
 	if (!emitter->stream) return;
 
 	fputs("int main () {\n", emitter->stream);
-	while (ir_hasInstruction(emitter->generator)) {
-		ir_Instruction instruction =
-			ir_getInstruction(emitter->generator);
-
-		emit(instruction, emitter->stream);
-
-		ir_destroyInstruction(instruction);
-	}
+	ast_Ast ast = parser_getAst(emitter->parser);
+	int t0 = emit(ast, emitter);
+	fprintf(emitter->stream, "return t%d;\n", t0);
+	ast_destroy(ast);
 	fputs("}\n", emitter->stream);
 }

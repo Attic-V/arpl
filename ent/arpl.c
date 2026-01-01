@@ -18,8 +18,7 @@ int main (int argc, char **argv)
 
 	scanner_Scanner scanner = scanner_create(stream);
 	parser_Parser parser = parser_create(scanner);
-	ir_Generator generator = ir_createGenerator(parser);
-	emitter_Emitter emitter = emitter_create(generator);
+	emitter_Emitter emitter = emitter_create(parser);
 
 	emitter_setTarget(emitter, stdout);
 	emitter_emit(emitter);
