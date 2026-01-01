@@ -9,9 +9,6 @@ ir_Instruction ir_createOutput (int id, int from);
 
 void ir_destroyInstruction (ir_Instruction instruction);
 
-void ir_setNext (ir_Instruction instruction, ir_Instruction next);
-ir_Instruction ir_getNext (ir_Instruction instruction);
-
 int ir_getId (ir_Instruction instruction);
 
 bool ir_isImmediate (ir_Instruction instruction);

@@ -10,6 +10,15 @@ static int getId (irgen_Generator generator)
 	return ++generator->nextId;
 }
 
+static void append (ir_Instruction instruction, irgen_Generator generator)
+{
+	generator->instructions = realloc(
+		generator->instructions,
+		sizeof(ir_Instruction) * ++generator->irCount
+	);
+	generator->instructions[generator->irCount - 1] = instruction;
+}
+
 static int transform (ast_Ast ast, irgen_Generator generator)
 {
 	ir_Instruction instruction;
@@ -24,13 +33,7 @@ static int transform (ast_Ast ast, irgen_Generator generator)
 		instruction = ir_createSum(getId(generator), t1, t2);
 	}
 
-	if (generator->tail == NULL) {
-		generator->tail = instruction;
-		generator->head = generator->tail;
-	} else {
-		ir_setNext(generator->tail, instruction);
-		generator->tail = instruction;
-	}
+	append(instruction, generator);
 	return ir_getId(instruction);
 }
 
@@ -40,7 +43,7 @@ static void generate (irgen_Generator generator)
 
 	int final = transform(ast, generator);
 	ir_Instruction instruction = ir_createOutput(getId(generator), final);
-	ir_setNext(generator->tail, instruction);
+	append(instruction, generator);
 
 	ast_destroy(ast);
 }
@@ -50,9 +53,10 @@ irgen_Generator irgen_createGenerator (parser_Parser parser)
 	irgen_Generator generator = malloc(sizeof(struct irgen_generator));
 	generator->parser = parser;
 
-	generator->head = NULL;
-	generator->tail = NULL;
 	generator->nextId = 0;
+	generator->instructions = malloc(sizeof(void *));
+	generator->irCount = 0;
+	generator->irCurrent = 0;
 
 	generate(generator);
 
@@ -62,17 +66,16 @@ irgen_Generator irgen_createGenerator (parser_Parser parser)
 void irgen_destroyGenerator (irgen_Generator generator)
 {
 	parser_destroy(generator->parser);
+	free(generator->instructions);
 	free(generator);
 }
 
 bool irgen_hasInstruction (irgen_Generator generator)
 {
-	return generator->head;
+	return generator->irCurrent < generator->irCount;
 }
 
 ir_Instruction irgen_getInstruction (irgen_Generator generator)
 {
-	ir_Instruction instruction = generator->head;
-	generator->head = ir_getNext(instruction);
-	return instruction;
+	return generator->instructions[generator->irCurrent++];
 }

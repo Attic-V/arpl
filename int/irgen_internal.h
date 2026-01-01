@@ -4,8 +4,9 @@
 struct irgen_generator {
 	parser_Parser parser;
 	int nextId;
-	ir_Instruction head;
-	ir_Instruction tail;
+	ir_Instruction *instructions;
+	int irCount;
+	int irCurrent;
 };
 
 #endif
