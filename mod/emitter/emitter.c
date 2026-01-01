@@ -4,18 +4,19 @@
 #include <stdlib.h>
 
 #include "ast.h"
+#include "ir.h"
 
-emitter_Emitter emitter_create (parser_Parser parser)
+emitter_Emitter emitter_create (irgen_Generator generator)
 {
 	emitter_Emitter emitter = malloc(sizeof(struct emitter_emitter));
-	emitter->parser = parser;
+	emitter->generator = generator;
 	emitter->stream = NULL;
 	return emitter;
 }
 
 void emitter_destroy (emitter_Emitter emitter)
 {
-	parser_destroy(emitter->parser);
+	irgen_destroyGenerator(emitter->generator);
 	free(emitter);
 }
 
@@ -24,29 +25,40 @@ void emitter_setTarget (emitter_Emitter emitter, FILE *stream)
 	emitter->stream = stream;
 }
 
-static void emit (ast_Ast ast, FILE *stream);
-
-static void emitNumber (ast_Ast ast, FILE *stream)
+static void emitImmediate (ir_Instruction instruction, FILE *stream)
 {
-	fprintf(stream, "%d", ast_getNumberValue(ast));
+	int t0 = ir_getId(instruction);
+	int v = ir_getImmediateValue(instruction);
+	fprintf(stream, "int t%d = %d;\n", t0, v);
 }
 
-static void emitSum (ast_Ast ast, FILE *stream)
+static void emitSum (ir_Instruction instruction, FILE *stream)
 {
-	emit(ast_getSumLeft(ast), stream);
-	fputs(" + ", stream);
-	emit(ast_getSumRight(ast), stream);
+	int t0 = ir_getId(instruction);
+	int t1 = ir_getSumT1(instruction);
+	int t2 = ir_getSumT2(instruction);
+	fprintf(stream, "int t%d = t%d + t%d;\n", t0, t1, t2);
 }
 
-static void emit (ast_Ast ast, FILE *stream)
+static void emitOutput (ir_Instruction instruction, FILE *stream)
 {
-	if (ast_isNumber(ast)) {
-		emitNumber(ast, stream);
+	int t1 = ir_getOutputT1(instruction);
+	fprintf(stream, "return t%d;\n", t1);
+}
+
+static void emit (ir_Instruction instruction, FILE *stream)
+{
+	if (ir_isImmediate(instruction)) {
+		emitImmediate(instruction, stream);
+		return;
 	}
-	if (ast_isSum(ast)) {
-		fputs("(", stream);
-		emitSum(ast, stream);
-		fputs(")", stream);
+	if (ir_isSum(instruction)) {
+		emitSum(instruction, stream);
+		return;
+	}
+	if (ir_isOutput(instruction)) {
+		emitOutput(instruction, stream);
+		return;
 	}
 }
 
@@ -54,12 +66,14 @@ void emitter_emit (emitter_Emitter emitter)
 {
 	if (!emitter->stream) return;
 
-	ast_Ast ast = parser_getAst(emitter->parser);
-	if (!ast) return;
+	fputs("int main () {\n", emitter->stream);
+	while (irgen_hasInstruction(emitter->generator)) {
+		ir_Instruction instruction =
+			irgen_getInstruction(emitter->generator);
 
-	fputs("int main () {\n\treturn ", emitter->stream);
-	emit(ast, emitter->stream);
-	fputs(";\n}\n", emitter->stream);
+		emit(instruction, emitter->stream);
 
-	ast_destroy(ast);
+		ir_destroyInstruction(instruction);
+	}
+	fputs("}\n", emitter->stream);
 }
