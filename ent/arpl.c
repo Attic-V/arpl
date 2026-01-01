@@ -2,7 +2,7 @@
 #include <stdlib.h>
 
 #include "ast.h"
-#include "generator.h"
+#include "emitter.h"
 #include "parser.h"
 #include "scanner.h"
 
@@ -14,16 +14,16 @@ int main (int argc, char **argv)
 	}
 
 	char *path = argv[1];
-
 	FILE *stream = fopen(path, "r");
+
 	scanner_Scanner scanner = scanner_create(stream);
 	parser_Parser parser = parser_create(scanner);
-	generator_Generator generator = generator_create(parser);
+	emitter_Emitter emitter = emitter_create(parser);
 
-	generator_setTarget(generator, stdout);
-	generator_generate(generator);
+	emitter_setTarget(emitter, stdout);
+	emitter_emit(emitter);
 
-	generator_destroy(generator);
-	return EXIT_SUCCESS;
+	emitter_destroy(emitter);
+	return 0;
 }
 

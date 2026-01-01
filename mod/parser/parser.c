@@ -38,10 +38,31 @@ static ast_Ast getNumber (parser_Parser parser)
 	return NULL;
 }
 
+static ast_Ast getSum (parser_Parser parser)
+{
+	ast_Ast left = getNumber(parser);
+
+	token_Token token;
+	for (
+		token = scanner_peekToken(parser->scanner);
+		token_isPlus(token);
+		token = scanner_peekToken(parser->scanner)
+	) {
+		token_destroy(token);
+
+		scanner_consumeToken(parser->scanner);
+		ast_Ast right = getNumber(parser);
+		left = ast_createSum(left, right);
+	}
+	token_destroy(token);
+
+	return left;
+}
+
 ast_Ast parser_getAst (parser_Parser parser)
 {
 	if (!parser->ast) {
-		parser->ast = getNumber(parser);
+		parser->ast = getSum(parser);
 	}
 
 	return ast_copy(parser->ast);

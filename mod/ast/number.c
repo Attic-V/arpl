@@ -23,7 +23,7 @@ static char *format (struct ast_ast *self)
 {
 	struct number *this = (struct number *)self;
 
-	char *format = "number: %d";
+	char *format = "number (%d)";
 	int len = snprintf(NULL, 0, format, this->value);
 
 	char *buf = malloc(len + 1);

@@ -8,6 +8,7 @@
 
 struct scanner_scanner {
 	FILE *stream;
+	token_Token nextToken;
 };
 
 #endif

@@ -7,28 +7,32 @@ scanner_Scanner scanner_create (FILE *stream)
 {
 	struct scanner_scanner *scanner = malloc(sizeof(struct scanner_scanner));
 	scanner->stream = stream;
+	scanner->nextToken = NULL;
 	return scanner;
 }
 
 void scanner_destroy (struct scanner_scanner *scanner)
 {
 	fclose(scanner->stream);
+	token_destroy(scanner->nextToken);
 	free(scanner);
 }
 
-struct token_token *scanner_getToken (struct scanner_scanner *scanner)
+static void queueToken (scanner_Scanner scanner)
 {
 	int c = fgetc(scanner->stream);
 	ungetc(c, scanner->stream);
 
 	if (c == EOF) {
 		fgetc(scanner->stream);
-		return token_createEof();
+		scanner->nextToken = token_createEof();
+		return;
 	}
 
-	if (c == '\n') {
+	if (c == '\n' || c == ' ') {
 		fgetc(scanner->stream);
-		return scanner_getToken(scanner);
+		queueToken(scanner);
+		return;
 	}
 
 	if ('0' <= c && c <= '9') {
@@ -38,10 +42,46 @@ struct token_token *scanner_getToken (struct scanner_scanner *scanner)
 			value *= 10;
 			value += c - '0';
 		}
-		return token_createNumber(value);
+		scanner->nextToken = token_createNumber(value);
+		return;
+	}
+
+	if (c == '+') {
+		fgetc(scanner->stream);
+		scanner->nextToken = token_createPlus();
+		return;
 	}
 
 	fprintf(stderr, "unexpected '%c'\n", fgetc(scanner->stream));
-	return scanner_getToken(scanner);
+	queueToken(scanner);
 }
 
+token_Token scanner_peekToken (scanner_Scanner scanner)
+{
+	if (!scanner->nextToken) {
+		queueToken(scanner);
+	}
+
+	return token_copy(scanner->nextToken);
+}
+
+token_Token scanner_getToken (scanner_Scanner scanner)
+{
+	if (!scanner->nextToken) {
+		queueToken(scanner);
+	}
+
+	token_Token token = scanner->nextToken;
+	scanner->nextToken = NULL;
+	return token;
+}
+
+void scanner_consumeToken (scanner_Scanner scanner)
+{
+	if (!scanner->nextToken) {
+		queueToken(scanner);
+	}
+
+	token_destroy(scanner->nextToken);
+	scanner->nextToken = NULL;
+}
