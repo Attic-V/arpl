@@ -6,7 +6,7 @@
 #include "ast.h"
 #include "ir.h"
 
-emitter_Emitter emitter_create (irgen_Generator generator)
+emitter_Emitter emitter_create (ir_Generator generator)
 {
 	emitter_Emitter emitter = malloc(sizeof(struct emitter_emitter));
 	emitter->generator = generator;
@@ -16,7 +16,7 @@ emitter_Emitter emitter_create (irgen_Generator generator)
 
 void emitter_destroy (emitter_Emitter emitter)
 {
-	irgen_destroyGenerator(emitter->generator);
+	ir_destroyGenerator(emitter->generator);
 	free(emitter);
 }
 
@@ -67,9 +67,9 @@ void emitter_emit (emitter_Emitter emitter)
 	if (!emitter->stream) return;
 
 	fputs("int main () {\n", emitter->stream);
-	while (irgen_hasInstruction(emitter->generator)) {
+	while (ir_hasInstruction(emitter->generator)) {
 		ir_Instruction instruction =
-			irgen_getInstruction(emitter->generator);
+			ir_getInstruction(emitter->generator);
 
 		emit(instruction, emitter->stream);
 

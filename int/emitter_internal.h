@@ -4,7 +4,7 @@
 #include "parser.h"
 
 struct emitter_emitter {
-	irgen_Generator generator;
+	ir_Generator generator;
 	FILE *stream;
 };
 

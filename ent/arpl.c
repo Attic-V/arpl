@@ -3,7 +3,6 @@
 
 #include "ast.h"
 #include "emitter.h"
-#include "irgen.h"
 #include "parser.h"
 #include "scanner.h"
 
@@ -19,7 +18,7 @@ int main (int argc, char **argv)
 
 	scanner_Scanner scanner = scanner_create(stream);
 	parser_Parser parser = parser_create(scanner);
-	irgen_Generator generator = irgen_createGenerator(parser);
+	ir_Generator generator = ir_createGenerator(parser);
 	emitter_Emitter emitter = emitter_create(generator);
 
 	emitter_setTarget(emitter, stdout);
