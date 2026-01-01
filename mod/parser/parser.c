@@ -6,29 +6,19 @@
 
 #include "ast.h"
 
-struct parser_parser *parser_create (void)
+parser_Parser parser_create (scanner_Scanner scanner)
 {
 	struct parser_parser *parser = malloc(sizeof(struct parser_parser));
-	parser->scanner = NULL;
+	parser->scanner = scanner;
 	parser->ast = NULL;
 	return parser;
 }
 
 void parser_destroy (struct parser_parser *parser)
 {
-	free(parser);
-}
-
-void parser_attach (struct parser_parser *parser, struct scanner_scanner *scanner)
-{
-	parser->scanner = scanner;
-	parser->ast = NULL;
-}
-
-void parser_detach (struct parser_parser *parser)
-{
-	parser->scanner = NULL;
 	ast_destroy(parser->ast);
+	scanner_destroy(parser->scanner);
+	free(parser);
 }
 
 static ast_Ast getNumber (parser_Parser parser)
