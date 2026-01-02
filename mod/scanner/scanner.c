@@ -4,22 +4,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "file.h"
+
 scanner_Scanner scanner_create (char *path)
 {
 	scanner_Scanner scanner = malloc(sizeof(*scanner));
 
-	FILE *stream = fopen(path, "r");
-
-	fseek(stream, 0, SEEK_END);
-	long size = ftell(stream);
-	rewind(stream);
-
-	scanner->source = malloc(size + 1);
-	fread(scanner->source, 1, size, stream);
-	scanner->source[size] = '\0';
-
-	fclose(stream);
-
+	scanner->source = file_read(path);
 	scanner->current = scanner->source;
 	scanner->hasNext = false;
 	scanner->row = 1;
@@ -77,6 +68,7 @@ static void setNext (scanner_Scanner scanner, enum token_type type)
 static void queueToken (scanner_Scanner scanner)
 {
 	if (scanner->hasNext) return;
+	if (!scanner->source) return;
 
 	scanner->start = scanner->current;
 
