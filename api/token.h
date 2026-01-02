@@ -17,4 +17,6 @@ struct token_token {
 	int col;
 };
 
+char *token_getTypeLabel (enum token_type type);
+
 #endif
