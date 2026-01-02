@@ -59,6 +59,14 @@ static int emitDifference (struct ast_ast *ast, emitter_Emitter emitter)
 	return t0;
 }
 
+static int emitNegation (struct ast_ast *ast, emitter_Emitter emitter)
+{
+	int t0 = getTemp(emitter);
+	int t1 = emit(ast->as.negation.expression, emitter);
+	fprintf(emitter->stream, "int t%d = -t%d;\n", t0, t1);
+	return t0;
+}
+
 static int emit (struct ast_ast *ast, emitter_Emitter emitter)
 {
 	switch (ast->type) {
@@ -66,6 +74,7 @@ static int emit (struct ast_ast *ast, emitter_Emitter emitter)
 	case ast_Number: return emitNumber(ast, emitter);
 	case ast_Sum: return emitSum(ast, emitter);
 	case ast_Difference: return emitDifference(ast, emitter);
+	case ast_Negation: return emitNegation(ast, emitter);
 	}
 
 	abort();

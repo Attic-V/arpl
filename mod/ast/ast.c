@@ -39,3 +39,10 @@ struct ast_ast *ast_initDifference (arena_Arena arena,
 	ast->as.difference.right = right;
 	return ast;
 }
+
+struct ast_ast *ast_initNegation (arena_Arena arena, struct ast_ast *expression)
+{
+	struct ast_ast *ast = init(arena, ast_Negation);
+	ast->as.negation.expression = expression;
+	return ast;
+}
