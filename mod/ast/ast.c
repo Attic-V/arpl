@@ -1,5 +1,8 @@
 #include "ast.h"
 
+#include <stdio.h>
+#include <stdlib.h>
+
 static struct ast_ast *init (arena_Arena arena, enum ast_type type)
 {
 	struct ast_ast *ast = arena_alloc(arena, sizeof(*ast));
@@ -54,4 +57,62 @@ struct ast_ast *ast_initProduct
 	ast->as.product.left = left;
 	ast->as.product.right = right;
 	return ast;
+}
+
+char *ast_getTypeLabel (enum ast_type type)
+{
+	switch (type) {
+	case ast_Dud: return "Dud";
+	case ast_Number: return "Number";
+	case ast_Sum: return "Sum";
+	case ast_Difference: return "Difference";
+	case ast_Negation: return "Negation";
+	case ast_Product: return "Product";
+	}
+
+	abort();
+}
+
+static void display (struct ast_ast *ast, int depth)
+{
+	printf("%*s%s ", depth, "", ast_getTypeLabel(ast->type));
+
+	switch (ast->type) {
+	case ast_Dud:
+		printf("(%s)", ast_getTypeLabel(ast->as.dud.expected));
+		break;
+	case ast_Number:
+		printf("(%d)", ast->as.number.value);
+		break;
+	case ast_Sum: break;
+	case ast_Difference: break;
+	case ast_Negation: break;
+	case ast_Product: break;
+	}
+	puts("");
+
+	switch (ast->type) {
+	case ast_Dud: break;
+	case ast_Number: break;
+	case ast_Sum:
+		display(ast->as.sum.left, depth + 1);
+		display(ast->as.sum.right, depth + 1);
+		break;
+	case ast_Difference:
+		display(ast->as.difference.left, depth + 1);
+		display(ast->as.difference.right, depth + 1);
+		break;
+	case ast_Negation:
+		display(ast->as.negation.expression, depth + 1);
+		break;
+	case ast_Product:
+		display(ast->as.product.left, depth + 1);
+		display(ast->as.product.right, depth + 1);
+		break;
+	}
+}
+
+void ast_display (struct ast_ast *ast)
+{
+	display(ast, 0);
 }

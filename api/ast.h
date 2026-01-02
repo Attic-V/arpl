@@ -36,4 +36,7 @@ struct ast_ast *ast_initNegation
 struct ast_ast *ast_initProduct
 	(arena_Arena arena, struct ast_ast *left, struct ast_ast *right);
 
+char *ast_getTypeLabel (enum ast_type type);
+void ast_display (struct ast_ast *ast);
+
 #endif
