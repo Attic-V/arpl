@@ -7,6 +7,7 @@ enum ast_type {
 	ast_Dud,
 	ast_Number,
 	ast_Sum,
+	ast_Difference,
 };
 
 struct ast_ast {
@@ -15,12 +16,16 @@ struct ast_ast {
 		struct { enum ast_type expected; } dud;
 		struct { int value; } number;
 		struct { struct ast_ast *left; struct ast_ast *right; } sum;
+		struct { struct ast_ast *left; struct ast_ast *right;
+			} difference;
 	} as;
 };
 
 struct ast_ast *ast_initDud (arena_Arena arena, enum ast_type expected);
 struct ast_ast *ast_initNumber (arena_Arena arena, int value);
 struct ast_ast *ast_initSum (arena_Arena arena,
+	struct ast_ast *left, struct ast_ast *right);
+struct ast_ast *ast_initDifference (arena_Arena arena,
 	struct ast_ast *left, struct ast_ast *right);
 
 #endif

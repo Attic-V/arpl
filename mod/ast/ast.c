@@ -30,3 +30,12 @@ struct ast_ast *ast_initSum (arena_Arena arena,
 	ast->as.sum.right = right;
 	return ast;
 }
+
+struct ast_ast *ast_initDifference (arena_Arena arena,
+	struct ast_ast *left, struct ast_ast *right)
+{
+	struct ast_ast *ast = init(arena, ast_Difference);
+	ast->as.difference.left = left;
+	ast->as.difference.right = right;
+	return ast;
+}

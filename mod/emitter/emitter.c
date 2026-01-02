@@ -50,12 +50,22 @@ static int emitSum (struct ast_ast *ast, emitter_Emitter emitter)
 	return t0;
 }
 
+static int emitDifference (struct ast_ast *ast, emitter_Emitter emitter)
+{
+	int t0 = getTemp(emitter);
+	int t1 = emit(ast->as.difference.left, emitter);
+	int t2 = emit(ast->as.difference.right, emitter);
+	fprintf(emitter->stream, "int t%d = t%d - t%d;\n", t0, t1, t2);
+	return t0;
+}
+
 static int emit (struct ast_ast *ast, emitter_Emitter emitter)
 {
 	switch (ast->type) {
 	case ast_Dud: return 0;
 	case ast_Number: return emitNumber(ast, emitter);
 	case ast_Sum: return emitSum(ast, emitter);
+	case ast_Difference: return emitDifference(ast, emitter);
 	}
 
 	abort();

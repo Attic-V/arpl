@@ -56,13 +56,15 @@ static struct ast_ast *getSum (parser_Parser parser)
 
 	for (
 		struct token_token token = scanner_peekToken(parser->scanner);
-		token.type == token_Plus;
+		token.type == token_Plus || token.type == token_Minus;
 		token = scanner_peekToken(parser->scanner)
 	) {
 		scanner_getToken(parser->scanner);
 
 		struct ast_ast *right = getNumber(parser);
-		left = ast_initSum(parser->arena, left, right);
+		left = token.type == token_Plus
+			? ast_initSum(parser->arena, left, right)
+			: ast_initDifference(parser->arena, left, right);
 	}
 
 	return left;

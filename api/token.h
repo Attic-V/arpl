@@ -5,6 +5,7 @@ enum token_type {
 	token_Eof,
 	token_Number,
 	token_Plus,
+	token_Minus,
 };
 
 struct token_token {
