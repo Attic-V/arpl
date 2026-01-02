@@ -1,5 +1,6 @@
 #include "token.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 
 char *token_getTypeLabel (enum token_type type)
@@ -13,4 +14,13 @@ char *token_getTypeLabel (enum token_type type)
 	}
 
 	abort();
+}
+
+void token_display (struct token_token token)
+{
+	printf("%d,%d %s '%.*s'\n",
+		token.row, token.col,
+		token_getTypeLabel(token.type),
+		token.length, token.lexeme
+	);
 }

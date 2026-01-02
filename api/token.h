@@ -18,5 +18,6 @@ struct token_token {
 };
 
 char *token_getTypeLabel (enum token_type type);
+void token_display (struct token_token token);
 
 #endif
