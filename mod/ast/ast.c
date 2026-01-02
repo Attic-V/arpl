@@ -46,3 +46,12 @@ struct ast_ast *ast_initNegation (arena_Arena arena, struct ast_ast *expression)
 	ast->as.negation.expression = expression;
 	return ast;
 }
+
+struct ast_ast *ast_initProduct
+(arena_Arena arena, struct ast_ast *left, struct ast_ast *right)
+{
+	struct ast_ast *ast = init(arena, ast_Product);
+	ast->as.product.left = left;
+	ast->as.product.right = right;
+	return ast;
+}

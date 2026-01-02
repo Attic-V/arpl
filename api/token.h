@@ -6,6 +6,7 @@ enum token_type {
 	token_Number,
 	token_Plus,
 	token_Minus,
+	token_Star,
 };
 
 struct token_token {

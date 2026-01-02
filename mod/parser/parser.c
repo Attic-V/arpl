@@ -61,9 +61,23 @@ static struct ast_ast *getNegation (parser_Parser parser)
 	return ast_initNegation(parser->arena, getNumber(parser));
 }
 
-static struct ast_ast *getSum (parser_Parser parser)
+static struct ast_ast *getProduct (parser_Parser parser)
 {
 	struct ast_ast *left = getNegation(parser);
+
+	if (scanner_peekToken(parser->scanner).type == token_Star) {
+		scanner_getToken(parser->scanner);
+
+		struct ast_ast *right = getProduct(parser);
+		left = ast_initProduct(parser->arena, left, right);
+	}
+
+	return left;
+}
+
+static struct ast_ast *getSum (parser_Parser parser)
+{
+	struct ast_ast *left = getProduct(parser);
 
 	for (
 		struct token_token token = scanner_peekToken(parser->scanner);
@@ -72,7 +86,7 @@ static struct ast_ast *getSum (parser_Parser parser)
 	) {
 		scanner_getToken(parser->scanner);
 
-		struct ast_ast *right = getNegation(parser);
+		struct ast_ast *right = getProduct(parser);
 		left = token.type == token_Plus
 			? ast_initSum(parser->arena, left, right)
 			: ast_initDifference(parser->arena, left, right);

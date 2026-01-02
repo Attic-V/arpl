@@ -9,6 +9,7 @@ enum ast_type {
 	ast_Sum,
 	ast_Difference,
 	ast_Negation,
+	ast_Product,
 };
 
 struct ast_ast {
@@ -20,6 +21,7 @@ struct ast_ast {
 		struct { struct ast_ast *left; struct ast_ast *right;
 			} difference;
 		struct { struct ast_ast *expression; } negation;
+		struct { struct ast_ast *left; struct ast_ast *right; } product;
 	} as;
 };
 
@@ -31,5 +33,7 @@ struct ast_ast *ast_initDifference (arena_Arena arena,
 	struct ast_ast *left, struct ast_ast *right);
 struct ast_ast *ast_initNegation
 	(arena_Arena arena, struct ast_ast *expression);
+struct ast_ast *ast_initProduct
+	(arena_Arena arena, struct ast_ast *left, struct ast_ast *right);
 
 #endif
