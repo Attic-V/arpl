@@ -23,13 +23,13 @@ void parser_destroy (parser_Parser parser)
 
 static void unexpect (struct token_token token)
 {
-	fputs("unexpected ", stderr);
 	if (token.type == token_Eof) {
-		fputs("end of file", stderr);
-	} else {
-		fprintf(stderr, "'%.*s'", token.length, token.lexeme);
+		fputs("EOF: unexpected end of file\n", stderr);
+		return;
 	}
-	fputs("\n", stderr);
+
+	fprintf(stderr, "%d:%d: unexpected '%.*s'\n",
+		token.row, token.col, token.length, token.lexeme);
 }
 
 static struct ast_ast *getNumber (parser_Parser parser)

@@ -11,6 +11,8 @@ struct token_token {
 	enum token_type type;
 	char *lexeme;
 	int length;
+	int row;
+	int col;
 };
 
 #endif

@@ -9,6 +9,8 @@ struct scanner_scanner {
 	char *current;
 	struct token_token next;
 	bool hasNext;
+	int row;
+	int col;
 };
 
 #endif
