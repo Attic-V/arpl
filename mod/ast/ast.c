@@ -1,30 +1,32 @@
-#include "ast_internal.h"
+#include "ast.h"
 
-#include <stdio.h>
-#include <stdlib.h>
-
-struct ast_ast *ast_copy (struct ast_ast *ast)
+static struct ast_ast *init (arena_Arena arena, enum ast_type type)
 {
-	if (!ast) return NULL;
-
-	return ast->vtable->copy(ast);
+	struct ast_ast *ast = arena_alloc(arena, sizeof(*ast));
+	ast->type = type;
+	return ast;
 }
 
-void ast_destroy (struct ast_ast *ast)
+struct ast_ast *ast_initDud (arena_Arena arena, enum ast_type expected)
 {
-	if (!ast) return;
-
-	ast->vtable->destroy(ast);
+	struct ast_ast *ast = init(arena, ast_Dud);
+	ast->as.dud.expected = expected;
+	return ast;
 }
 
-void ast_display (struct ast_ast *ast)
+struct ast_ast *ast_initNumber (arena_Arena arena, int value)
 {
-	char *format = ast_format(ast);
-	puts(format);
-	free(format);
+	struct ast_ast *ast = init(arena, ast_Number);
+	ast->as.number.value = value;
+	return ast;
 }
 
-char *ast_format (struct ast_ast *ast)
+struct ast_ast *ast_initSum (arena_Arena arena,
+	struct ast_ast *left, struct ast_ast *right
+)
 {
-	return ast->vtable->format(ast);
+	struct ast_ast *ast = init(arena, ast_Sum);
+	ast->as.sum.left = left;
+	ast->as.sum.right = right;
+	return ast;
 }

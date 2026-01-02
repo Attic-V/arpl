@@ -4,43 +4,55 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "arena.h"
 #include "ast.h"
 #include "token.h"
 
 parser_Parser parser_create (scanner_Scanner scanner)
 {
-	struct parser_parser *parser = malloc(sizeof(struct parser_parser));
+	parser_Parser parser = malloc(sizeof(*parser));
 	parser->scanner = scanner;
-	parser->ast = NULL;
 	return parser;
 }
 
-void parser_destroy (struct parser_parser *parser)
+void parser_destroy (parser_Parser parser)
 {
-	ast_destroy(parser->ast);
 	scanner_destroy(parser->scanner);
 	free(parser);
 }
 
-static ast_Ast getNumber (parser_Parser parser)
+static void unexpect (struct token_token token)
+{
+	fputs("unexpected ", stderr);
+	if (token.type == token_Eof) {
+		fputs("end of file", stderr);
+	} else {
+		fprintf(stderr, "'%.*s'", token.length, token.lexeme);
+	}
+	fputs("\n", stderr);
+}
+
+static struct ast_ast *getNumber (parser_Parser parser)
 {
 	struct token_token token = scanner_getToken(parser->scanner);
 
-	if (token.type == token_Number) {
-		char *buf = malloc(token.length + 1);
-		sprintf(buf, "%.*s", token.length, token.lexeme);
-		int value = atoi(buf);
-		free(buf);
-		return ast_createNumber(value);
+	if (token.type != token_Number) {
+		unexpect(token);
+
+		return ast_initDud(parser->arena, ast_Number);
 	}
 
-	fprintf(stderr, "unexpected '%.*s'\n", token.length, token.lexeme);
-	return NULL;
+	char *buf = malloc(token.length + 1);
+	sprintf(buf, "%.*s", token.length, token.lexeme);
+	int value = atoi(buf);
+	free(buf);
+
+	return ast_initNumber(parser->arena, value);
 }
 
-static ast_Ast getSum (parser_Parser parser)
+static struct ast_ast *getSum (parser_Parser parser)
 {
-	ast_Ast left = getNumber(parser);
+	struct ast_ast *left = getNumber(parser);
 
 	for (
 		struct token_token token = scanner_peekToken(parser->scanner);
@@ -48,19 +60,16 @@ static ast_Ast getSum (parser_Parser parser)
 		token = scanner_peekToken(parser->scanner)
 	) {
 		scanner_getToken(parser->scanner);
-		ast_Ast right = getNumber(parser);
-		if (!right) return left;
-		left = ast_createSum(left, right);
+
+		struct ast_ast *right = getNumber(parser);
+		left = ast_initSum(parser->arena, left, right);
 	}
 
 	return left;
 }
 
-ast_Ast parser_getAst (parser_Parser parser)
+struct ast_ast *parser_getAst (parser_Parser parser, arena_Arena arena)
 {
-	if (!parser->ast) {
-		parser->ast = getSum(parser);
-	}
-
-	return ast_copy(parser->ast);
+	parser->arena = arena;
+	return getSum(parser);
 }

@@ -1,24 +1,26 @@
-#ifndef AST_API_H
-#define AST_API_H
+#ifndef AST_H
+#define AST_H
 
-typedef struct ast_ast *ast_Ast;
+#include "arena.h"
 
-ast_Ast ast_createNumber (int value);
-ast_Ast ast_createSum (ast_Ast left, ast_Ast right);
+enum ast_type {
+	ast_Dud,
+	ast_Number,
+	ast_Sum,
+};
 
-ast_Ast ast_copy (ast_Ast ast);
+struct ast_ast {
+	enum ast_type type;
+	union {
+		struct { enum ast_type expected; } dud;
+		struct { int value; } number;
+		struct { struct ast_ast *left; struct ast_ast *right; } sum;
+	} as;
+};
 
-void ast_destroy (ast_Ast ast);
-
-void ast_display (ast_Ast ast);
-
-char *ast_format (ast_Ast ast);
-
-bool ast_isNumber (ast_Ast ast);
-bool ast_isSum (ast_Ast ast);
-
-int ast_getNumberValue (ast_Ast ast);
-ast_Ast ast_getSumLeft (ast_Ast ast);
-ast_Ast ast_getSumRight (ast_Ast ast);
+struct ast_ast *ast_initDud (arena_Arena arena, enum ast_type expected);
+struct ast_ast *ast_initNumber (arena_Arena arena, int value);
+struct ast_ast *ast_initSum (arena_Arena arena,
+	struct ast_ast *left, struct ast_ast *right);
 
 #endif

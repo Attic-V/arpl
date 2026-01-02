@@ -3,6 +3,7 @@
 
 #include <stdlib.h>
 
+#include "arena.h"
 #include "ast.h"
 
 emitter_Emitter emitter_create (parser_Parser parser)
@@ -30,20 +31,31 @@ static int getTemp (emitter_Emitter emitter)
 	return emitter->nextTemp++;
 }
 
-static int emit (ast_Ast ast, emitter_Emitter emitter)
+static int emit (struct ast_ast *ast, emitter_Emitter emitter);
+
+static int emitNumber (struct ast_ast *ast, emitter_Emitter emitter)
 {
-	if (ast_isNumber(ast)) {
-		int t0 = getTemp(emitter);
-		int value = ast_getNumberValue(ast);
-		fprintf(emitter->stream, "int t%d = %d;\n", t0, value);
-		return t0;
-	}
-	if (ast_isSum(ast)) {
-		int t0 = getTemp(emitter);
-		int t1 = emit(ast_getSumLeft(ast), emitter);
-		int t2 = emit(ast_getSumRight(ast), emitter);
-		fprintf(emitter->stream, "int t%d = t%d + t%d;\n", t0, t1, t2);
-		return t0;
+	int t0 = getTemp(emitter);
+	int value = ast->as.number.value;
+	fprintf(emitter->stream, "int t%d = %d;\n", t0, value);
+	return t0;
+}
+
+static int emitSum (struct ast_ast *ast, emitter_Emitter emitter)
+{
+	int t0 = getTemp(emitter);
+	int t1 = emit(ast->as.sum.left, emitter);
+	int t2 = emit(ast->as.sum.right, emitter);
+	fprintf(emitter->stream, "int t%d = t%d + t%d;\n", t0, t1, t2);
+	return t0;
+}
+
+static int emit (struct ast_ast *ast, emitter_Emitter emitter)
+{
+	switch (ast->type) {
+	case ast_Dud: return 0;
+	case ast_Number: return emitNumber(ast, emitter);
+	case ast_Sum: return emitSum(ast, emitter);
 	}
 
 	abort();
@@ -54,9 +66,12 @@ void emitter_emit (emitter_Emitter emitter)
 	if (!emitter->stream) return;
 
 	fputs("int main () {\n", emitter->stream);
-	ast_Ast ast = parser_getAst(emitter->parser);
+	arena_Arena astArena = arena_create();
+
+	struct ast_ast *ast = parser_getAst(emitter->parser, astArena);
 	int t0 = emit(ast, emitter);
 	fprintf(emitter->stream, "return t%d;\n", t0);
-	ast_destroy(ast);
+
+	arena_destroy(astArena);
 	fputs("}\n", emitter->stream);
 }
