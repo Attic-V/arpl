@@ -49,6 +49,7 @@ static ast_Ast getSum (parser_Parser parser)
 	) {
 		scanner_getToken(parser->scanner);
 		ast_Ast right = getNumber(parser);
+		if (!right) return left;
 		left = ast_createSum(left, right);
 	}
 
