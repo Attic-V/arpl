@@ -5,6 +5,7 @@
 
 struct scanner_scanner {
 	char *source;
+	char *start;
 	char *current;
 	struct token_token next;
 	bool hasNext;

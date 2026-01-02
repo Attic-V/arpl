@@ -13,8 +13,4 @@ struct token_token {
 	int length;
 };
 
-struct token_token token_create (
-	enum token_type type, char *lexeme, int length
-);
-
 #endif
