@@ -1,23 +1,20 @@
-#ifndef TOKEN_API_H
-#define TOKEN_API_H
+#ifndef TOKEN_H
+#define TOKEN_H
 
-typedef struct token_token *token_Token;
+enum token_type {
+	token_Eof,
+	token_Number,
+	token_Plus,
+};
 
-token_Token token_createEof (void);
-token_Token token_createNumber (int value);
-token_Token token_createPlus (void);
+struct token_token {
+	enum token_type type;
+	char *lexeme;
+	int length;
+};
 
-token_Token token_copy (token_Token token);
-
-void token_destroy (token_Token token);
-
-char *token_format (token_Token token);
-
-bool token_isEof (token_Token token);
-
-bool token_isNumber (token_Token token);
-bool token_isPlus (token_Token token);
-
-int token_getNumberValue (token_Token token);
+struct token_token token_create (
+	enum token_type type, char *lexeme, int length
+);
 
 #endif

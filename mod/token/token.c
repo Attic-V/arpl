@@ -1,18 +1,10 @@
-#include "token_internal.h"
+#include "token.h"
 
-struct token_token *token_copy (struct token_token *token)
+struct token_token token_create (enum token_type type, char *lexeme, int length)
 {
-	return token->vtable->copy(token);
-}
-
-void token_destroy (struct token_token *token)
-{
-	if (!token) return;
-
-	token->vtable->destroy(token);
-}
-
-char *token_format (struct token_token *token)
-{
-	return token->vtable->format(token);
+	return (struct token_token){
+		.type = type,
+		.lexeme = lexeme,
+		.length = length,
+	};
 }

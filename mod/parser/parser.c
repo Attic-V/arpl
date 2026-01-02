@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 #include "ast.h"
+#include "token.h"
 
 parser_Parser parser_create (scanner_Scanner scanner)
 {
@@ -23,18 +24,17 @@ void parser_destroy (struct parser_parser *parser)
 
 static ast_Ast getNumber (parser_Parser parser)
 {
-	token_Token token = scanner_getToken(parser->scanner);
+	struct token_token token = scanner_getToken(parser->scanner);
 
-	if (token_isNumber(token)) {
-		int value = token_getNumberValue(token);
-		token_destroy(token);
+	if (token.type == token_Number) {
+		char *buf = malloc(token.length + 1);
+		sprintf(buf, "%.*s", token.length, token.lexeme);
+		int value = atoi(buf);
+		free(buf);
 		return ast_createNumber(value);
 	}
 
-	char *format = token_format(token);
-	fprintf(stderr, "Unexpected token: %s\n", format);
-	free(format);
-	token_destroy(token);
+	fprintf(stderr, "unexpected '%.*s'\n", token.length, token.lexeme);
 	return NULL;
 }
 
@@ -42,19 +42,15 @@ static ast_Ast getSum (parser_Parser parser)
 {
 	ast_Ast left = getNumber(parser);
 
-	token_Token token;
 	for (
-		token = scanner_peekToken(parser->scanner);
-		token_isPlus(token);
+		struct token_token token = scanner_peekToken(parser->scanner);
+		token.type == token_Plus;
 		token = scanner_peekToken(parser->scanner)
 	) {
-		token_destroy(token);
-
-		scanner_consumeToken(parser->scanner);
+		scanner_getToken(parser->scanner);
 		ast_Ast right = getNumber(parser);
 		left = ast_createSum(left, right);
 	}
-	token_destroy(token);
 
 	return left;
 }

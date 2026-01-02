@@ -1,87 +1,100 @@
+#include "scanner.h"
 #include "scanner_internal.h"
 
+#include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-scanner_Scanner scanner_create (FILE *stream)
+scanner_Scanner scanner_create (char *path)
 {
-	struct scanner_scanner *scanner = malloc(sizeof(struct scanner_scanner));
-	scanner->stream = stream;
-	scanner->nextToken = NULL;
+	scanner_Scanner scanner = malloc(sizeof(*scanner));
+
+	FILE *stream = fopen(path, "r");
+
+	fseek(stream, 0, SEEK_END);
+	long size = ftell(stream);
+	rewind(stream);
+
+	scanner->source = malloc(size + 1);
+	fread(scanner->source, 1, size, stream);
+	scanner->source[size] = '\0';
+
+	fclose(stream);
+
+	scanner->current = scanner->source;
+	scanner->hasNext = false;
+
 	return scanner;
 }
 
-void scanner_destroy (struct scanner_scanner *scanner)
+void scanner_destroy (scanner_Scanner scanner)
 {
-	fclose(scanner->stream);
-	token_destroy(scanner->nextToken);
+	free(scanner->source);
 	free(scanner);
+}
+
+static bool isDigit (char c)
+{
+	return '0' <= c && c <= '9';
 }
 
 static void queueToken (scanner_Scanner scanner)
 {
-	int c = fgetc(scanner->stream);
-	ungetc(c, scanner->stream);
+	if (scanner->hasNext) return;
 
-	if (c == EOF) {
-		fgetc(scanner->stream);
-		scanner->nextToken = token_createEof();
-		return;
-	}
+	char *start = scanner->current;
 
-	if (c == '\n' || c == ' ') {
-		fgetc(scanner->stream);
+	if (*scanner->current == '\n') {
+		scanner->current++;
 		queueToken(scanner);
 		return;
 	}
 
-	if ('0' <= c && c <= '9') {
-		int value = 0;
-		for (; '0' <= c && c <= '9'; c = fgetc(scanner->stream)) {
-			fgetc(scanner->stream);
-			value *= 10;
-			value += c - '0';
+	if (*scanner->current == ' ') {
+		scanner->current++;
+		queueToken(scanner);
+		return;
+	}
+
+	if (*scanner->current == '\0') {
+		scanner->next = token_create(token_Eof,
+			start, scanner->current - start);
+		scanner->hasNext = true;
+		return;
+	}
+
+	if (*scanner->current == '+') {
+		scanner->current++;
+		scanner->next = token_create(token_Plus,
+			start, scanner->current - start);
+		scanner->hasNext = true;
+		return;
+	}
+
+	if (isDigit(*scanner->current)) {
+		while (isDigit(*scanner->current)) {
+			scanner->current++;
 		}
-		scanner->nextToken = token_createNumber(value);
+		scanner->next = token_create(token_Number,
+			start, scanner->current - start);
+		scanner->hasNext = true;
 		return;
 	}
 
-	if (c == '+') {
-		fgetc(scanner->stream);
-		scanner->nextToken = token_createPlus();
-		return;
-	}
-
-	fprintf(stderr, "unexpected '%c'\n", fgetc(scanner->stream));
+	fprintf(stderr, "unexpected '%c'\n", *scanner->current++);
 	queueToken(scanner);
 }
 
-token_Token scanner_peekToken (scanner_Scanner scanner)
+struct token_token scanner_getToken (scanner_Scanner scanner)
 {
-	if (!scanner->nextToken) {
-		queueToken(scanner);
-	}
+	queueToken(scanner);
 
-	return token_copy(scanner->nextToken);
+	scanner->hasNext = false;
+	return scanner->next;
 }
 
-token_Token scanner_getToken (scanner_Scanner scanner)
+struct token_token scanner_peekToken (scanner_Scanner scanner)
 {
-	if (!scanner->nextToken) {
-		queueToken(scanner);
-	}
+	queueToken(scanner);
 
-	token_Token token = scanner->nextToken;
-	scanner->nextToken = NULL;
-	return token;
-}
-
-void scanner_consumeToken (scanner_Scanner scanner)
-{
-	if (!scanner->nextToken) {
-		queueToken(scanner);
-	}
-
-	token_destroy(scanner->nextToken);
-	scanner->nextToken = NULL;
+	return scanner->next;
 }

@@ -1,15 +1,13 @@
 #ifndef SCANNER_INTERNAL_H
 #define SCANNER_INTERNAL_H
 
-#include "scanner.h"
-
-#include <stdio.h>
-#include <stdlib.h>
+#include "token.h"
 
 struct scanner_scanner {
-	FILE *stream;
-	token_Token nextToken;
+	char *source;
+	char *current;
+	struct token_token next;
+	bool hasNext;
 };
 
 #endif
-

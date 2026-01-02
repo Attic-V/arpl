@@ -1,6 +1,8 @@
 #ifndef EMITTER_H
 #define EMITTER_H
 
+#include <stdio.h>
+
 #include "parser.h"
 
 typedef struct emitter_emitter *emitter_Emitter;

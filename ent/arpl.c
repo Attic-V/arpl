@@ -14,9 +14,8 @@ int main (int argc, char **argv)
 	}
 
 	char *path = argv[1];
-	FILE *stream = fopen(path, "r");
 
-	scanner_Scanner scanner = scanner_create(stream);
+	scanner_Scanner scanner = scanner_create(path);
 	parser_Parser parser = parser_create(scanner);
 	emitter_Emitter emitter = emitter_create(parser);
 
