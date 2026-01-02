@@ -84,11 +84,13 @@ clean:
 	$(RM) -r $(BIN_DIR) $(OUT_DIR)
 
 test: $(TST_BINS)
-	@for bin in $(TSTS); do for arpl in $(TST_DIR)/$$bin/*.arpl; do \
+	for bin in $(TSTS); do for arpl in $(TST_DIR)/$$bin/*.arpl; do \
 		test=$$(basename $$arpl .arpl); \
-		echo "testing $$bin $$test"; \
-		diff <($(BIN_DIR)/$(TST_DIR)/$$bin $$arpl) \
-			$(TST_DIR)/$$bin/$$test.ref || exit 1; \
+		if ! diff <($(BIN_DIR)/$(TST_DIR)/$$bin $$arpl) \
+			$(TST_DIR)/$$bin/$$test.ref; then \
+			echo "FAILED: $$bin $$test"; \
+			exit 1; \
+		fi; \
 	done; done
 
 -include $(DEPS)
