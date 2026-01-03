@@ -103,8 +103,22 @@ static struct ast_ast *getExpression (parser_Parser parser)
 	return getSum(parser);
 }
 
+static struct ast_ast *getStatement (parser_Parser parser)
+{
+	struct ast_ast *expression = getExpression(parser);
+
+	struct token_token token = scanner_peekToken(parser->scanner);
+	if (token.type == token_Semicolon) {
+		scanner_getToken(parser->scanner);
+	} else {
+		unexpect(token, token_Semicolon);
+	}
+
+	return ast_initExpressionStatement(parser->arena, expression);
+}
+
 struct ast_ast *parser_getAst (parser_Parser parser, arena_Arena arena)
 {
 	parser->arena = arena;
-	return getExpression(parser);
+	return getStatement(parser);
 }

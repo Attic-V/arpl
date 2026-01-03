@@ -61,6 +61,14 @@ struct ast_ast *ast_initProduct
 	return ast;
 }
 
+struct ast_ast *ast_initExpressionStatement
+(arena_Arena arena, struct ast_ast *expression)
+{
+	struct ast_ast *ast = init(arena, ast_ExpressionStatement);
+	ast->as.expressionStatement.expression = expression;
+	return ast;
+}
+
 char *ast_getTypeLabel (enum ast_type type)
 {
 	switch (type) {
@@ -70,6 +78,7 @@ char *ast_getTypeLabel (enum ast_type type)
 	case ast_Difference: return "Difference";
 	case ast_Negation: return "Negation";
 	case ast_Product: return "Product";
+	case ast_ExpressionStatement: return "ExpressionStatement";
 	}
 
 	abort();
@@ -93,6 +102,7 @@ static void display (struct ast_ast *ast, int depth)
 	case ast_Difference: break;
 	case ast_Negation: break;
 	case ast_Product: break;
+	case ast_ExpressionStatement: break;
 	}
 	puts("");
 
@@ -113,6 +123,9 @@ static void display (struct ast_ast *ast, int depth)
 	case ast_Product:
 		display(ast->as.product.left, depth + 1);
 		display(ast->as.product.right, depth + 1);
+		break;
+	case ast_ExpressionStatement:
+		display(ast->as.expressionStatement.expression, depth + 1);
 		break;
 	}
 }

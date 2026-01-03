@@ -1,10 +1,11 @@
-Sum 
+ExpressionStatement 
  Sum 
-  Number (1)
-  Product 
-   Number (2)
-   Difference 
-    Number (3)
-    Number (4)
- Negation 
-  Number (5)
+  Sum 
+   Number (1)
+   Product 
+    Number (2)
+    Difference 
+     Number (3)
+     Number (4)
+  Negation 
+   Number (5)

@@ -9,6 +9,7 @@ enum token_type {
 	token_Star,
 	token_LParen,
 	token_RParen,
+	token_Semicolon,
 };
 
 struct token_token {

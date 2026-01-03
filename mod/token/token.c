@@ -13,6 +13,7 @@ char *token_getTypeLabel (enum token_type type)
 	case token_Star: return "Star";
 	case token_LParen: return "LParen";
 	case token_RParen: return "RParen";
+	case token_Semicolon: return "Semicolon";
 	}
 
 	abort();

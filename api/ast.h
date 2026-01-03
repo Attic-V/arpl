@@ -11,6 +11,7 @@ enum ast_type {
 	ast_Difference,
 	ast_Negation,
 	ast_Product,
+	ast_ExpressionStatement,
 };
 
 struct ast_ast {
@@ -26,6 +27,7 @@ struct ast_ast {
 			} difference;
 		struct { struct ast_ast *expression; } negation;
 		struct { struct ast_ast *left; struct ast_ast *right; } product;
+		struct { struct ast_ast *expression; } expressionStatement;
 	} as;
 };
 
@@ -40,6 +42,8 @@ struct ast_ast *ast_initNegation
 	(arena_Arena arena, struct ast_ast *expression);
 struct ast_ast *ast_initProduct
 	(arena_Arena arena, struct ast_ast *left, struct ast_ast *right);
+struct ast_ast *ast_initExpressionStatement
+	(arena_Arena arena, struct ast_ast *expression);
 
 char *ast_getTypeLabel (enum ast_type type);
 void ast_display (struct ast_ast *ast);

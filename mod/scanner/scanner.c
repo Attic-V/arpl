@@ -96,6 +96,9 @@ static void queueToken (scanner_Scanner scanner)
 	case ')':
 		setNext(scanner, token_RParen);
 		return;
+	case ';':
+		setNext(scanner, token_Semicolon);
+		return;
 	case '0': case '1': case '2': case '3': case '4':
 	case '5': case '6': case '7': case '8': case '9':
 		while (isDigit(peekChar(scanner))) {
