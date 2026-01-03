@@ -2,6 +2,7 @@
 #define AST_H
 
 #include "arena.h"
+#include "token.h"
 
 enum ast_type {
 	ast_Dud,
@@ -15,7 +16,10 @@ enum ast_type {
 struct ast_ast {
 	enum ast_type type;
 	union {
-		struct { enum ast_type expected; } dud;
+		struct {
+			enum token_type expected;
+			enum token_type encountered;
+		} dud;
 		struct { int value; } number;
 		struct { struct ast_ast *left; struct ast_ast *right; } sum;
 		struct { struct ast_ast *left; struct ast_ast *right;
@@ -25,7 +29,8 @@ struct ast_ast {
 	} as;
 };
 
-struct ast_ast *ast_initDud (arena_Arena arena, enum ast_type expected);
+struct ast_ast *ast_initDud (arena_Arena arena,
+	enum token_type expected, enum token_type encountered);
 struct ast_ast *ast_initNumber (arena_Arena arena, int value);
 struct ast_ast *ast_initSum (arena_Arena arena,
 	struct ast_ast *left, struct ast_ast *right);

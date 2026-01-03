@@ -10,10 +10,12 @@ static struct ast_ast *init (arena_Arena arena, enum ast_type type)
 	return ast;
 }
 
-struct ast_ast *ast_initDud (arena_Arena arena, enum ast_type expected)
+struct ast_ast *ast_initDud
+(arena_Arena arena, enum token_type expected, enum token_type encountered)
 {
 	struct ast_ast *ast = init(arena, ast_Dud);
 	ast->as.dud.expected = expected;
+	ast->as.dud.encountered = encountered;
 	return ast;
 }
 
@@ -79,7 +81,10 @@ static void display (struct ast_ast *ast, int depth)
 
 	switch (ast->type) {
 	case ast_Dud:
-		printf("(%s)", ast_getTypeLabel(ast->as.dud.expected));
+		printf("(%s %s)",
+			token_getTypeLabel(ast->as.dud.expected),
+			token_getTypeLabel(ast->as.dud.encountered)
+		);
 		break;
 	case ast_Number:
 		printf("(%d)", ast->as.number.value);

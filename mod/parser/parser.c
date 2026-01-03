@@ -21,15 +21,18 @@ void parser_destroy (parser_Parser parser)
 	free(parser);
 }
 
-static void unexpect (struct token_token token)
+static void unexpect (struct token_token token, enum token_type expected)
 {
 	if (token.type == token_Eof) {
 		fputs("EOF: unexpected end of file\n", stderr);
 		return;
 	}
 
-	fprintf(stderr, "%d:%d: unexpected '%.*s'\n",
-		token.row, token.col, token.length, token.lexeme);
+	fprintf(stderr, "%d:%d: expected %s, encountered '%.*s'\n",
+		token.row, token.col,
+		token_getTypeLabel(expected),
+		token.length, token.lexeme
+	);
 }
 
 static struct ast_ast *getNumber (parser_Parser parser)
@@ -37,9 +40,9 @@ static struct ast_ast *getNumber (parser_Parser parser)
 	struct token_token token = scanner_getToken(parser->scanner);
 
 	if (token.type != token_Number) {
-		unexpect(token);
+		unexpect(token, token_Number);
 
-		return ast_initDud(parser->arena, ast_Number);
+		return ast_initDud(parser->arena, token_Number, token.type);
 	}
 
 	char *buf = malloc(token.length + 1);
