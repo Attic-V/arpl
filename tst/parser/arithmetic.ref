@@ -1,11 +1,11 @@
 ExpressionStatement
  Sum
   Sum
-   Number (1)
+   Number (19)
    Product
-    Number (2)
+    Number (26)
     Difference
      Number (3)
-     Number (4)
+     Number (74)
   Negation
    Number (5)
