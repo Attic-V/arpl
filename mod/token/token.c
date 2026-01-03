@@ -11,6 +11,8 @@ char *token_getTypeLabel (enum token_type type)
 	case token_Plus: return "Plus";
 	case token_Minus: return "Minus";
 	case token_Star: return "Star";
+	case token_LParen: return "LParen";
+	case token_RParen: return "RParen";
 	}
 
 	abort();

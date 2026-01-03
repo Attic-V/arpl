@@ -7,6 +7,8 @@ enum token_type {
 	token_Plus,
 	token_Minus,
 	token_Star,
+	token_LParen,
+	token_RParen,
 };
 
 struct token_token {

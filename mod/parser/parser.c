@@ -35,33 +35,47 @@ static void unexpect (struct token_token token, enum token_type expected)
 	);
 }
 
-static struct ast_ast *getNumber (parser_Parser parser)
+static struct ast_ast *getExpression (parser_Parser parser);
+
+static struct ast_ast *getUnit (parser_Parser parser)
 {
 	struct token_token token = scanner_getToken(parser->scanner);
 
-	if (token.type != token_Number) {
-		unexpect(token, token_Number);
+	if (token.type == token_Number) {
+		char *buf = malloc(token.length + 1);
+		sprintf(buf, "%.*s", token.length, token.lexeme);
+		int value = atoi(buf);
+		free(buf);
 
-		return ast_initDud(parser->arena, token_Number, token.type);
+		return ast_initNumber(parser->arena, value);
 	}
 
-	char *buf = malloc(token.length + 1);
-	sprintf(buf, "%.*s", token.length, token.lexeme);
-	int value = atoi(buf);
-	free(buf);
+	if (token.type == token_LParen) {
+		struct ast_ast *expression = getExpression(parser);
 
-	return ast_initNumber(parser->arena, value);
+		struct token_token expect = scanner_peekToken(parser->scanner);
+		if (expect.type == token_RParen) {
+			scanner_getToken(parser->scanner);
+		} else {
+			unexpect(expect, token_RParen);
+		}
+
+		return expression;
+	}
+
+	unexpect(token, token_Number);
+	return ast_initDud(parser->arena, token_Number, token.type);
 }
 
 static struct ast_ast *getNegation (parser_Parser parser)
 {
 	struct token_token token = scanner_peekToken(parser->scanner);
 	if (token.type != token_Minus) {
-		return getNumber(parser);
+		return getUnit(parser);
 	}
 
 	scanner_getToken(parser->scanner);
-	return ast_initNegation(parser->arena, getNumber(parser));
+	return ast_initNegation(parser->arena, getUnit(parser));
 }
 
 static struct ast_ast *getProduct (parser_Parser parser)
@@ -98,8 +112,13 @@ static struct ast_ast *getSum (parser_Parser parser)
 	return left;
 }
 
+static struct ast_ast *getExpression (parser_Parser parser)
+{
+	return getSum(parser);
+}
+
 struct ast_ast *parser_getAst (parser_Parser parser, arena_Arena arena)
 {
 	parser->arena = arena;
-	return getSum(parser);
+	return getExpression(parser);
 }
