@@ -126,3 +126,31 @@ struct token_token scanner_peekToken (scanner_Scanner scanner)
 
 	return scanner->next;
 }
+
+void scanner_expectToken (scanner_Scanner scanner, enum token_type type)
+{
+	if (scanner_consumeToken(scanner, type)) return;
+
+	struct token_token token = scanner_peekToken(scanner);
+
+	if (token.type == token_Eof) {
+		fprintf(stderr, "EOF: expected %s\n", token_getTypeLabel(type));
+		return;
+	}
+
+	fprintf(stderr, "%d:%d: expected %s, encountered '%.*s'\n",
+		token.row, token.col,
+		token_getTypeLabel(type),
+		token.length, token.lexeme
+	);
+}
+
+bool scanner_consumeToken (scanner_Scanner scanner, enum token_type type)
+{
+	if (scanner_peekToken(scanner).type == type) {
+		scanner_getToken(scanner);
+		return true;
+	}
+
+	return false;
+}

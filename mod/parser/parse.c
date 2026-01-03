@@ -39,13 +39,7 @@ static struct ast_ast *getUnit (parser_Parser parser)
 	if (token.type == token_LParen) {
 		struct ast_ast *expression = getExpression(parser);
 
-		struct token_token expect = scanner_peekToken(parser->scanner);
-		if (expect.type == token_RParen) {
-			scanner_getToken(parser->scanner);
-		} else {
-			unexpect(expect, token_RParen);
-		}
-
+		scanner_expectToken(parser->scanner, token_RParen);
 		return expression;
 	}
 
@@ -55,22 +49,18 @@ static struct ast_ast *getUnit (parser_Parser parser)
 
 static struct ast_ast *getNegation (parser_Parser parser)
 {
-	struct token_token token = scanner_peekToken(parser->scanner);
-	if (token.type != token_Minus) {
-		return getUnit(parser);
+	if (scanner_consumeToken(parser->scanner, token_Minus)) {
+		return ast_initNegation(parser->arena, getUnit(parser));
 	}
 
-	scanner_getToken(parser->scanner);
-	return ast_initNegation(parser->arena, getUnit(parser));
+	return getUnit(parser);
 }
 
 static struct ast_ast *getProduct (parser_Parser parser)
 {
 	struct ast_ast *left = getNegation(parser);
 
-	if (scanner_peekToken(parser->scanner).type == token_Star) {
-		scanner_getToken(parser->scanner);
-
+	if (scanner_consumeToken(parser->scanner, token_Star)) {
 		struct ast_ast *right = getProduct(parser);
 		left = ast_initProduct(parser->arena, left, right);
 	}
@@ -107,13 +97,7 @@ static struct ast_ast *getStatement (parser_Parser parser)
 {
 	struct ast_ast *expression = getExpression(parser);
 
-	struct token_token token = scanner_peekToken(parser->scanner);
-	if (token.type == token_Semicolon) {
-		scanner_getToken(parser->scanner);
-	} else {
-		unexpect(token, token_Semicolon);
-	}
-
+	scanner_expectToken(parser->scanner, token_Semicolon);
 	return ast_initExpressionStatement(parser->arena, expression);
 }
 
