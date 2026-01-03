@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "ast.h"
 #include "emitter.h"
 #include "parser.h"
 #include "scanner.h"
