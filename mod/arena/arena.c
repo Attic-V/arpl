@@ -3,33 +3,54 @@
 
 #include <stdlib.h>
 
+#define DEFAULT_CHUNK_SIZE 4096
+
 arena_Arena arena_create (void)
 {
 	arena_Arena arena = malloc(sizeof(*arena));
-	arena->size = 1;
-	arena->used = 0;
-	arena->base = malloc(arena->size);
+	arena->head = NULL;
 	return arena;
 }
 
 void arena_destroy (arena_Arena arena)
 {
-	free(arena->base);
+	struct chunk *chunk = arena->head;
+	while (chunk) {
+		struct chunk *next = chunk->next;
+		free(chunk);
+		chunk = next;
+	}
 	free(arena);
 }
 
-static void extend (arena_Arena arena, size_t size)
+static struct chunk *createChunk (size_t minSize)
 {
-	while (arena->size - arena->used < size) {
-		arena->base = realloc(arena->base, arena->size *= 2);
+	size_t size = DEFAULT_CHUNK_SIZE;
+	if (size < minSize) {
+		size = minSize;
 	}
+
+	struct chunk *chunk = malloc(sizeof(*chunk) + size);
+	chunk->next = NULL;
+	chunk->size = size;
+	chunk->used = 0;
+	return chunk;
 }
 
 void *arena_alloc (arena_Arena arena, size_t size)
 {
-	extend(arena, size);
+	size_t align = sizeof(void *);
+	size_t alignedSize = (size + align - 1) & ~(align - 1);
 
-	void *mem = arena->base + arena->used;
-	arena->used += size;
+	struct chunk *chunk = arena->head;
+	if (!chunk || chunk->size - chunk->used < alignedSize) {
+		struct chunk *new = createChunk(alignedSize);
+		new->next = chunk;
+		arena->head = new;
+		chunk = new;
+	}
+
+	void *mem = chunk->data + chunk->used;
+	chunk->used += alignedSize;
 	return mem;
 }

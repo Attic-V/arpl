@@ -3,10 +3,15 @@
 
 #include <stddef.h>
 
-struct arena_arena {
-	char *base;
+struct chunk {
+	struct chunk *next;
 	size_t size;
 	size_t used;
+	unsigned char data[];
+};
+
+struct arena_arena {
+	struct chunk *head;
 };
 
 #endif
