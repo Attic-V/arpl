@@ -1,6 +1,8 @@
 MAKEFLAGS += -j$(shell nproc)
 MAKEFLAGS += -s
 
+SHELL := /bin/bash
+
 CC := gcc
 CFLAGS := -std=c23 -Wall -Werror -Wextra -pedantic
 CPPFLAGS :=
