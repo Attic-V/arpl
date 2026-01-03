@@ -91,18 +91,17 @@ static int emitExpression (struct ast_ast *ast, emitter_Emitter emitter)
 	abort();
 }
 
-static void emitExpressionStatement
+static int emitExpressionStatement
 (struct ast_ast *ast, emitter_Emitter emitter)
 {
-	emitExpression(ast->as.expressionStatement.expression, emitter);
+	return emitExpression(ast->as.expressionStatement.expression, emitter);
 }
 
-static void emitStatement (struct ast_ast *ast, emitter_Emitter emitter)
+static int emitStatement (struct ast_ast *ast, emitter_Emitter emitter)
 {
 	switch (ast->type) {
 	case ast_ExpressionStatement:
-		emitExpressionStatement(ast, emitter);
-		return;
+		return emitExpressionStatement(ast, emitter);
 	default:
 	}
 
@@ -117,8 +116,8 @@ void emitter_emit (emitter_Emitter emitter)
 	arena_Arena astArena = arena_create();
 
 	struct ast_ast *ast = parser_getAst(emitter->parser, astArena);
-	emitStatement(ast, emitter);
-	fprintf(emitter->stream, "return t%d;\n", getTemp(emitter) - 1);
+	int t0 = emitStatement(ast, emitter);
+	fprintf(emitter->stream, "return t%d;\n", t0);
 
 	arena_destroy(astArena);
 	fputs("}\n", emitter->stream);
