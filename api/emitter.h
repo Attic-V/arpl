@@ -3,11 +3,11 @@
 
 #include <stdio.h>
 
-#include "parser.h"
+#include "generator.h"
 
 typedef struct emitter_emitter *emitter_Emitter;
 
-emitter_Emitter emitter_create (parser_Parser parser);
+emitter_Emitter emitter_create (generator_Generator generator);
 void emitter_destroy (emitter_Emitter emitter);
 
 void emitter_setTarget (emitter_Emitter emitter, FILE *stream);

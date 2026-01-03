@@ -2,6 +2,7 @@
 #include <stdlib.h>
 
 #include "emitter.h"
+#include "generator.h"
 #include "parser.h"
 #include "scanner.h"
 
@@ -16,7 +17,8 @@ int main (int argc, char **argv)
 
 	scanner_Scanner scanner = scanner_create(path);
 	parser_Parser parser = parser_create(scanner);
-	emitter_Emitter emitter = emitter_create(parser);
+	generator_Generator generator = generator_create(parser);
+	emitter_Emitter emitter = emitter_create(generator);
 
 	emitter_setTarget(emitter, stdout);
 	emitter_emit(emitter);

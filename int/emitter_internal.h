@@ -1,12 +1,11 @@
 #ifndef EMITTER_INTERNAL_H
 #define EMITTER_INTERNAL_H
 
-#include "parser.h"
+#include "generator.h"
 
 struct emitter_emitter {
-	parser_Parser parser;
+	generator_Generator generator;
 	FILE *stream;
-	int nextTemp;
 };
 
 #endif
