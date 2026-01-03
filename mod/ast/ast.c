@@ -86,17 +86,17 @@ char *ast_getTypeLabel (enum ast_type type)
 
 static void display (struct ast_ast *ast, int depth)
 {
-	printf("%*s%s ", depth, "", ast_getTypeLabel(ast->type));
+	printf("%*s%s", depth, "", ast_getTypeLabel(ast->type));
 
 	switch (ast->type) {
 	case ast_Dud:
-		printf("(%s %s)",
+		printf(" (%s %s)",
 			token_getTypeLabel(ast->as.dud.expected),
 			token_getTypeLabel(ast->as.dud.encountered)
 		);
 		break;
 	case ast_Number:
-		printf("(%d)", ast->as.number.value);
+		printf(" (%d)", ast->as.number.value);
 		break;
 	case ast_Sum: break;
 	case ast_Difference: break;
