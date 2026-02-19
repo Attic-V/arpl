@@ -19,9 +19,12 @@ int main (int argc, char **argv)
 	fread(buf, size, 1, file);
 	buf[size] = '\0';
 
-	printf("%s", buf);
-	free(buf);
 	fclose(file);
+
+	int value = atoi(buf);
+	printf("int main (void) { return %d; }\n", value);
+
+	free(buf);
 
 	return 0;
 }
