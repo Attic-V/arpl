@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 int main (int argc, char **argv)
 {
@@ -7,7 +8,20 @@ int main (int argc, char **argv)
 		return 1;
 	}
 
-	printf("path: %s\n", argv[1]);
+	char *path = argv[1];
+	FILE *file = fopen(path, "r");
+
+	fseek(file, 0, SEEK_END);
+	long size = ftell(file);
+	rewind(file);
+
+	char *buf = malloc(size + 1);
+	fread(buf, size, 1, file);
+	buf[size] = '\0';
+
+	printf("%s", buf);
+	free(buf);
+	fclose(file);
 
 	return 0;
 }
