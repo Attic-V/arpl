@@ -1,1 +1,0 @@
-# The Impasse Programming Language
