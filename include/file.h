@@ -1,6 +1,6 @@
-#ifndef FILE_H
-#define FILE_H
+#ifndef file_h
+#define file_h
 
-char *file_read (char *path);
+char *readFile (char *path);
 
 #endif
