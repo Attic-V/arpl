@@ -1,4 +1,4 @@
-# arpl - a random programming language
+# arpl - a redesigned programming language
 
 messy compiler for a small toy language that I built
 
