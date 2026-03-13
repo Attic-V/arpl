@@ -1,6 +1,6 @@
-#include "ast.h"
-#include "linked_list.h"
-#include "memory.h"
+#include "arpl/ast.h"
+#include "arpl/linked_list.h"
+#include "arpl/memory.h"
 
 static AstDeclaration *ast_initDeclaration (AstDeclarationType type);
 static AstStatement *ast_initStatement (AstStatementType type);

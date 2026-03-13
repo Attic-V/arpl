@@ -1,8 +1,8 @@
-#include "data.h"
-#include "data_type.h"
-#include "linked_list.h"
-#include "memory.h"
-#include "x86_gen.h"
+#include "arpl/data.h"
+#include "arpl/data_type.h"
+#include "arpl/linked_list.h"
+#include "arpl/memory.h"
+#include "arpl/x86_gen.h"
 
 static DataType *dataType_init (DataTypeType type);
 

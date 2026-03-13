@@ -1,11 +1,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "data.h"
-#include "ir_gen.h"
-#include "linked_list.h"
-#include "memory.h"
-#include "table.h"
+#include "arpl/data.h"
+#include "arpl/ir_gen.h"
+#include "arpl/linked_list.h"
+#include "arpl/memory.h"
+#include "arpl/table.h"
 
 static void visitAst (Ast *ast);
 static void visitRoot (AstRoot *root);

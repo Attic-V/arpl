@@ -1,5 +1,5 @@
-#ifndef asm_generator_h
-#define asm_generator_h
+#ifndef arpl_x86_GEN_H
+#define arpl_x86_GEN_H
 
 #include "ir.h"
 

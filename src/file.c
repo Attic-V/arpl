@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "file.h"
-#include "memory.h"
+#include "arpl/file.h"
+#include "arpl/memory.h"
 
 char *readFile (char *path)
 {

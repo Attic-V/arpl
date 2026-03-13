@@ -1,16 +1,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "ast.h"
-#include "data.h"
-#include "file.h"
-#include "ir_gen.h"
-#include "memory.h"
-#include "parser.h"
-#include "scanner.h"
-#include "semantic.h"
-#include "token.h"
-#include "x86_gen.h"
+#include "arpl/ast.h"
+#include "arpl/data.h"
+#include "arpl/file.h"
+#include "arpl/ir_gen.h"
+#include "arpl/memory.h"
+#include "arpl/parser.h"
+#include "arpl/scanner.h"
+#include "arpl/semantic.h"
+#include "arpl/token.h"
+#include "arpl/x86_gen.h"
 
 int main (int argc, char **argv)
 {

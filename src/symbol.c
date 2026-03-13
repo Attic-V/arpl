@@ -1,5 +1,5 @@
-#include "memory.h"
-#include "symbol.h"
+#include "arpl/memory.h"
+#include "arpl/symbol.h"
 
 Symbol *symbol_init (Token identifier, DataType *type)
 {

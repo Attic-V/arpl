@@ -4,8 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "memory.h"
-#include "scanner.h"
+#include "arpl/memory.h"
+#include "arpl/scanner.h"
 
 typedef struct {
 	char *start;

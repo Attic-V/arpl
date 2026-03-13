@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "err.h"
-#include "linked_list.h"
-#include "memory.h"
-#include "parser.h"
+#include "arpl/err.h"
+#include "arpl/linked_list.h"
+#include "arpl/memory.h"
+#include "arpl/parser.h"
 
 static AstRoot *getRoot (void);
 

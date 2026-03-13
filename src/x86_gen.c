@@ -2,9 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "data.h"
-#include "memory.h"
-#include "x86_gen.h"
+#include "arpl/data.h"
+#include "arpl/memory.h"
+#include "arpl/x86_gen.h"
 
 #define TRANSFORMERS \
 	X(Access) \

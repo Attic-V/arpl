@@ -1,6 +1,6 @@
 #include <string.h>
 
-#include "token.h"
+#include "arpl/token.h"
 
 bool token_equal (Token a, Token b)
 {

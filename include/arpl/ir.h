@@ -1,5 +1,5 @@
-#ifndef ir_h
-#define ir_h
+#ifndef arpl_IR_H
+#define arpl_IR_H
 
 #include <stdint.h>
 

@@ -1,5 +1,5 @@
-#ifndef err_h
-#define err_h
+#ifndef arpl_ERR_H
+#define arpl_ERR_H
 
 #include <stdarg.h>
 

@@ -1,5 +1,5 @@
-#ifndef linked_list_h
-#define linked_list_h
+#ifndef arpl_LINKED_LIST_H
+#define arpl_LINKED_LIST_H
 
 #define dll_init(node) \
 	do { \

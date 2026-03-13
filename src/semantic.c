@@ -2,10 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "err.h"
-#include "linked_list.h"
-#include "memory.h"
-#include "semantic.h"
+#include "arpl/err.h"
+#include "arpl/linked_list.h"
+#include "arpl/memory.h"
+#include "arpl/semantic.h"
 
 static void visitAst (Ast *ast);
 static void visitRoot (AstRoot *node);

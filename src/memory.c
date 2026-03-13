@@ -1,6 +1,6 @@
-#include "arena.h"
-#include "data.h"
-#include "memory.h"
+#include "arpl/arena.h"
+#include "arpl/data.h"
+#include "arpl/memory.h"
 
 #define ARENA_SIZE (4 * MB)
 

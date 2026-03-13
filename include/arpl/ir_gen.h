@@ -1,5 +1,5 @@
-#ifndef ir_generator_h
-#define ir_generator_h
+#ifndef arpl_IR_GEN_H
+#define arpl_IR_GEN_H
 
 #include "ast.h"
 #include "ir.h"

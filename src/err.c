@@ -1,8 +1,8 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-#include "err.h"
-#include "token.h"
+#include "arpl/err.h"
+#include "arpl/token.h"
 
 void err (Token location, char *format, ...)
 {

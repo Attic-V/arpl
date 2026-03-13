@@ -1,4 +1,4 @@
-#include "hash.h"
+#include "arpl/hash.h"
 
 uint32_t getHash (void *data, size_t length)
 {

@@ -1,5 +1,5 @@
-#ifndef hash_h
-#define hash_h
+#ifndef arpl_HASH_H
+#define arpl_HASH_H
 
 #include <stddef.h>
 #include <stdint.h>

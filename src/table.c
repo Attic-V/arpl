@@ -2,10 +2,10 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "arena.h"
-#include "data.h"
-#include "hash.h"
-#include "table.h"
+#include "arpl/arena.h"
+#include "arpl/data.h"
+#include "arpl/hash.h"
+#include "arpl/table.h"
 
 struct Table {
 	Arena *arena;
