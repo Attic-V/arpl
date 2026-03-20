@@ -3,6 +3,6 @@
 
 #include "token.h"
 
-struct token_token *scan (char *source);
+struct token_token *scanner_scan (char *source);
 
 #endif

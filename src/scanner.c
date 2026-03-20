@@ -21,7 +21,7 @@ static void addToken (enum token_type type);
 static bool check (char ch);
 static bool match (char ch);
 
-struct token_token *scan (char *source)
+struct token_token *scanner_scan (char *source)
 {
 	scanner.current = source;
 	scanner.count = 0;

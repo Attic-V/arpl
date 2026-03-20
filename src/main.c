@@ -21,8 +21,8 @@ int main (int argc, char **argv)
 
 	char *path = argv[1];
 	char *source = file_getContents(path);
+	struct token_token *tokens = scanner_scan(source);
 
-	struct token_token *tokens = scan(source);
 	Ast *ast = parse(tokens);
 	analyze(ast);
 	Ir *ir = gen_ir(ast);
