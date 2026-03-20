@@ -64,9 +64,17 @@ Token *scan (char *source)
 			case '*': addToken(     match('=') ? TT_Star_Equal        : TT_Star        ); continue;
 
 			case '<': addToken(     match('<') ? TT_Less_Less         : match('=') ? TT_Less_Equal        : TT_Less        ); continue;
-			case '+': addToken(     match('=') ? TT_Plus_Equal        : match('+') ? TT_Plus_Plus         : TT_Plus        ); continue;
 
-			case '-': addToken(     match('>') ? TT_Minus_Greater     : match('-') ? TT_Minus_Minus       : match('=') ? TT_Minus_Equal       : TT_Minus       ); continue;
+		case '+':
+			addToken(match('=') ? TT_Plus_Equal : TT_Plus);
+			continue;
+		case '-':
+			addToken(
+				match('>') ? TT_Minus_Greater :
+				match('=') ? TT_Minus_Equal :
+			    TT_Minus
+			);
+			continue;
 
 			case '>':
 				if (check('>')) {
