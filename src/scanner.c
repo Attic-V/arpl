@@ -51,9 +51,12 @@ struct token_token *scanner_scan (char *source)
 	line = 1;
 
 	for (;;) {
-		if (check('\0')) break;
-
 		start = current;
+
+		if (check('\0')) {
+			addToken(token_eof);
+			break;
+		}
 
 		char ch = *current++;
 		switch (ch) {
@@ -175,6 +178,5 @@ struct token_token *scanner_scan (char *source)
 			"%d: error at '%c': unexpected character\n", line, ch);
 	}
 
-	addToken(token_eof);
 	return tokens;
 }
