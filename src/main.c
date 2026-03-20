@@ -20,6 +20,7 @@ int main (int argc, char **argv)
 	}
 
 	char *path = argv[1];
+
 	char *source = file_getContents(path);
 	struct token_token *tokens = scanner_scan(source);
 
@@ -29,6 +30,8 @@ int main (int argc, char **argv)
 	gen_x86(ir);
 
 	free(source);
+	free(tokens);
+
 	mem_free();
 
 	system("nasm -felf64 out.s -oout.o");

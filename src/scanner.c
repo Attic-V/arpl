@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "arpl/memory.h"
 #include "arpl/scanner.h"
 
 static char *start, *current;
@@ -113,10 +112,13 @@ struct token_token *scanner_scan (char *source)
 			}
 			addToken(token_identifier);
 			struct token_token *token = &tokens[count - 1];
-			char *buffer = mem_alloc(token->length + 1);
+			char *buffer = malloc(token->length + 1);
 			sprintf(buffer, "%.*s", token->length, token->lexeme);
 
-			#define keyword(lexeme, tokentype) if (!strcmp(buffer, #lexeme)) { token->type = token_##tokentype; continue; }
+			#define keyword(lexeme, tokentype) \
+			if (!strcmp(buffer, #lexeme)) { \
+				token->type = token_##tokentype; \
+				free(buffer); continue; }
 			keyword(bool, bool)
 			keyword(break, break)
 			keyword(continue, continue)
@@ -138,6 +140,7 @@ struct token_token *scanner_scan (char *source)
 			keyword(var, var)
 			keyword(while, while)
 			#undef keyword
+			free(buffer);
 			continue;
 		}
 
@@ -146,12 +149,7 @@ struct token_token *scanner_scan (char *source)
 	}
 
 	addToken(token_eof);
-
-	struct token_token *t = mem_alloc(sizeof(struct token_token) * count);
-	memcpy(t, tokens, sizeof(struct token_token) * count);
-	free(tokens);
-
-	return t;
+	return tokens;
 }
 
 static void addToken (enum token_type type)
