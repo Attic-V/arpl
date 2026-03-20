@@ -11,9 +11,36 @@ static struct token_token *tokens;
 static int count, capacity;
 static int line;
 
-static void addToken (enum token_type type);
-static bool check (char ch);
-static bool match (char ch);
+static void addToken (enum token_type type)
+{
+	if (count == capacity) {
+		tokens = realloc(
+			tokens,
+			sizeof(struct token_token) * (capacity *= 2)
+		);
+	}
+
+	tokens[count++] = (struct token_token){
+		.type = type,
+		.lexeme = start,
+		.length = current - start,
+		.line = line,
+	};
+}
+
+static bool check (char ch)
+{
+	return *current == ch;
+}
+
+static bool match (char ch)
+{
+	if (check(ch)) {
+		current++;
+		return true;
+	}
+	return false;
+}
 
 struct token_token *scanner_scan (char *source)
 {
@@ -150,35 +177,4 @@ struct token_token *scanner_scan (char *source)
 
 	addToken(token_eof);
 	return tokens;
-}
-
-static void addToken (enum token_type type)
-{
-	if (count == capacity) {
-		tokens = realloc(
-			tokens,
-			sizeof(struct token_token) * (capacity *= 2)
-		);
-	}
-
-	tokens[count++] = (struct token_token){
-		.type = type,
-		.lexeme = start,
-		.length = current - start,
-		.line = line,
-	};
-}
-
-static bool check (char ch)
-{
-	return *current == ch;
-}
-
-static bool match (char ch)
-{
-	if (check(ch)) {
-		current++;
-		return true;
-	}
-	return false;
 }
