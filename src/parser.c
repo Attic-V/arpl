@@ -19,7 +19,6 @@ static AstStatement *getStatementBlock (void);
 static AstStatement *getStatementBreakL (void);
 static AstStatement *getStatementContinueL (void);
 static AstStatement *getStatementExpr (void);
-static AstStatement *getStatementForI (void);
 static AstStatement *getStatementIfE (void);
 static AstStatement *getStatementReturnE (void);
 static AstStatement *getStatementVar (void);
@@ -133,7 +132,6 @@ static AstStatement *getStatement (void)
 	switch (parser.tokens[parser.current].type) {
 		case TT_Break: return getStatementBreakL();
 		case TT_Continue: return getStatementContinueL();
-		case TT_For: return getStatementForI();
 		case TT_If: return getStatementIfE();
 		case TT_LBrace: return getStatementBlock();
 		case TT_Return: return getStatementReturnE();
@@ -175,35 +173,6 @@ static AstStatement *getStatementExpr (void)
 	AstStatement *statement = ast_initStatementExpr(getExpression());
 	expect(Semicolon, ';');
 	return statement;
-}
-
-static AstStatement *getStatementForI (void)
-{
-	Token keyword = expect(For, 'for');
-	expect(LParen, '(');
-	AstStatement *init = NULL;
-	if (check(TT_Semicolon)) {
-		parser.current++;
-	} else {
-		init = getStatement();
-	}
-	AstExpression *condition = NULL;
-	if (!check(TT_Semicolon)) {
-		condition = getExpression();
-	}
-	expect(Semicolon, ';');
-	AstExpression *update = NULL;
-	if (!check(TT_RParen)) {
-		update = getExpression();
-	}
-	expect(RParen, ')');
-	AstStatement *body = NULL;
-	if (check(TT_Semicolon)) {
-		parser.current++;
-	} else {
-		body = getStatement();
-	}
-	return ast_initStatementBlock(ast_initStatementForI(init, condition, update, body, keyword));
 }
 
 static AstStatement *getStatementIfE (void)
