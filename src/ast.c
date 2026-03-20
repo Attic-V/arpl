@@ -27,7 +27,6 @@ static AstExpressionCast *astExpression_initCast (AstExpression *e, struct token
 static AstExpressionBoolean *astExpression_initBoolean (bool value);
 static AstExpressionNumber *astExpression_initNumber (struct token_token value);
 static AstExpressionPrefix *astExpression_initPrefix (struct token_token operator, AstExpression *e);
-static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator);
 static AstExpressionVar *astExpression_initVar (struct token_token identifier);
 
 Ast *ast_init (AstRoot *root)
@@ -200,13 +199,6 @@ AstExpression *ast_initExpressionPrefix (struct token_token operator, AstExpress
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Prefix);
 	expression->as.prefix = astExpression_initPrefix(operator, e);
-	return expression;
-}
-
-AstExpression *ast_initExpressionTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator)
-{
-	AstExpression *expression = ast_initExpression(AstExpression_Ternary);
-	expression->as.ternary = astExpression_initTernary(condition, a, b, operator);
 	return expression;
 }
 
@@ -407,16 +399,6 @@ static AstExpressionPrefix *astExpression_initPrefix (struct token_token operato
 	prefix->operator = operator;
 	prefix->e = e;
 	return prefix;
-}
-
-static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator)
-{
-	AstExpressionTernary *ternary = mem_alloc(sizeof(*ternary));
-	ternary->condition = condition;
-	ternary->a = a;
-	ternary->b = b;
-	ternary->operator = operator;
-	return ternary;
 }
 
 static AstExpressionVar *astExpression_initVar (struct token_token identifier)

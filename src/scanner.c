@@ -44,12 +44,10 @@ struct token_token *scan (char *source)
 				continue;
 
 			case '^': addToken(     token_caret       ); continue;
-			case ':': addToken(     token_colon       ); continue;
 			case ',': addToken(     token_comma       ); continue;
 			case '{': addToken(     token_lbrace      ); continue;
 			case '[': addToken(     token_lbracket    ); continue;
 			case '(': addToken(     token_lparen      ); continue;
-			case '?': addToken(     token_question    ); continue;
 			case '}': addToken(     token_rbrace      ); continue;
 			case ']': addToken(     token_rbracket    ); continue;
 			case ')': addToken(     token_rparen      ); continue;

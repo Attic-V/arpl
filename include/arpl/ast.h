@@ -64,13 +64,6 @@ typedef struct {
 } AstExpressionPrefix;
 
 typedef struct {
-	AstExpression *condition;
-	AstExpression *a;
-	AstExpression *b;
-	struct token_token operator;
-} AstExpressionTernary;
-
-typedef struct {
 	struct token_token identifier;
 } AstExpressionVar;
 
@@ -83,7 +76,6 @@ typedef enum {
 	AstExpression_Cast,
 	AstExpression_Number,
 	AstExpression_Prefix,
-	AstExpression_Ternary,
 	AstExpression_Var,
 } AstExpressionType;
 
@@ -98,7 +90,6 @@ struct AstExpression {
 		AstExpressionCast *cast;
 		AstExpressionNumber *number;
 		AstExpressionPrefix *prefix;
-		AstExpressionTernary *ternary;
 		AstExpressionVar *var;
 	} as;
 	DataType *dataType;
