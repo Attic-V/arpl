@@ -57,31 +57,42 @@ struct token_token *scanner_scan (char *source)
 
 		char ch = *current++;
 		switch (ch) {
-			case '\n':
-				line++;
-			case '\r':
-			case '\t':
-			case ' ':
-				continue;
+		case '\n':
+			line++;
+		case '\r':
+		case '\t':
+		case ' ':
+			continue;
 
-			case '^': addToken(     token_caret       ); continue;
-			case ',': addToken(     token_comma       ); continue;
-			case '{': addToken(     token_lbrace      ); continue;
-			case '[': addToken(     token_lbracket    ); continue;
-			case '(': addToken(     token_lparen      ); continue;
-			case '}': addToken(     token_rbrace      ); continue;
-			case ']': addToken(     token_rbracket    ); continue;
-			case ')': addToken(     token_rparen      ); continue;
-			case ';': addToken(     token_semicolon   ); continue;
-			case '~': addToken(     token_tilde       ); continue;
+		case '^': addToken(token_caret); continue;
+		case ',': addToken(token_comma); continue;
+		case '{': addToken(token_lbrace); continue;
+		case '[': addToken(token_lbracket); continue;
+		case '(': addToken(token_lparen); continue;
+		case '}': addToken(token_rbrace); continue;
+		case ']': addToken(token_rbracket); continue;
+		case ')': addToken(token_rparen); continue;
+		case ';': addToken(token_semicolon); continue;
+		case '~': addToken(token_tilde); continue;
 
-			case '&': addToken(     match('&') ? token_andAnd           : token_and         ); continue;
-			case '!': addToken(     match('=') ? token_bangEqual        : token_bang        ); continue;
-			case '.': addToken(     match('.') ? token_dotDot           : token_dot         ); continue;
-			case '=': addToken(     match('=') ? token_equalEqual       : token_equal       ); continue;
-			case '|': addToken(     match('|') ? token_pipePipe         : token_pipe        ); continue;
-			case '*': addToken(     match('=') ? token_starEqual        : token_star        ); continue;
-
+		case '&':
+			addToken(match('&') ? token_andAnd : token_and);
+			continue;
+		case '!':
+			addToken(match('=') ? token_bangEqual : token_bang);
+			continue;
+		case '.':
+			addToken(match('.') ? token_dotDot : token_dot);
+			continue;
+		case '=':
+			addToken(match('=') ? token_equalEqual : token_equal);
+			continue;
+		case '|':
+			addToken(match('|') ? token_pipePipe : token_pipe);
+			continue;
+		case '*':
+			addToken(match('=') ? token_starEqual : token_star);
+			continue;
 		case '+':
 			addToken(match('=') ? token_plusEqual : token_plus);
 			continue;
@@ -89,7 +100,7 @@ struct token_token *scanner_scan (char *source)
 			addToken(
 				match('>') ? token_minusGreater :
 				match('=') ? token_minusEqual :
-			    token_minus
+				token_minus
 			);
 			continue;
 		}
