@@ -10,17 +10,13 @@ static IrAnd *irAnd_init (size_t size);
 static IrAssign *irAssign_init (size_t size);
 static IrCall *irCall_init (void);
 static IrCast *irCast_init (DataType *from, DataType *to);
-static IrCopy *irCopy_init (void);
-static IrDec *irDec_init (size_t size);
 static IrDeref *irDeref_init (size_t size);
 static IrEqu *irEqu_init (size_t size);
 static IrFnRef *irFnRef_init (Token identifier);
 static IrFunctionEnd *irFunctionEnd_init (void);
 static IrFunctionStart *irFunctionStart_init (Token identifier);
-static IrInc *irInc_init (size_t size);
 static IrJmp *irJmp_init (int n);
 static IrJmpFalse *irJmpFalse_init (int n);
-static IrJmpTrue *irJmpTrue_init (int n);
 static IrLabel *irLabel_init (int n);
 static IrLess *irLess_init (size_t size);
 static IrLessEqu *irLessEqu_init (size_t size);
@@ -93,20 +89,6 @@ Ir *ir_initCast (DataType *from, DataType *to)
 	return ir;
 }
 
-Ir *ir_initCopy (void)
-{
-	Ir *ir = ir_init(Ir_Copy);
-	ir->as.copy = irCopy_init();
-	return ir;
-}
-
-Ir *ir_initDec (size_t size)
-{
-	Ir *ir = ir_init(Ir_Dec);
-	ir->as.dec = irDec_init(size);
-	return ir;
-}
-
 Ir *ir_initDeref (size_t size)
 {
 	Ir *ir = ir_init(Ir_Deref);
@@ -142,13 +124,6 @@ Ir *ir_initFunctionStart (Token identifier)
 	return ir;
 }
 
-Ir *ir_initInc (size_t size)
-{
-	Ir *ir = ir_init(Ir_Inc);
-	ir->as.inc = irInc_init(size);
-	return ir;
-}
-
 Ir *ir_initJmp (int n)
 {
 	Ir *ir = ir_init(Ir_Jmp);
@@ -160,13 +135,6 @@ Ir *ir_initJmpFalse (int n)
 {
 	Ir *ir = ir_init(Ir_JmpFalse);
 	ir->as.jmpFalse = irJmpFalse_init(n);
-	return ir;
-}
-
-Ir *ir_initJmpTrue (int n)
-{
-	Ir *ir = ir_init(Ir_JmpTrue);
-	ir->as.jmpTrue = irJmpTrue_init(n);
 	return ir;
 }
 
@@ -359,19 +327,6 @@ static IrCast *irCast_init (DataType *from, DataType *to)
 	return cast;
 }
 
-static IrCopy *irCopy_init (void)
-{
-	IrCopy *copy = mem_alloc(sizeof(*copy));
-	return copy;
-}
-
-static IrDec *irDec_init (size_t size)
-{
-	IrDec *dec = mem_alloc(sizeof(*dec));
-	dec->size = size;
-	return dec;
-}
-
 static IrDeref *irDeref_init (size_t size)
 {
 	IrDeref *deref = mem_alloc(sizeof(*deref));
@@ -406,13 +361,6 @@ static IrFunctionStart *irFunctionStart_init (Token identifier)
 	return functionStart;
 }
 
-static IrInc *irInc_init (size_t size)
-{
-	IrInc *inc = mem_alloc(sizeof(*inc));
-	inc->size = size;
-	return inc;
-}
-
 static IrJmp *irJmp_init (int n)
 {
 	IrJmp *jmp = mem_alloc(sizeof(*jmp));
@@ -425,13 +373,6 @@ static IrJmpFalse *irJmpFalse_init (int n)
 	IrJmpFalse *jmpFalse = mem_alloc(sizeof(*jmpFalse));
 	jmpFalse->n = n;
 	return jmpFalse;
-}
-
-static IrJmpTrue *irJmpTrue_init (int n)
-{
-	IrJmpTrue *jmpTrue = mem_alloc(sizeof(*jmpTrue));
-	jmpTrue->n = n;
-	return jmpTrue;
 }
 
 static IrLabel *irLabel_init (int n)

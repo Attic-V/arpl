@@ -13,17 +13,13 @@
 	X(Assign) \
 	X(Call) \
 	X(Cast) \
-	X(Copy) \
-	X(Dec) \
 	X(Deref) \
 	X(Equ) \
 	X(FnRef) \
 	X(FunctionEnd) \
 	X(FunctionStart) \
-	X(Inc) \
 	X(Jmp) \
 	X(JmpFalse) \
-	X(JmpTrue) \
 	X(Label) \
 	X(Less) \
 	X(LessEqu) \
@@ -369,24 +365,6 @@ static void transformCast (Ir *ir)
 	CastTable[from->type][to->type](from, to);
 }
 
-static void transformCopy (Ir *ir)
-{
-	IrCopy *instruction = ir->as.copy;
-	(void)instruction;
-	pop(r8);
-	push(r8);
-	push(r8);
-}
-
-static void transformDec (Ir *ir)
-{
-	IrDec *instruction = ir->as.dec;
-	(void)instruction;
-	pop(r8);
-	emit("\tdec     %s [r8]", quantity[instruction->size]);
-	push(r8);
-}
-
 static void transformDeref (Ir *ir)
 {
 	IrDeref *instruction = ir->as.deref;
@@ -433,15 +411,6 @@ static void transformFunctionStart (Ir *ir)
 	emit("\tmov     rbp, rsp");
 }
 
-static void transformInc (Ir *ir)
-{
-	IrInc *instruction = ir->as.inc;
-	(void)instruction;
-	pop(r8);
-	emit("\tinc     %s [r8]", quantity[instruction->size]);
-	push(r8);
-}
-
 static void transformJmp (Ir *ir)
 {
 	IrJmp *instruction = ir->as.jmp;
@@ -456,15 +425,6 @@ static void transformJmpFalse (Ir *ir)
 	pop(r8);
 	emit("\ttest    %s, %s", reg[r8][BYTE], reg[r8][BYTE]);
 	emit("\tjz      .LB%d", instruction->n);
-}
-
-static void transformJmpTrue (Ir *ir)
-{
-	IrJmpTrue *instruction = ir->as.jmpTrue;
-	(void)instruction;
-	pop(r8);
-	emit("\ttest    %s, %s", reg[r8][BYTE], reg[r8][BYTE]);
-	emit("\tjnz     .LB%d", instruction->n);
 }
 
 static void transformLabel (Ir *ir)

@@ -32,14 +32,6 @@ typedef struct {
 } IrCast;
 
 typedef struct {
-	char _unused;
-} IrCopy;
-
-typedef struct {
-	size_t size;
-} IrDec;
-
-typedef struct {
 	size_t size;
 } IrDeref;
 
@@ -60,20 +52,12 @@ typedef struct {
 } IrFunctionStart;
 
 typedef struct {
-	size_t size;
-} IrInc;
-
-typedef struct {
 	int n;
 } IrJmp;
 
 typedef struct {
 	int n;
 } IrJmpFalse;
-
-typedef struct {
-	int n;
-} IrJmpTrue;
 
 typedef struct {
 	int n;
@@ -169,17 +153,13 @@ typedef enum {
 	Ir_Assign,
 	Ir_Call,
 	Ir_Cast,
-	Ir_Copy,
-	Ir_Dec,
 	Ir_Deref,
 	Ir_Equ,
 	Ir_FnRef,
 	Ir_FunctionEnd,
 	Ir_FunctionStart,
-	Ir_Inc,
 	Ir_Jmp,
 	Ir_JmpFalse,
-	Ir_JmpTrue,
 	Ir_Label,
 	Ir_Less,
 	Ir_LessEqu,
@@ -214,17 +194,13 @@ struct Ir {
 		IrAssign *assign;
 		IrCall *call;
 		IrCast *cast;
-		IrCopy *copy;
-		IrDec *dec;
 		IrDeref *deref;
 		IrEqu *equ;
 		IrFnRef *fnRef;
 		IrFunctionEnd *functionEnd;
 		IrFunctionStart *functionStart;
-		IrInc *inc;
 		IrJmp *jmp;
 		IrJmpFalse *jmpFalse;
-		IrJmpTrue *jmpTrue;
 		IrLabel *label;
 		IrLess *less;
 		IrLessEqu *lessEqu;
@@ -257,17 +233,13 @@ Ir *ir_initAnd (size_t size);
 Ir *ir_initAssign (size_t size);
 Ir *ir_initCall (void);
 Ir *ir_initCast (DataType *from, DataType *to);
-Ir *ir_initCopy (void);
-Ir *ir_initDec (size_t size);
 Ir *ir_initDeref (size_t size);
 Ir *ir_initEqu (size_t size);
 Ir *ir_initFnRef (Token identifier);
 Ir *ir_initFunctionEnd (void);
 Ir *ir_initFunctionStart (Token identifier);
-Ir *ir_initInc (size_t size);
 Ir *ir_initJmp (int n);
 Ir *ir_initJmpFalse (int n);
-Ir *ir_initJmpTrue (int n);
 Ir *ir_initLabel (int n);
 Ir *ir_initLess (size_t size);
 Ir *ir_initLessEqu (size_t size);
