@@ -40,7 +40,7 @@ typedef struct {
 } IrEqu;
 
 typedef struct {
-	Token identifier;
+	struct token_token identifier;
 } IrFnRef;
 
 typedef struct {
@@ -48,7 +48,7 @@ typedef struct {
 } IrFunctionEnd;
 
 typedef struct {
-	Token identifier;
+	struct token_token identifier;
 } IrFunctionStart;
 
 typedef struct {
@@ -235,9 +235,9 @@ Ir *ir_initCall (void);
 Ir *ir_initCast (DataType *from, DataType *to);
 Ir *ir_initDeref (size_t size);
 Ir *ir_initEqu (size_t size);
-Ir *ir_initFnRef (Token identifier);
+Ir *ir_initFnRef (struct token_token identifier);
 Ir *ir_initFunctionEnd (void);
-Ir *ir_initFunctionStart (Token identifier);
+Ir *ir_initFunctionStart (struct token_token identifier);
 Ir *ir_initJmp (int n);
 Ir *ir_initJmpFalse (int n);
 Ir *ir_initLabel (int n);

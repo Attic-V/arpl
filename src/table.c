@@ -60,7 +60,7 @@ bool table_add (Table *table, Symbol *symbol)
 	return true;
 }
 
-Symbol *table_get (Table *table, Token identifier)
+Symbol *table_get (Table *table, struct token_token identifier)
 {
 	uint32_t hash = getHash(identifier.lexeme, identifier.length);
 	for (int i = hash % table->capacity; table->symbols[i] != NULL; i++) {

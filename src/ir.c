@@ -12,9 +12,9 @@ static IrCall *irCall_init (void);
 static IrCast *irCast_init (DataType *from, DataType *to);
 static IrDeref *irDeref_init (size_t size);
 static IrEqu *irEqu_init (size_t size);
-static IrFnRef *irFnRef_init (Token identifier);
+static IrFnRef *irFnRef_init (struct token_token identifier);
 static IrFunctionEnd *irFunctionEnd_init (void);
-static IrFunctionStart *irFunctionStart_init (Token identifier);
+static IrFunctionStart *irFunctionStart_init (struct token_token identifier);
 static IrJmp *irJmp_init (int n);
 static IrJmpFalse *irJmpFalse_init (int n);
 static IrLabel *irLabel_init (int n);
@@ -103,7 +103,7 @@ Ir *ir_initEqu (size_t size)
 	return ir;
 }
 
-Ir *ir_initFnRef (Token identifier)
+Ir *ir_initFnRef (struct token_token identifier)
 {
 	Ir *ir = ir_init(Ir_FnRef);
 	ir->as.fnRef = irFnRef_init(identifier);
@@ -117,7 +117,7 @@ Ir *ir_initFunctionEnd (void)
 	return ir;
 }
 
-Ir *ir_initFunctionStart (Token identifier)
+Ir *ir_initFunctionStart (struct token_token identifier)
 {
 	Ir *ir = ir_init(Ir_FunctionStart);
 	ir->as.functionStart = irFunctionStart_init(identifier);
@@ -341,7 +341,7 @@ static IrEqu *irEqu_init (size_t size)
 	return equ;
 }
 
-static IrFnRef *irFnRef_init (Token identifier)
+static IrFnRef *irFnRef_init (struct token_token identifier)
 {
 	IrFnRef *fnRef = mem_alloc(sizeof(*fnRef));
 	fnRef->identifier = identifier;
@@ -354,7 +354,7 @@ static IrFunctionEnd *irFunctionEnd_init (void)
 	return functionEnd;
 }
 
-static IrFunctionStart *irFunctionStart_init (Token identifier)
+static IrFunctionStart *irFunctionStart_init (struct token_token identifier)
 {
 	IrFunctionStart *functionStart = mem_alloc(sizeof(*functionStart));
 	functionStart->identifier = identifier;

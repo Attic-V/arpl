@@ -2,6 +2,7 @@
 #define arpl_DATA_TYPE_H
 
 #include <stdbool.h>
+#include <stddef.h>
 
 #include "token.h"
 
@@ -39,12 +40,12 @@ typedef struct {
 typedef struct DataTypeMember DataTypeMember;
 
 typedef struct {
-	Token identifier;
+	struct token_token identifier;
 	DataTypeMember *members;
 } DataTypeStruct;
 
 struct DataTypeMember {
-	Token identifier;
+	struct token_token identifier;
 	DataType *dataType;
 	DataTypeMember *next;
 	DataTypeMember *previous;
@@ -111,13 +112,13 @@ DataType *dataType_initI32 (void);
 DataType *dataType_initI64 (void);
 DataType *dataType_initI8 (void);
 DataType *dataType_initPointer (DataType *to);
-DataType *dataType_initStruct (Token identifier, DataTypeMember *members);
+DataType *dataType_initStruct (struct token_token identifier, DataTypeMember *members);
 DataType *dataType_initU16 (void);
 DataType *dataType_initU32 (void);
 DataType *dataType_initU64 (void);
 DataType *dataType_initU8 (void);
 
-DataTypeMember *dataType_initMember (Token identifier, DataType *dataType, size_t index);
+DataTypeMember *dataType_initMember (struct token_token identifier, DataType *dataType, size_t index);
 
 DataType *dataType_smallestInt (size_t value);
 

@@ -10,6 +10,6 @@ typedef struct Table Table;
 Table *table_init (int capacity);
 void table_free (Table *table);
 bool table_add (Table *table, Symbol *symbol);
-Symbol *table_get (Table *table, Token identifier);
+Symbol *table_get (Table *table, struct token_token identifier);
 
 #endif

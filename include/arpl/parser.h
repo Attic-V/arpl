@@ -4,6 +4,6 @@
 #include "ast.h"
 #include "token.h"
 
-Ast *parse (Token *tokens);
+Ast *parse (struct token_token *tokens);
 
 #endif

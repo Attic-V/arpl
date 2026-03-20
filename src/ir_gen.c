@@ -250,10 +250,10 @@ static void visitExpressionAccess (AstExpression *expression)
 	visitExpression(e->e);
 	Symbol *st = NULL;
 	switch (e->op.type) {
-		case TT_Dot:
+		case token_dot:
 			st = telescope_get(gen.scope, e->e->dataType->as.struct_->identifier);
 			break;
-		case TT_Dot_Dot:
+		case token_dotDot:
 			st = telescope_get(gen.scope, e->e->dataType->as.pointer->to->as.struct_->identifier);
 			break;
 		default:;
@@ -261,11 +261,11 @@ static void visitExpressionAccess (AstExpression *expression)
 	DataTypeStruct *t = st->type->as.struct_;
 	DataTypeMember *mtype = NULL;
 	for (DataTypeMember *m = t->members; m != NULL; m = m->next) {
-		if (!token_equal(e->mToken, m->identifier)) continue;
+		if (!token_areEqual(e->mToken, m->identifier)) continue;
 		mtype = m;
 		break;
 	}
-	if (e->op.type == TT_Dot_Dot) {
+	if (e->op.type == token_dotDot) {
 		addInstruction(ir_initDeref(dataType_getSize(e->e->dataType)));
 	}
 	addInstruction(ir_initAccess(mtype->index));
@@ -280,22 +280,22 @@ static void visitExpressionAssign (AstExpression *expression)
 	visitExpression(e->a);
 	size_t size = dataType_getSize(e->a->dataType);
 	switch (e->operator.type) {
-		case TT_Equal:
+		case token_equal:
 			visitExpression(e->b);
 			break;
-		case TT_Plus_Equal:
+		case token_plusEqual:
 			visitExpression(e->a);
 			addInstruction(ir_initDeref(size));
 			visitExpression(e->b);
 			addInstruction(ir_initAdd(size));
 			break;
-		case TT_Minus_Equal:
+		case token_minusEqual:
 			visitExpression(e->a);
 			addInstruction(ir_initDeref(size));
 			visitExpression(e->b);
 			addInstruction(ir_initSub(size));
 			break;
-		case TT_Star_Equal:
+		case token_starEqual:
 			visitExpression(e->a);
 			addInstruction(ir_initDeref(size));
 			visitExpression(e->b);
@@ -314,21 +314,21 @@ static void visitExpressionBinary (AstExpression *expression)
 	visitExpression(e->b);
 	size_t size = dataType_getSize(e->a->dataType);
 	switch (e->operator.type) {
-		case TT_And: addInstruction(ir_initAnd(size)); break;
-		case TT_And_And: addInstruction(ir_initAnd(size)); break;
-		case TT_Bang_Equal: addInstruction(ir_initNotEqu(size)); break;
-		case TT_Caret: addInstruction(ir_initXor(size)); break;
-		case TT_Equal_Equal: addInstruction(ir_initEqu(size)); break;
-		case TT_Greater_Greater: addInstruction(ir_initSar(size)); break;
-		case TT_Less: addInstruction(ir_initLess(size)); break;
-		case TT_Less_Equal: addInstruction(ir_initLessEqu(size)); break;
-		case TT_Less_Less: addInstruction(ir_initShl(size)); break;
-		case TT_Pipe: addInstruction(ir_initOr(size)); break;
-		case TT_Pipe_Pipe: addInstruction(ir_initOr(size)); break;
-		case TT_Plus: addInstruction(ir_initAdd(size)); break;
-		case TT_Minus: addInstruction(ir_initSub(size)); break;
-		case TT_Star: addInstruction(ir_initMul(size)); break;
-		default:;
+	case token_and: addInstruction(ir_initAnd(size)); break;
+	case token_andAnd: addInstruction(ir_initAnd(size)); break;
+	case token_bangEqual: addInstruction(ir_initNotEqu(size)); break;
+	case token_caret: addInstruction(ir_initXor(size)); break;
+	case token_equalEqual: addInstruction(ir_initEqu(size)); break;
+	case token_greaterGreater: addInstruction(ir_initSar(size)); break;
+	case token_less: addInstruction(ir_initLess(size)); break;
+	case token_lessEqual: addInstruction(ir_initLessEqu(size)); break;
+	case token_lessLess: addInstruction(ir_initShl(size)); break;
+	case token_pipe: addInstruction(ir_initOr(size)); break;
+	case token_pipePipe: addInstruction(ir_initOr(size)); break;
+	case token_plus: addInstruction(ir_initAdd(size)); break;
+	case token_minus: addInstruction(ir_initSub(size)); break;
+	case token_star: addInstruction(ir_initMul(size)); break;
+	default:;
 	}
 }
 
@@ -380,17 +380,17 @@ static void visitExpressionPrefix (AstExpression *expression)
 	visitExpression(e->e);
 	size_t size = dataType_getSize(e->e->dataType);
 	switch (e->operator.type) {
-		case TT_And:
+		case token_and:
 			break;
-		case TT_Bang:
+		case token_bang:
 			addInstruction(ir_initNot(size));
 			addInstruction(ir_initPush(1));
 			addInstruction(ir_initAnd(size));
 			break;
-		case TT_Minus:
+		case token_minus:
 			addInstruction(ir_initNeg(size));
 			break;
-		case TT_Star:
+		case token_star:
 			if (expression->as.prefix->e->modifiable) {
 				addInstruction(ir_initDeref(size));
 			}
@@ -398,7 +398,7 @@ static void visitExpressionPrefix (AstExpression *expression)
 				addInstruction(ir_initDeref(size));
 			}
 			break;
-		case TT_Tilde:
+		case token_tilde:
 			addInstruction(ir_initNot(size));
 			break;
 		default:;

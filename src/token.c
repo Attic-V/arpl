@@ -2,7 +2,7 @@
 
 #include "arpl/token.h"
 
-bool token_equal (Token a, Token b)
+bool token_areEqual (struct token_token a, struct token_token b)
 {
 	if (a.length != b.length) {
 		return false;

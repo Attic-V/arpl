@@ -21,7 +21,7 @@ bool scope_add (Scope *scope, Symbol *symbol)
 	return table_add(scope->table, symbol);
 }
 
-Symbol *scope_get (Scope *scope, Token identifier)
+Symbol *scope_get (Scope *scope, struct token_token identifier)
 {
 	return table_get(scope->table, identifier);
 }
@@ -31,7 +31,7 @@ size_t scope_physicalSize (Scope *scope)
 	return scope->physicalSize;
 }
 
-Symbol *telescope_get (Scope *scope, Token identifier)
+Symbol *telescope_get (Scope *scope, struct token_token identifier)
 {
 	for (Scope *s = scope; s != NULL; s = s->parent) {
 		Symbol *symbol = scope_get(s, identifier);

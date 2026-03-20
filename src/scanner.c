@@ -10,23 +10,23 @@
 typedef struct {
 	char *start;
 	char *current;
-	Token *tokens;
+	struct token_token *tokens;
 	int count, capacity;
 	int line;
 } Scanner;
 
 static Scanner scanner;
 
-static void addToken (TokenType type);
+static void addToken (enum token_type type);
 static bool check (char ch);
 static bool match (char ch);
 
-Token *scan (char *source)
+struct token_token *scan (char *source)
 {
 	scanner.current = source;
 	scanner.count = 0;
 	scanner.capacity = 1;
-	scanner.tokens = malloc(sizeof(Token) * scanner.capacity);
+	scanner.tokens = malloc(sizeof(struct token_token) * scanner.capacity);
 	scanner.line = 1;
 
 	for (;;) {
@@ -43,43 +43,43 @@ Token *scan (char *source)
 			case ' ':
 				continue;
 
-			case '^': addToken(     TT_Caret       ); continue;
-			case ':': addToken(     TT_Colon       ); continue;
-			case ',': addToken(     TT_Comma       ); continue;
-			case '{': addToken(     TT_LBrace      ); continue;
-			case '[': addToken(     TT_LBracket    ); continue;
-			case '(': addToken(     TT_LParen      ); continue;
-			case '?': addToken(     TT_Question    ); continue;
-			case '}': addToken(     TT_RBrace      ); continue;
-			case ']': addToken(     TT_RBracket    ); continue;
-			case ')': addToken(     TT_RParen      ); continue;
-			case ';': addToken(     TT_Semicolon   ); continue;
-			case '~': addToken(     TT_Tilde       ); continue;
+			case '^': addToken(     token_caret       ); continue;
+			case ':': addToken(     token_colon       ); continue;
+			case ',': addToken(     token_comma       ); continue;
+			case '{': addToken(     token_lbrace      ); continue;
+			case '[': addToken(     token_lbracket    ); continue;
+			case '(': addToken(     token_lparen      ); continue;
+			case '?': addToken(     token_question    ); continue;
+			case '}': addToken(     token_rbrace      ); continue;
+			case ']': addToken(     token_rbracket    ); continue;
+			case ')': addToken(     token_rparen      ); continue;
+			case ';': addToken(     token_semicolon   ); continue;
+			case '~': addToken(     token_tilde       ); continue;
 
-			case '&': addToken(     match('&') ? TT_And_And           : TT_And         ); continue;
-			case '!': addToken(     match('=') ? TT_Bang_Equal        : TT_Bang        ); continue;
-			case '.': addToken(     match('.') ? TT_Dot_Dot           : TT_Dot         ); continue;
-			case '=': addToken(     match('=') ? TT_Equal_Equal       : TT_Equal       ); continue;
-			case '|': addToken(     match('|') ? TT_Pipe_Pipe         : TT_Pipe        ); continue;
-			case '*': addToken(     match('=') ? TT_Star_Equal        : TT_Star        ); continue;
+			case '&': addToken(     match('&') ? token_andAnd           : token_and         ); continue;
+			case '!': addToken(     match('=') ? token_bangEqual        : token_bang        ); continue;
+			case '.': addToken(     match('.') ? token_dotDot           : token_dot         ); continue;
+			case '=': addToken(     match('=') ? token_equalEqual       : token_equal       ); continue;
+			case '|': addToken(     match('|') ? token_pipePipe         : token_pipe        ); continue;
+			case '*': addToken(     match('=') ? token_starEqual        : token_star        ); continue;
 
-			case '<': addToken(     match('<') ? TT_Less_Less         : match('=') ? TT_Less_Equal        : TT_Less        ); continue;
+			case '<': addToken(     match('<') ? token_lessLess         : match('=') ? token_lessEqual        : token_less        ); continue;
 
 		case '+':
-			addToken(match('=') ? TT_Plus_Equal : TT_Plus);
+			addToken(match('=') ? token_plusEqual : token_plus);
 			continue;
 		case '-':
 			addToken(
-				match('>') ? TT_Minus_Greater :
-				match('=') ? TT_Minus_Equal :
-			    TT_Minus
+				match('>') ? token_minusGreater :
+				match('=') ? token_minusEqual :
+			    token_minus
 			);
 			continue;
 
 			case '>':
 				if (check('>')) {
 					scanner.current++;
-					addToken(TT_Greater_Greater);
+					addToken(token_greaterGreater);
 					continue;
 				}
 				break;
@@ -107,7 +107,7 @@ Token *scan (char *source)
 			while (isdigit(*scanner.current)) {
 				scanner.current++;
 			}
-			addToken(TT_Number);
+			addToken(token_number);
 			continue;
 		}
 
@@ -115,32 +115,32 @@ Token *scan (char *source)
 			while (isalnum(*scanner.current)) {
 				scanner.current++;
 			}
-			addToken(TT_Identifier);
-			Token *token = &scanner.tokens[scanner.count - 1];
+			addToken(token_identifier);
+			struct token_token *token = &scanner.tokens[scanner.count - 1];
 			char *buffer = mem_alloc(token->length + 1);
 			sprintf(buffer, "%.*s", token->length, token->lexeme);
 
-			#define keyword(lexeme, tokentype) if (!strcmp(buffer, #lexeme)) { token->type = TT_##tokentype; continue; }
-			keyword(bool, Bool)
-			keyword(break, Break)
-			keyword(continue, Continue)
-			keyword(else, Else)
-			keyword(false, False)
-			keyword(fn, Fn)
-			keyword(i16, I16)
-			keyword(i32, I32)
-			keyword(i64, I64)
-			keyword(i8, I8)
-			keyword(if, If)
-			keyword(return, Return)
-			keyword(struct, Struct)
-			keyword(true, True)
-			keyword(u16, U16)
-			keyword(u32, U32)
-			keyword(u64, U64)
-			keyword(u8, U8)
-			keyword(var, Var)
-			keyword(while, While)
+			#define keyword(lexeme, tokentype) if (!strcmp(buffer, #lexeme)) { token->type = token_##tokentype; continue; }
+			keyword(bool, bool)
+			keyword(break, break)
+			keyword(continue, continue)
+			keyword(else, else)
+			keyword(false, false)
+			keyword(fn, fn)
+			keyword(i16, i16)
+			keyword(i32, i32)
+			keyword(i64, i64)
+			keyword(i8, i8)
+			keyword(if, if)
+			keyword(return, return)
+			keyword(struct, struct)
+			keyword(true, true)
+			keyword(u16, u16)
+			keyword(u32, u32)
+			keyword(u64, u64)
+			keyword(u8, u8)
+			keyword(var, var)
+			keyword(while, while)
 			#undef keyword
 			continue;
 		}
@@ -148,25 +148,25 @@ Token *scan (char *source)
 		fprintf(stderr, "%d: error at '%c': unexpected character\n", scanner.line, ch);
 	}
 
-	addToken(TT_EOF);
+	addToken(token_eof);
 
-	Token *t = mem_alloc(sizeof(Token) * scanner.count);
-	memcpy(t, scanner.tokens, sizeof(Token) * scanner.count);
+	struct token_token *t = mem_alloc(sizeof(struct token_token) * scanner.count);
+	memcpy(t, scanner.tokens, sizeof(struct token_token) * scanner.count);
 	free(scanner.tokens);
 
 	return t;
 }
 
-static void addToken (TokenType type)
+static void addToken (enum token_type type)
 {
 	if (scanner.count == scanner.capacity) {
 		scanner.tokens = realloc(
 			scanner.tokens,
-			sizeof(Token) * (scanner.capacity *= 2)
+			sizeof(struct token_token) * (scanner.capacity *= 2)
 		);
 	}
 
-	scanner.tokens[scanner.count++] = (Token){
+	scanner.tokens[scanner.count++] = (struct token_token){
 		.type = type,
 		.lexeme = scanner.start,
 		.length = scanner.current - scanner.start,

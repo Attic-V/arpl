@@ -15,11 +15,11 @@ struct Scope {
 Scope *scope_init (void);
 void scope_free (Scope *scope);
 bool scope_add (Scope *scope, Symbol *symbol);
-Symbol *scope_get (Scope *scope, Token identifier);
+Symbol *scope_get (Scope *scope, struct token_token identifier);
 size_t scope_physicalSize (Scope *scope);
 /**
  * `scope_get` that also searches parent scopes
  */
-Symbol *telescope_get (Scope *scope, Token identifier);
+Symbol *telescope_get (Scope *scope, struct token_token identifier);
 
 #endif

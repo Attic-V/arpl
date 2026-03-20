@@ -13,7 +13,7 @@ static DataTypeI32 *dataTypeI32_init (void);
 static DataTypeI64 *dataTypeI64_init (void);
 static DataTypeI8 *dataTypeI8_init (void);
 static DataTypePointer *dataTypePointer_init (DataType *to);
-static DataTypeStruct *dataTypeStruct_init (Token identifier, DataTypeMember *members);
+static DataTypeStruct *dataTypeStruct_init (struct token_token identifier, DataTypeMember *members);
 static DataTypeU16 *dataTypeU16_init (void);
 static DataTypeU32 *dataTypeU32_init (void);
 static DataTypeU64 *dataTypeU64_init (void);
@@ -27,7 +27,7 @@ static DataType *dataType_init (DataTypeType type)
 	return t;
 }
 
-DataTypeMember *dataType_initMember (Token identifier, DataType *dataType, size_t index)
+DataTypeMember *dataType_initMember (struct token_token identifier, DataType *dataType, size_t index)
 {
 	DataTypeMember *member = mem_alloc(sizeof(*member));
 	member->identifier = identifier;
@@ -131,14 +131,14 @@ static DataTypePointer *dataTypePointer_init (DataType *to)
 	return t;
 }
 
-DataType *dataType_initStruct (Token identifier, DataTypeMember *members)
+DataType *dataType_initStruct (struct token_token identifier, DataTypeMember *members)
 {
 	DataType *t = dataType_init(DataType_Struct);
 	t->as.struct_ = dataTypeStruct_init(identifier, members);
 	return t;
 }
 
-static DataTypeStruct *dataTypeStruct_init (Token identifier, DataTypeMember *members)
+static DataTypeStruct *dataTypeStruct_init (struct token_token identifier, DataTypeMember *members)
 {
 	DataTypeStruct *t = mem_alloc(sizeof(*t));
 	t->identifier = identifier;
@@ -290,7 +290,7 @@ bool dataType_equal (DataType *a, DataType *b)
 		case DataType_I64: return true;
 		case DataType_I8: return true;
 		case DataType_Pointer: return dataType_equal(a->as.pointer->to, b->as.pointer->to);
-		case DataType_Struct: return token_equal(a->as.struct_->identifier, b->as.struct_->identifier);
+		case DataType_Struct: return token_areEqual(a->as.struct_->identifier, b->as.struct_->identifier);
 		case DataType_U16: return true;
 		case DataType_U32: return true;
 		case DataType_U64: return true;

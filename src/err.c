@@ -4,7 +4,7 @@
 #include "arpl/err.h"
 #include "arpl/token.h"
 
-void err (Token location, char *format, ...)
+void err (struct token_token location, char *format, ...)
 {
 	va_list args;
 	va_start(args, format);
@@ -12,13 +12,13 @@ void err (Token location, char *format, ...)
 	va_end(args);
 }
 
-void verr (Token location, char *format, va_list args)
+void verr (struct token_token location, char *format, va_list args)
 {
-	if (location.type != TT_EOF) {
+	if (location.type != token_eof) {
 		fprintf(stderr, "%d: ", location.line);
 	}
 	fprintf(stderr, "error at ");
-	if (location.type == TT_EOF) {
+	if (location.type == token_eof) {
 		fprintf(stderr, "EOF");
 	} else {
 		fprintf(stderr, "'%.*s'", location.length, location.lexeme);

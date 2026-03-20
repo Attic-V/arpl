@@ -6,29 +6,29 @@ static AstDeclaration *ast_initDeclaration (AstDeclarationType type);
 static AstStatement *ast_initStatement (AstStatementType type);
 static AstExpression *ast_initExpression (AstExpressionType type);
 
-static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters);
-static AstDeclarationStructD *astDeclaration_initStructD (Token keyword, Token identifier, AstParameter *members);
+static AstDeclarationFunction *astDeclaration_initFunction (struct token_token keyword, struct token_token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters);
+static AstDeclarationStructD *astDeclaration_initStructD (struct token_token keyword, struct token_token identifier, AstParameter *members);
 
 static AstStatementBlock *astStatement_initBlock (AstStatement *children);
-static AstStatementBreakL *astStatement_initBreakL (Token keyword);
-static AstStatementContinueL *astStatement_initContinueL (Token keyword);
+static AstStatementBreakL *astStatement_initBreakL (struct token_token keyword);
+static AstStatementContinueL *astStatement_initContinueL (struct token_token keyword);
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression);
-static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword);
-static AstStatementInit *astStatement_initInit (Token identifier, DataType *type, AstExpression *expression, Token operator);
-static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpression *expression);
-static AstStatementVar *astStatement_initVar (Token identifier, DataType *type);
-static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, Token keyword);
+static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyword);
+static AstStatementInit *astStatement_initInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator);
+static AstStatementReturnE *astStatement_initReturnE (struct token_token keyword, AstExpression *expression);
+static AstStatementVar *astStatement_initVar (struct token_token identifier, DataType *type);
+static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, struct token_token keyword);
 
-static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op, Token mToken);
-static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, Token operator);
-static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, Token operator);
-static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments);
-static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operator, DataType *to);
+static AstExpressionAccess *astExpression_initAccess (AstExpression *e, struct token_token op, struct token_token mToken);
+static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, struct token_token operator);
+static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, struct token_token operator);
+static AstExpressionCall *astExpression_initCall (AstExpression *e, struct token_token lparen, struct token_token rparen, AstArgument *arguments);
+static AstExpressionCast *astExpression_initCast (AstExpression *e, struct token_token operator, DataType *to);
 static AstExpressionBoolean *astExpression_initBoolean (bool value);
-static AstExpressionNumber *astExpression_initNumber (Token value);
-static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpression *e);
-static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator);
-static AstExpressionVar *astExpression_initVar (Token identifier);
+static AstExpressionNumber *astExpression_initNumber (struct token_token value);
+static AstExpressionPrefix *astExpression_initPrefix (struct token_token operator, AstExpression *e);
+static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator);
+static AstExpressionVar *astExpression_initVar (struct token_token identifier);
 
 Ast *ast_init (AstRoot *root)
 {
@@ -69,14 +69,14 @@ AstExpression *ast_initExpression (AstExpressionType type)
 	return e;
 }
 
-AstDeclaration *ast_initDeclarationFunction (Token keyword, Token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters)
+AstDeclaration *ast_initDeclarationFunction (struct token_token keyword, struct token_token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters)
 {
 	AstDeclaration *declaration = ast_initDeclaration(AstDeclaration_Function);
 	declaration->as.function = astDeclaration_initFunction(keyword, identifier, body, returnType, parameters);
 	return declaration;
 }
 
-AstDeclaration *ast_initDeclarationStructD (Token keyword, Token identifier, AstParameter *members)
+AstDeclaration *ast_initDeclarationStructD (struct token_token keyword, struct token_token identifier, AstParameter *members)
 {
 	AstDeclaration *declaration = ast_initDeclaration(AstDeclaration_StructD);
 	declaration->as.structD = astDeclaration_initStructD(keyword, identifier, members);
@@ -90,14 +90,14 @@ AstStatement *ast_initStatementBlock (AstStatement *children)
 	return statement;
 }
 
-AstStatement *ast_initStatementBreakL (Token keyword)
+AstStatement *ast_initStatementBreakL (struct token_token keyword)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_BreakL);
 	statement->as.breakL = astStatement_initBreakL(keyword);
 	return statement;
 }
 
-AstStatement *ast_initStatementContinueL (Token keyword)
+AstStatement *ast_initStatementContinueL (struct token_token keyword)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_ContinueL);
 	statement->as.continueL = astStatement_initContinueL(keyword);
@@ -111,35 +111,35 @@ AstStatement *ast_initStatementExpr (AstExpression *expression)
 	return statement;
 }
 
-AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword)
+AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyword)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_IfE);
 	statement->as.ifE = astStatement_initIfE(condition, a, b, keyword);
 	return statement;
 }
 
-AstStatement *ast_initStatementInit (Token identifier, DataType *type, AstExpression *expression, Token operator)
+AstStatement *ast_initStatementInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_Init);
 	statement->as.init = astStatement_initInit(identifier, type, expression, operator);
 	return statement;
 }
 
-AstStatement *ast_initStatementReturnE (Token keyword, AstExpression *expression)
+AstStatement *ast_initStatementReturnE (struct token_token keyword, AstExpression *expression)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_ReturnE);
 	statement->as.returnE = astStatement_initReturnE(keyword, expression);
 	return statement;
 }
 
-AstStatement *ast_initStatementVar (Token identifier, DataType *type)
+AstStatement *ast_initStatementVar (struct token_token identifier, DataType *type)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_Var);
 	statement->as.var = astStatement_initVar(identifier, type);
 	return statement;
 }
 
-AstStatement *ast_initStatementWhileC (AstExpression *condition, AstStatement *a, Token keyword)
+AstStatement *ast_initStatementWhileC (AstExpression *condition, AstStatement *a, struct token_token keyword)
 {
 	AstStatement *statement = mem_alloc(sizeof(*statement));
 	statement->type = AstStatement_WhileC;
@@ -147,21 +147,21 @@ AstStatement *ast_initStatementWhileC (AstExpression *condition, AstStatement *a
 	return statement;
 }
 
-AstExpression *ast_initExpressionAccess (AstExpression *e, Token op, Token mToken)
+AstExpression *ast_initExpressionAccess (AstExpression *e, struct token_token op, struct token_token mToken)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Access);
 	expression->as.access = astExpression_initAccess(e, op, mToken);
 	return expression;
 }
 
-AstExpression *ast_initExpressionAssign (AstExpression *a, AstExpression *b, Token operator)
+AstExpression *ast_initExpressionAssign (AstExpression *a, AstExpression *b, struct token_token operator)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Assign);
 	expression->as.assign = astExpression_initAssign(a, b, operator);
 	return expression;
 }
 
-AstExpression *ast_initExpressionBinary (AstExpression *a, AstExpression *b, Token operator)
+AstExpression *ast_initExpressionBinary (AstExpression *a, AstExpression *b, struct token_token operator)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Binary);
 	expression->as.binary = astExpression_initBinary(a, b, operator);
@@ -175,42 +175,42 @@ AstExpression *ast_initExpressionBoolean (bool value)
 	return expression;
 }
 
-AstExpression *ast_initExpressionCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments)
+AstExpression *ast_initExpressionCall (AstExpression *e, struct token_token lparen, struct token_token rparen, AstArgument *arguments)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Call);
 	expression->as.call = astExpression_initCall(e, lparen, rparen, arguments);
 	return expression;
 }
 
-AstExpression *ast_initExpressionCast (AstExpression *e, Token operator, DataType *to)
+AstExpression *ast_initExpressionCast (AstExpression *e, struct token_token operator, DataType *to)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Cast);
 	expression->as.cast = astExpression_initCast(e, operator, to);
 	return expression;
 }
 
-AstExpression *ast_initExpressionNumber (Token value)
+AstExpression *ast_initExpressionNumber (struct token_token value)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Number);
 	expression->as.number = astExpression_initNumber(value);
 	return expression;
 }
 
-AstExpression *ast_initExpressionPrefix (Token operator, AstExpression *e)
+AstExpression *ast_initExpressionPrefix (struct token_token operator, AstExpression *e)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Prefix);
 	expression->as.prefix = astExpression_initPrefix(operator, e);
 	return expression;
 }
 
-AstExpression *ast_initExpressionTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator)
+AstExpression *ast_initExpressionTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Ternary);
 	expression->as.ternary = astExpression_initTernary(condition, a, b, operator);
 	return expression;
 }
 
-AstExpression *ast_initExpressionVar (Token identifier)
+AstExpression *ast_initExpressionVar (struct token_token identifier)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Var);
 	expression->as.var = astExpression_initVar(identifier);
@@ -225,7 +225,7 @@ AstArgument *ast_initArgument (AstExpression *expression)
 	return argument;
 }
 
-AstParameter *ast_initParameter (Token identifier, DataType *type)
+AstParameter *ast_initParameter (struct token_token identifier, DataType *type)
 {
 	AstParameter *parameter = mem_alloc(sizeof(*parameter));
 	parameter->identifier = identifier;
@@ -234,7 +234,7 @@ AstParameter *ast_initParameter (Token identifier, DataType *type)
 	return parameter;
 }
 
-static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters)
+static AstDeclarationFunction *astDeclaration_initFunction (struct token_token keyword, struct token_token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters)
 {
 	AstDeclarationFunction *function = mem_alloc(sizeof(*function));
 	function->keyword = keyword;
@@ -250,7 +250,7 @@ static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token
 	return function;
 }
 
-static AstDeclarationStructD *astDeclaration_initStructD (Token keyword, Token identifier, AstParameter *members)
+static AstDeclarationStructD *astDeclaration_initStructD (struct token_token keyword, struct token_token identifier, AstParameter *members)
 {
 	int idx = 0;
 	AstDeclarationStructD *structD = mem_alloc(sizeof(*structD));
@@ -275,14 +275,14 @@ static AstStatementBlock *astStatement_initBlock (AstStatement *children)
 	return block;
 }
 
-static AstStatementBreakL *astStatement_initBreakL (Token keyword)
+static AstStatementBreakL *astStatement_initBreakL (struct token_token keyword)
 {
 	AstStatementBreakL *breakL = mem_alloc(sizeof(*breakL));
 	breakL->keyword = keyword;
 	return breakL;
 }
 
-static AstStatementContinueL *astStatement_initContinueL (Token keyword)
+static AstStatementContinueL *astStatement_initContinueL (struct token_token keyword)
 {
 	AstStatementContinueL *continueL = mem_alloc(sizeof(*continueL));
 	continueL->keyword = keyword;
@@ -296,7 +296,7 @@ static AstStatementExpr *astStatement_initExpr (AstExpression *expression)
 	return expr;
 }
 
-static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword)
+static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyword)
 {
 	AstStatementIfE *ifE = mem_alloc(sizeof(*ifE));
 	ifE->condition = condition;
@@ -306,7 +306,7 @@ static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstState
 	return ifE;
 }
 
-static AstStatementInit *astStatement_initInit (Token identifier, DataType *type, AstExpression *expression, Token operator)
+static AstStatementInit *astStatement_initInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator)
 {
 	AstStatementInit *init = mem_alloc(sizeof(*init));
 	init->identifier = identifier;
@@ -316,7 +316,7 @@ static AstStatementInit *astStatement_initInit (Token identifier, DataType *type
 	return init;
 }
 
-static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpression *expression)
+static AstStatementReturnE *astStatement_initReturnE (struct token_token keyword, AstExpression *expression)
 {
 	AstStatementReturnE *returnE = mem_alloc(sizeof(*returnE));
 	returnE->keyword = keyword;
@@ -324,7 +324,7 @@ static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpressi
 	return returnE;
 }
 
-static AstStatementVar *astStatement_initVar (Token identifier, DataType *type)
+static AstStatementVar *astStatement_initVar (struct token_token identifier, DataType *type)
 {
 	AstStatementVar *var = mem_alloc(sizeof(*var));
 	var->identifier = identifier;
@@ -332,7 +332,7 @@ static AstStatementVar *astStatement_initVar (Token identifier, DataType *type)
 	return var;
 }
 
-static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, Token keyword)
+static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, struct token_token keyword)
 {
 	AstStatementWhileC *whileC = mem_alloc(sizeof(*whileC));
 	whileC->condition = condition;
@@ -341,7 +341,7 @@ static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, As
 	return whileC;
 }
 
-static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op, Token mToken)
+static AstExpressionAccess *astExpression_initAccess (AstExpression *e, struct token_token op, struct token_token mToken)
 {
 	AstExpressionAccess *access = mem_alloc(sizeof(*access));
 	access->e = e;
@@ -350,7 +350,7 @@ static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op
 	return access;
 }
 
-static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, Token operator)
+static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, struct token_token operator)
 {
 	AstExpressionAssign *assign = mem_alloc(sizeof(*assign));
 	assign->a = a;
@@ -359,7 +359,7 @@ static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpre
 	return assign;
 }
 
-static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, Token operator)
+static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, struct token_token operator)
 {
 	AstExpressionBinary *binary = mem_alloc(sizeof(*binary));
 	binary->a = a;
@@ -375,7 +375,7 @@ static AstExpressionBoolean *astExpression_initBoolean (bool value)
 	return boolean;
 }
 
-static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments)
+static AstExpressionCall *astExpression_initCall (AstExpression *e, struct token_token lparen, struct token_token rparen, AstArgument *arguments)
 {
 	AstExpressionCall *call = mem_alloc(sizeof(*call));
 	call->e = e;
@@ -385,7 +385,7 @@ static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen
 	return call;
 }
 
-static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operator, DataType *to)
+static AstExpressionCast *astExpression_initCast (AstExpression *e, struct token_token operator, DataType *to)
 {
 	AstExpressionCast *cast = mem_alloc(sizeof(*cast));
 	cast->e = e;
@@ -394,14 +394,14 @@ static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operat
 	return cast;
 }
 
-static AstExpressionNumber *astExpression_initNumber (Token value)
+static AstExpressionNumber *astExpression_initNumber (struct token_token value)
 {
 	AstExpressionNumber *number = mem_alloc(sizeof(*number));
 	number->value = value;
 	return number;
 }
 
-static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpression *e)
+static AstExpressionPrefix *astExpression_initPrefix (struct token_token operator, AstExpression *e)
 {
 	AstExpressionPrefix *prefix = mem_alloc(sizeof(*prefix));
 	prefix->operator = operator;
@@ -409,7 +409,7 @@ static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpress
 	return prefix;
 }
 
-static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator)
+static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator)
 {
 	AstExpressionTernary *ternary = mem_alloc(sizeof(*ternary));
 	ternary->condition = condition;
@@ -419,7 +419,7 @@ static AstExpressionTernary *astExpression_initTernary (AstExpression *condition
 	return ternary;
 }
 
-static AstExpressionVar *astExpression_initVar (Token identifier)
+static AstExpressionVar *astExpression_initVar (struct token_token identifier)
 {
 	AstExpressionVar *var = mem_alloc(sizeof(*var));
 	var->identifier = identifier;

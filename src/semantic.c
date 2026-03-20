@@ -38,7 +38,7 @@ static void visitExpressionTernary (AstExpressionTernary *node);
 static void visitExpressionVar (AstExpressionVar *node);
 
 static bool canCoerce (DataType *from, DataType *to);
-static Token getCoercionToken (void);
+static struct token_token getCoercionToken (void);
 static bool coerce (AstExpression* e, DataType *target);
 
 static bool coercionMatrix[DataTypeType_Count][DataTypeType_Count] = {
@@ -154,13 +154,13 @@ static void visitRoot (AstRoot *node)
 	if (node->scope->parent != NULL) {
 		node->scope->parent->physicalSize += node->scope->physicalSize;
 	}
-	if (!scope_get(node->scope, (Token){
-		.type = TT_Identifier,
+	if (!scope_get(node->scope, (struct token_token){
+		.type = token_identifier,
 		.lexeme = "main",
 		.length = 4,
 		.line = 0,
 	})) {
-		e((Token){ .type = TT_EOF }, "missing main");
+		e((struct token_token){ .type = token_eof }, "missing main");
 	}
 }
 
@@ -374,21 +374,21 @@ static void visitExpression (AstExpression *node)
 		case AstExpression_Binary:
 			visitExpressionBinary(node->as.binary);
 			switch (node->as.binary->operator.type) {
-				case TT_And:
-				case TT_Caret:
-				case TT_Greater_Greater:
-				case TT_Less_Less:
-				case TT_Pipe:
-				case TT_Plus:
-				case TT_Minus:
-				case TT_Star:
+				case token_and:
+				case token_caret:
+				case token_greaterGreater:
+				case token_lessLess:
+				case token_pipe:
+				case token_plus:
+				case token_minus:
+				case token_star:
 					node->dataType = node->as.binary->a->dataType;
 					break;
-				case TT_And_And:
-				case TT_Bang_Equal:
-				case TT_Equal_Equal:
-				case TT_Less:
-				case TT_Pipe_Pipe:
+				case token_andAnd:
+				case token_bangEqual:
+				case token_equalEqual:
+				case token_less:
+				case token_pipePipe:
 					node->dataType = dataType_initBoolean();
 					break;
 				default:;
@@ -416,17 +416,17 @@ static void visitExpression (AstExpression *node)
 		case AstExpression_Prefix:
 			visitExpressionPrefix(node->as.prefix);
 			switch (node->as.prefix->operator.type) {
-				case TT_Bang:
+				case token_bang:
 					node->dataType = dataType_initBoolean();
 					break;
-				case TT_Minus:
-				case TT_Tilde:
+				case token_minus:
+				case token_tilde:
 					node->dataType = node->as.prefix->e->dataType;
 					break;
-				case TT_And:
+				case token_and:
 					node->dataType = dataType_initPointer(node->as.prefix->e->dataType);
 					break;
-				case TT_Star:
+				case token_star:
 					node->dataType = node->as.prefix->e->dataType->as.pointer->to;
 					node->modifiable = true;
 					break;
@@ -457,7 +457,7 @@ static void visitExpressionAccess (AstExpressionAccess *node)
 	visitExpression(node->e);
 	Symbol *s = NULL;
 	switch (node->op.type) {
-		case TT_Dot:
+		case token_dot:
 			if (!dataType_isStruct(node->e->dataType)) {
 				e(node->op, "operand must be of type struct");
 				exit(1);
@@ -467,7 +467,7 @@ static void visitExpressionAccess (AstExpressionAccess *node)
 			}
 			s = telescope_get(analyzer.currentScope, node->e->dataType->as.struct_->identifier);
 			break;
-		case TT_Dot_Dot:
+		case token_dotDot:
 			if (!dataType_isPointer(node->e->dataType) || !dataType_isStruct(node->e->dataType->as.pointer->to)) {
 				e(node->op, "operand must be a pointer to a struct");
 				exit(1);
@@ -481,7 +481,7 @@ static void visitExpressionAccess (AstExpressionAccess *node)
 	}
 	node->mDataType = NULL;
 	for (DataTypeMember *member = s->type->as.struct_->members; member != NULL; member = member->next) {
-		if (token_equal(node->mToken, member->identifier)) {
+		if (token_areEqual(node->mToken, member->identifier)) {
 			node->mDataType = member->dataType;
 			break;
 		}
@@ -512,27 +512,27 @@ static void visitExpressionBinary (AstExpressionBinary *node)
 	visitExpression(node->a);
 	visitExpression(node->b);
 	switch (node->operator.type) {
-		case TT_And:
-		case TT_Caret:
-		case TT_Greater_Greater:
-		case TT_Less:
-		case TT_Less_Less:
-		case TT_Pipe:
-		case TT_Plus:
-		case TT_Minus:
-		case TT_Star:
+		case token_and:
+		case token_caret:
+		case token_greaterGreater:
+		case token_less:
+		case token_lessLess:
+		case token_pipe:
+		case token_plus:
+		case token_minus:
+		case token_star:
 			if (!dataType_isInt(node->a->dataType) || !dataType_isInt(node->b->dataType)) {
 				e(node->operator, "operands must be numbers");
 			}
 			break;
-		case TT_And_And:
-		case TT_Pipe_Pipe:
+		case token_andAnd:
+		case token_pipePipe:
 			if (!dataType_isBoolean(node->a->dataType) || !dataType_isBoolean(node->b->dataType)) {
 				e(node->operator, "operands must be booleans");
 			}
 			break;
-		case TT_Bang_Equal:
-		case TT_Equal_Equal:
+		case token_bangEqual:
+		case token_equalEqual:
 			break;
 		default:;
 	}
@@ -595,25 +595,25 @@ static void visitExpressionPrefix (AstExpressionPrefix *node)
 {
 	visitExpression(node->e);
 	switch (node->operator.type) {
-		case TT_Bang:
+		case token_bang:
 			if (!dataType_isBoolean(node->e->dataType)) {
 				e(node->operator, "operand must be a boolean");
 			}
 			node->e->modifiable = false;
 			break;
-		case TT_Minus:
-		case TT_Tilde:
+		case token_minus:
+		case token_tilde:
 			if (!dataType_isInt(node->e->dataType)) {
 				e(node->operator, "operand must be a number");
 			}
 			node->e->modifiable = false;
 			break;
-		case TT_And:
+		case token_and:
 			if (!node->e->modifiable) {
 				e(node->operator, "operand must be modifiable");
 			}
 			break;
-		case TT_Star:
+		case token_star:
 			if (!dataType_isPointer(node->e->dataType)) {
 				e(node->operator, "operand must be a pointer");
 				exit(1);
@@ -654,10 +654,10 @@ static bool canCoerce (DataType *from, DataType *to)
 	return coercionMatrix[from->type][to->type];
 }
 
-static Token getCoercionToken (void)
+static struct token_token getCoercionToken (void)
 {
-	return (Token){
-		.type = TT_Minus_Greater,
+	return (struct token_token){
+		.type = token_minusGreater,
 		.lexeme = "->",
 		.length = 2,
 		.line = 0,
