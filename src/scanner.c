@@ -102,27 +102,6 @@ struct token_token *scanner_scan (char *source)
 					continue;
 				}
 				break;
-			case '/':
-				if (match('/')) {
-					while (!check('\0') && !match('\n')) {
-						current++;
-					}
-					line++;
-					continue;
-				}
-				if (match('*')) {
-					while (!check('\0') && !(match('*') && match('/'))) {
-						if (match('\n')) line++;
-						else current++;
-					}
-					if (check('\0')) {
-						fprintf(stderr,
-							"%d: error at EOF: "
-							"unclosed comment\n",
-							line);
-					}
-					continue;
-				}
 		}
 
 		if (isdigit(ch)) {
