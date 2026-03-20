@@ -1,37 +1,32 @@
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "arpl/file.h"
-#include "arpl/memory.h"
 
-char *readFile (char *path)
+char *file_getContents (char *path)
 {
-	FILE *file = fopen(path, "rb");
+	FILE *file = fopen(path, "r");
 	if (file == NULL) {
-		fprintf(stderr, "could not open file\n");
+		fprintf(stderr, "failed to open file: %s\n", strerror(errno));
 		exit(1);
 	}
 
 	fseek(file, 0L, SEEK_END);
-	size_t size = ftell(file);
+	size_t len = ftell(file);
 	rewind(file);
 
-	char *buffer = (char *)mem_alloc(size + 1);
-	if (buffer == NULL) {
-		fprintf(stderr, "memory allocation failed\n");
-		fclose(file);
+	char *buf = malloc(len + 1);
+
+	size_t transferred = fread(buf, sizeof(*buf), len, file);
+	if (transferred < len) {
+		fprintf(stderr, "failed to read file\n");
 		exit(1);
 	}
 
-	size_t bytesRead = fread(buffer, sizeof(char), size, file);
-	if (bytesRead < size) {
-		fprintf(stderr, "could not read file\n");
-		fclose(file);
-		exit(1);
-	}
-
-	buffer[bytesRead] = '\0';
+	buf[transferred] = '\0';
 
 	fclose(file);
-	return buffer;
+	return buf;
 }
