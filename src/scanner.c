@@ -82,8 +82,6 @@ struct token_token *scanner_scan (char *source)
 			case '|': addToken(     match('|') ? token_pipePipe         : token_pipe        ); continue;
 			case '*': addToken(     match('=') ? token_starEqual        : token_star        ); continue;
 
-			case '<': addToken(     match('<') ? token_lessLess         : match('=') ? token_lessEqual        : token_less        ); continue;
-
 		case '+':
 			addToken(match('=') ? token_plusEqual : token_plus);
 			continue;
@@ -94,14 +92,6 @@ struct token_token *scanner_scan (char *source)
 			    token_minus
 			);
 			continue;
-
-			case '>':
-				if (check('>')) {
-					current++;
-					addToken(token_greaterGreater);
-					continue;
-				}
-				break;
 		}
 
 		if (isdigit(ch)) {

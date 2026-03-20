@@ -36,7 +36,6 @@ static AstExpression *getExpressionOrLogical (void);
 static AstExpression *getExpressionPrimary (void);
 static AstExpression *getExpressionProduct (void);
 static AstExpression *getExpressionRelational (void);
-static AstExpression *getExpressionShift (void);
 static AstExpression *getExpressionSum (void);
 static AstExpression *getExpressionUnaryPrefix (void);
 static AstExpression *getExpressionXor (void);
@@ -292,22 +291,11 @@ static AstExpression *getExpressionEquality (void)
 
 static AstExpression *getExpressionRelational (void)
 {
-	AstExpression *expression = getExpressionShift();
-	while (check(token_less) || check(token_lessEqual)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionShift();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionShift (void)
-{
 	AstExpression *expression = getExpressionOrBitwise();
-	while (check(token_lessLess) || check(token_greaterGreater)) {
-		struct token_token operator = parser.tokens[parser.current++];
+	while (check(token_less) || check(token_lessEqual)) {
+		struct token_token op = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionOrBitwise();
-		expression  = ast_initExpressionBinary(expression, right, operator);
+		expression = ast_initExpressionBinary(expression, right, op);
 	}
 	return expression;
 }

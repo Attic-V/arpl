@@ -32,8 +32,6 @@ static IrRef *irRef_init (size_t idx);
 static IrReserve *irReserve_init (size_t bytes);
 static IrRestore *irRestore_init (void);
 static IrRet *irRet_init (void);
-static IrSar *irSar_init (size_t size);
-static IrShl *irShl_init (size_t size);
 static IrStore *irStore_init (void);
 static IrSub *irSub_init (size_t size);
 static IrVal *irVal_init (size_t idx, size_t size);
@@ -240,20 +238,6 @@ Ir *ir_initRet (void)
 {
 	Ir *ir = ir_init(Ir_Ret);
 	ir->as.ret = irRet_init();
-	return ir;
-}
-
-Ir *ir_initSar (size_t size)
-{
-	Ir *ir = ir_init(Ir_Sar);
-	ir->as.sar = irSar_init(size);
-	return ir;
-}
-
-Ir *ir_initShl (size_t size)
-{
-	Ir *ir = ir_init(Ir_Shl);
-	ir->as.shl = irShl_init(size);
 	return ir;
 }
 
@@ -477,20 +461,6 @@ static IrRet *irRet_init (void)
 {
 	IrRet *ret = mem_alloc(sizeof(*ret));
 	return ret;
-}
-
-static IrSar *irSar_init (size_t size)
-{
-	IrSar *sar = mem_alloc(sizeof(*sar));
-	sar->size = size;
-	return sar;
-}
-
-static IrShl *irShl_init (size_t size)
-{
-	IrShl *shl = mem_alloc(sizeof(*shl));
-	shl->size = size;
-	return shl;
 }
 
 static IrStore *irStore_init (void)

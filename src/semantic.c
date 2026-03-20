@@ -375,8 +375,6 @@ static void visitExpression (AstExpression *node)
 			switch (node->as.binary->operator.type) {
 				case token_and:
 				case token_caret:
-				case token_greaterGreater:
-				case token_lessLess:
 				case token_pipe:
 				case token_plus:
 				case token_minus:
@@ -509,9 +507,7 @@ static void visitExpressionBinary (AstExpressionBinary *node)
 	switch (node->operator.type) {
 		case token_and:
 		case token_caret:
-		case token_greaterGreater:
 		case token_less:
-		case token_lessLess:
 		case token_pipe:
 		case token_plus:
 		case token_minus:

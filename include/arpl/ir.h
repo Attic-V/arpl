@@ -122,14 +122,6 @@ typedef struct {
 } IrRet;
 
 typedef struct {
-	size_t size;
-} IrSar;
-
-typedef struct {
-	size_t size;
-} IrShl;
-
-typedef struct {
 	char _unused;
 } IrStore;
 
@@ -175,8 +167,6 @@ typedef enum {
 	Ir_Reserve,
 	Ir_Restore,
 	Ir_Ret,
-	Ir_Sar,
-	Ir_Shl,
 	Ir_Store,
 	Ir_Sub,
 	Ir_Val,
@@ -216,8 +206,6 @@ struct Ir {
 		IrReserve *reserve;
 		IrRestore *restore;
 		IrRet *ret;
-		IrSar *sar;
-		IrShl *shl;
 		IrStore *store;
 		IrSub *sub;
 		IrVal *val;
@@ -255,8 +243,6 @@ Ir *ir_initRef (size_t idx);
 Ir *ir_initReserve (size_t bytes);
 Ir *ir_initRestore (void);
 Ir *ir_initRet (void);
-Ir *ir_initSar (size_t size);
-Ir *ir_initShl (size_t size);
 Ir *ir_initStore (void);
 Ir *ir_initSub (size_t size);
 Ir *ir_initVal (size_t idx, size_t size);

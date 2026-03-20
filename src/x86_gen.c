@@ -35,8 +35,6 @@
 	X(Reserve) \
 	X(Restore) \
 	X(Ret) \
-	X(Sar) \
-	X(Shl) \
 	X(Store) \
 	X(Sub) \
 	X(Val) \
@@ -557,26 +555,6 @@ static void transformRet (Ir *ir)
 	emit("\tmov     rsp, rbp");
 	pop(rbp);
 	emit("\tret");
-}
-
-static void transformSar (Ir *ir)
-{
-	IrSar *instruction = ir->as.sar;
-	(void)instruction;
-	pop(rcx);
-	pop(r8);
-	emit("\tsar     %s, cl", reg[r8][instruction->size]);
-	push(r8);
-}
-
-static void transformShl (Ir *ir)
-{
-	IrShl *instruction = ir->as.shl;
-	(void)instruction;
-	pop(rcx);
-	pop(r8);
-	emit("\tshl     %s, cl", reg[r8][instruction->size]);
-	push(r8);
 }
 
 static void transformStore (Ir *ir)
