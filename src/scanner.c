@@ -7,15 +7,10 @@
 #include "arpl/memory.h"
 #include "arpl/scanner.h"
 
-typedef struct {
-	char *start;
-	char *current;
-	struct token_token *tokens;
-	int count, capacity;
-	int line;
-} Scanner;
-
-static Scanner scanner;
+static char *start, *current;
+static struct token_token *tokens;
+static int count, capacity;
+static int line;
 
 static void addToken (enum token_type type);
 static bool check (char ch);
@@ -23,21 +18,21 @@ static bool match (char ch);
 
 struct token_token *scanner_scan (char *source)
 {
-	scanner.current = source;
-	scanner.count = 0;
-	scanner.capacity = 1;
-	scanner.tokens = malloc(sizeof(struct token_token) * scanner.capacity);
-	scanner.line = 1;
+	current = source;
+	count = 0;
+	capacity = 1;
+	tokens = malloc(sizeof(*tokens) * capacity);
+	line = 1;
 
 	for (;;) {
 		if (check('\0')) break;
 
-		scanner.start = scanner.current;
+		start = current;
 
-		char ch = *scanner.current++;
+		char ch = *current++;
 		switch (ch) {
 			case '\n':
-				scanner.line++;
+				line++;
 			case '\r':
 			case '\t':
 			case ' ':
@@ -76,7 +71,7 @@ struct token_token *scanner_scan (char *source)
 
 			case '>':
 				if (check('>')) {
-					scanner.current++;
+					current++;
 					addToken(token_greaterGreater);
 					continue;
 				}
@@ -84,37 +79,40 @@ struct token_token *scanner_scan (char *source)
 			case '/':
 				if (match('/')) {
 					while (!check('\0') && !match('\n')) {
-						scanner.current++;
+						current++;
 					}
-					scanner.line++;
+					line++;
 					continue;
 				}
 				if (match('*')) {
 					while (!check('\0') && !(match('*') && match('/'))) {
-						if (match('\n')) scanner.line++;
-						else scanner.current++;
+						if (match('\n')) line++;
+						else current++;
 					}
 					if (check('\0')) {
-						fprintf(stderr, "%d: error at EOF: unclosed comment\n", scanner.line);
+						fprintf(stderr,
+							"%d: error at EOF: "
+							"unclosed comment\n",
+							line);
 					}
 					continue;
 				}
 		}
 
 		if (isdigit(ch)) {
-			while (isdigit(*scanner.current)) {
-				scanner.current++;
+			while (isdigit(*current)) {
+				current++;
 			}
 			addToken(token_number);
 			continue;
 		}
 
 		if (isalpha(ch)) {
-			while (isalnum(*scanner.current)) {
-				scanner.current++;
+			while (isalnum(*current)) {
+				current++;
 			}
 			addToken(token_identifier);
-			struct token_token *token = &scanner.tokens[scanner.count - 1];
+			struct token_token *token = &tokens[count - 1];
 			char *buffer = mem_alloc(token->length + 1);
 			sprintf(buffer, "%.*s", token->length, token->lexeme);
 
@@ -143,44 +141,45 @@ struct token_token *scanner_scan (char *source)
 			continue;
 		}
 
-		fprintf(stderr, "%d: error at '%c': unexpected character\n", scanner.line, ch);
+		fprintf(stderr,
+			"%d: error at '%c': unexpected character\n", line, ch);
 	}
 
 	addToken(token_eof);
 
-	struct token_token *t = mem_alloc(sizeof(struct token_token) * scanner.count);
-	memcpy(t, scanner.tokens, sizeof(struct token_token) * scanner.count);
-	free(scanner.tokens);
+	struct token_token *t = mem_alloc(sizeof(struct token_token) * count);
+	memcpy(t, tokens, sizeof(struct token_token) * count);
+	free(tokens);
 
 	return t;
 }
 
 static void addToken (enum token_type type)
 {
-	if (scanner.count == scanner.capacity) {
-		scanner.tokens = realloc(
-			scanner.tokens,
-			sizeof(struct token_token) * (scanner.capacity *= 2)
+	if (count == capacity) {
+		tokens = realloc(
+			tokens,
+			sizeof(struct token_token) * (capacity *= 2)
 		);
 	}
 
-	scanner.tokens[scanner.count++] = (struct token_token){
+	tokens[count++] = (struct token_token){
 		.type = type,
-		.lexeme = scanner.start,
-		.length = scanner.current - scanner.start,
-		.line = scanner.line,
+		.lexeme = start,
+		.length = current - start,
+		.line = line,
 	};
 }
 
 static bool check (char ch)
 {
-	return *scanner.current == ch;
+	return *current == ch;
 }
 
 static bool match (char ch)
 {
 	if (check(ch)) {
-		scanner.current++;
+		current++;
 		return true;
 	}
 	return false;
