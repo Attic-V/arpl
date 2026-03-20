@@ -19,7 +19,6 @@ static AstStatement *getStatementBlock (void);
 static AstStatement *getStatementBreakL (void);
 static AstStatement *getStatementCaseL (void);
 static AstStatement *getStatementContinueL (void);
-static AstStatement *getStatementDoWhile (void);
 static AstStatement *getStatementExpr (void);
 static AstStatement *getStatementForI (void);
 static AstStatement *getStatementIfE (void);
@@ -136,7 +135,6 @@ static AstStatement *getStatement (void)
 	switch (parser.tokens[parser.current].type) {
 		case TT_Break: return getStatementBreakL();
 		case TT_Continue: return getStatementContinueL();
-		case TT_Do: return getStatementDoWhile();
 		case TT_For: return getStatementForI();
 		case TT_If: return getStatementIfE();
 		case TT_LBrace: return getStatementBlock();
@@ -193,18 +191,6 @@ static AstStatement *getStatementContinueL (void)
 	Token keyword = expect(Continue, 'continue');
 	expect(Semicolon, ';');
 	return ast_initStatementContinueL(keyword);
-}
-
-static AstStatement *getStatementDoWhile (void)
-{
-	expect(Do, 'do');
-	AstStatement *statement = getStatement();
-	Token keyword = expect(While, 'while');
-	expect(LParen, '(');
-	AstExpression *condition = getExpression();
-	expect(RParen, ')');
-	expect(Semicolon, ';');
-	return ast_initStatementDoWhile(statement, condition, keyword);
 }
 
 static AstStatement *getStatementExpr (void)

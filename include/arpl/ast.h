@@ -134,12 +134,6 @@ typedef struct {
 } AstStatementContinueL;
 
 typedef struct {
-	AstStatement *a;
-	AstExpression *condition;
-	Token keyword;
-} AstStatementDoWhile;
-
-typedef struct {
 	AstExpression *expression;
 } AstStatementExpr;
 
@@ -191,7 +185,6 @@ typedef enum {
 	AstStatement_BreakL,
 	AstStatement_CaseL,
 	AstStatement_ContinueL,
-	AstStatement_DoWhile,
 	AstStatement_Expr,
 	AstStatement_ForI,
 	AstStatement_IfE,
@@ -209,7 +202,6 @@ struct AstStatement {
 		AstStatementBreakL *breakL;
 		AstStatementCaseL *caseL;
 		AstStatementContinueL *continueL;
-		AstStatementDoWhile *doWhile;
 		AstStatementExpr *expr;
 		AstStatementForI *forI;
 		AstStatementIfE *ifE;
@@ -285,7 +277,6 @@ AstStatement *ast_initStatementBlock (AstStatement *children);
 AstStatement *ast_initStatementBreakL (Token keyword);
 AstStatement *ast_initStatementCaseL (AstExpression *e, AstStatement *body, Token keyword);
 AstStatement *ast_initStatementContinueL (Token keyword);
-AstStatement *ast_initStatementDoWhile (AstStatement *a, AstExpression *condition, Token keyword);
 AstStatement *ast_initStatementExpr (AstExpression *expression);
 AstStatement *ast_initStatementForI (AstStatement *init, AstExpression* condition, AstExpression *update, AstStatement *body, Token keyword);
 AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyord);

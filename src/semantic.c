@@ -19,7 +19,6 @@ static void visitStatementBlock (AstStatementBlock *node);
 static void visitStatementBreakL (AstStatementBreakL *node);
 static void visitStatementCaseL (AstStatementCaseL *node);
 static void visitStatementContinueL (AstStatementContinueL *node);
-static void visitStatementDoWhile (AstStatementDoWhile *node);
 static void visitStatementExpr (AstStatementExpr *node);
 static void visitStatementForI (AstStatementForI *node);
 static void visitStatementIfE (AstStatementIfE *node);
@@ -240,7 +239,6 @@ static void visitStatement (AstStatement *node)
 		case AstStatement_BreakL: visitStatementBreakL(node->as.breakL); break;
 		case AstStatement_CaseL: visitStatementCaseL(node->as.caseL); break;
 		case AstStatement_ContinueL: visitStatementContinueL(node->as.continueL); break;
-		case AstStatement_DoWhile: visitStatementDoWhile(node->as.doWhile); break;
 		case AstStatement_Expr: visitStatementExpr(node->as.expr); break;
 		case AstStatement_ForI: visitStatementForI(node->as.forI); break;
 		case AstStatement_IfE: visitStatementIfE(node->as.ifE); break;
@@ -295,17 +293,6 @@ static void visitStatementContinueL (AstStatementContinueL *node)
 {
 	if (!analyzer.canContinue) {
 		e(node->keyword, "cannot be used here");
-	}
-}
-
-static void visitStatementDoWhile (AstStatementDoWhile *node)
-{
-	analyzer.canContinue = true;
-	analyzer.canBreak = true;
-	visitStatement(node->a);
-	visitExpression(node->condition);
-	if (!dataType_isBoolean(node->condition->dataType)) {
-		e(node->keyword, "condition must be a boolean");
 	}
 }
 

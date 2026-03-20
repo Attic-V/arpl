@@ -13,7 +13,6 @@ static AstStatementBlock *astStatement_initBlock (AstStatement *children);
 static AstStatementBreakL *astStatement_initBreakL (Token keyword);
 static AstStatementCaseL *astStatement_initCaseL (AstExpression *e, AstStatement *body, Token keyword);
 static AstStatementContinueL *astStatement_initContinueL (Token keyword);
-static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpression *condition, Token operator);
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression);
 static AstStatementForI *astStatement_initForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword);
 static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword);
@@ -113,13 +112,6 @@ AstStatement *ast_initStatementContinueL (Token keyword)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_ContinueL);
 	statement->as.continueL = astStatement_initContinueL(keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementDoWhile (AstStatement *a, AstExpression *condition, Token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_DoWhile);
-	statement->as.doWhile = astStatement_initDoWhile(a, condition, keyword);
 	return statement;
 }
 
@@ -336,15 +328,6 @@ static AstStatementContinueL *astStatement_initContinueL (Token keyword)
 	AstStatementContinueL *continueL = mem_alloc(sizeof(*continueL));
 	continueL->keyword = keyword;
 	return continueL;
-}
-
-static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpression *condition, Token keyword)
-{
-	AstStatementDoWhile *doWhile = mem_alloc(sizeof(*doWhile));
-	doWhile->a = a;
-	doWhile->condition = condition;
-	doWhile->keyword = keyword;
-	return doWhile;
 }
 
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression)
