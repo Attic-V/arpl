@@ -14,10 +14,7 @@ static int line;
 static void addToken (enum token_type type)
 {
 	if (count == capacity) {
-		tokens = realloc(
-			tokens,
-			sizeof(struct token_token) * (capacity *= 2)
-		);
+		tokens = realloc(tokens, sizeof(*tokens) * (capacity *= 2));
 	}
 
 	tokens[count++] = (struct token_token){
