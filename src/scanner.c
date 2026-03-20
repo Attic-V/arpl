@@ -11,7 +11,7 @@ typedef struct {
 	char *start;
 	char *current;
 	Token *tokens;
-	int count;
+	int count, capacity;
 	int line;
 } Scanner;
 
@@ -24,8 +24,9 @@ static bool match (char ch);
 Token *scan (char *source)
 {
 	scanner.current = source;
-	scanner.tokens = mem_alloc(sizeof(Token));
 	scanner.count = 0;
+	scanner.capacity = 1;
+	scanner.tokens = malloc(sizeof(Token) * scanner.capacity);
 	scanner.line = 1;
 
 	for (;;) {
@@ -146,18 +147,28 @@ Token *scan (char *source)
 
 	addToken(TT_EOF);
 
-	return scanner.tokens;
+	Token *t = mem_alloc(sizeof(Token) * scanner.count);
+	memcpy(t, scanner.tokens, sizeof(Token) * scanner.count);
+	free(scanner.tokens);
+
+	return t;
 }
 
 static void addToken (TokenType type)
 {
+	if (scanner.count == scanner.capacity) {
+		scanner.tokens = realloc(
+			scanner.tokens,
+			sizeof(Token) * (scanner.capacity *= 2)
+		);
+	}
+
 	scanner.tokens[scanner.count++] = (Token){
 		.type = type,
 		.lexeme = scanner.start,
 		.length = scanner.current - scanner.start,
 		.line = scanner.line,
 	};
-	scanner.tokens = mem_realloc(scanner.tokens, sizeof(Token) * (scanner.count + 1));
 }
 
 static bool check (char ch)
