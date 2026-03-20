@@ -124,12 +124,6 @@ typedef struct {
 } AstStatementBreakL;
 
 typedef struct {
-	AstExpression *e;
-	AstStatement *body;
-	Token keyword;
-} AstStatementCaseL;
-
-typedef struct {
 	Token keyword;
 } AstStatementContinueL;
 
@@ -165,11 +159,6 @@ typedef struct {
 } AstStatementReturnE;
 
 typedef struct {
-	AstExpression *e;
-	AstStatement *body;
-} AstStatementSwitchC;
-
-typedef struct {
 	Token identifier;
 	DataType *type;
 } AstStatementVar;
@@ -183,14 +172,12 @@ typedef struct {
 typedef enum {
 	AstStatement_Block,
 	AstStatement_BreakL,
-	AstStatement_CaseL,
 	AstStatement_ContinueL,
 	AstStatement_Expr,
 	AstStatement_ForI,
 	AstStatement_IfE,
 	AstStatement_Init,
 	AstStatement_ReturnE,
-	AstStatement_SwitchC,
 	AstStatement_Var,
 	AstStatement_WhileC,
 } AstStatementType;
@@ -200,14 +187,12 @@ struct AstStatement {
 	union {
 		AstStatementBlock *block;
 		AstStatementBreakL *breakL;
-		AstStatementCaseL *caseL;
 		AstStatementContinueL *continueL;
 		AstStatementExpr *expr;
 		AstStatementForI *forI;
 		AstStatementIfE *ifE;
 		AstStatementInit *init;
 		AstStatementReturnE *returnE;
-		AstStatementSwitchC *switchC;
 		AstStatementVar *var;
 		AstStatementWhileC *whileC;
 	} as;
