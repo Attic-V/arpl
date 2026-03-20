@@ -25,12 +25,7 @@ static void *arena_allocateRaw (Arena *arena, size_t size);
 static void *arena_allocateSegment (Arena *arena, size_t size);
 
 static Region *region_init (size_t size);
-static void *region_allocate (Region *region, size_t size);
-static void *region_allocateSegment (Region *region, size_t size);
 static void *region_allocateRaw (Region *region, size_t size);
-static void *region_reallocate (Region *region, void *ptr, size_t size);
-static void region_releaseSegment (Region *region, size_t size);
-static void region_release (Region *region, size_t size);
 static size_t region_getFree (Region *region);
 
 Arena *arena_init (size_t size)
@@ -66,11 +61,6 @@ static void *arena_allocateSegment (Arena *arena, size_t size)
 	return arena_allocateRaw(arena, size);
 }
 
-void *arena_reallocate (Arena *arena, void *ptr, size_t size)
-{
-	return region_reallocate(arena->region, ptr, size);
-}
-
 static void *arena_allocateRaw (Arena *arena, size_t size)
 {
 	if (size > region_getFree(arena->region)) {
@@ -92,17 +82,6 @@ static Region *region_init (size_t size)
 	return region;
 }
 
-static void *region_allocate (Region *region, size_t size)
-{
-	return region_allocateSegment(region, size);
-}
-
-static void *region_allocateSegment (Region *region, size_t size)
-{
-	*(size_t *)region_allocateRaw(region, sizeof(size)) = size;
-	return region_allocateRaw(region, size);
-}
-
 static void *region_allocateRaw (Region *region, size_t size)
 {
 	region->previousMem = (char *)region->memory + region->offset;
@@ -112,31 +91,6 @@ static void *region_allocateRaw (Region *region, size_t size)
 	void *ptr = (char *)region->memory + region->offset;
 	region->offset += size;
 	return ptr;
-}
-
-static void *region_reallocate (Region *region, void *ptr, size_t size)
-{
-	size_t oldsize = *(size_t *)((char *)ptr - sizeof(oldsize));
-	if (size < oldsize) {
-		return ptr;
-	}
-	if (region->previousMem == ptr) {
-		region_releaseSegment(region, oldsize);
-		return region_allocate(region, size);
-	}
-	void *newptr = region_allocate(region, size);
-	memcpy(newptr, ptr, oldsize);
-	return newptr;
-}
-
-static void region_releaseSegment (Region *region, size_t size)
-{
-	region_release(region, size + sizeof(size));
-}
-
-static void region_release (Region *region, size_t size)
-{
-	region->offset -= size;
 }
 
 static size_t region_getFree (Region *region)
