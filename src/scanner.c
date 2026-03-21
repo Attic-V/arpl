@@ -123,16 +123,13 @@ struct token_token *scanner_scan (char *source)
 		}
 
 		if (isalpha(ch)) {
-			while (isalnum(*current)) {
-				current++;
-			}
-			addToken(token_identifier);
-			struct token_token *token = &tokens[count - 1];
+			while (isalnum(*current)) current++;
 
 			#define keyword(literal, tokentype) \
-			if (doesLexemeMatchLiteral(#literal)) { \
-				token->type = token_##tokentype; \
-				continue; }
+				if (doesLexemeMatchLiteral(#literal)) { \
+					addToken(token_##tokentype); \
+					continue; \
+				}
 			keyword(bool, bool)
 			keyword(break, break)
 			keyword(continue, continue)
@@ -154,6 +151,8 @@ struct token_token *scanner_scan (char *source)
 			keyword(var, var)
 			keyword(while, while)
 			#undef keyword
+
+			addToken(token_identifier);
 			continue;
 		}
 
