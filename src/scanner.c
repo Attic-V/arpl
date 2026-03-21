@@ -11,6 +11,15 @@ static struct token_token *tokens;
 static int count, capacity;
 static int line;
 
+static bool doesLexemeMatchLiteral (char *literal)
+{
+	size_t len = current - start;
+	char *ptr = start;
+
+	if (strlen(literal) != len) return false;
+	return strncmp(literal, ptr, len) == 0;
+}
+
 static void addToken (enum token_type type)
 {
 	if (count == capacity) {
@@ -119,13 +128,11 @@ struct token_token *scanner_scan (char *source)
 			}
 			addToken(token_identifier);
 			struct token_token *token = &tokens[count - 1];
-			char *buffer = malloc(token->length + 1);
-			sprintf(buffer, "%.*s", token->length, token->lexeme);
 
-			#define keyword(lexeme, tokentype) \
-			if (!strcmp(buffer, #lexeme)) { \
+			#define keyword(literal, tokentype) \
+			if (doesLexemeMatchLiteral(#literal)) { \
 				token->type = token_##tokentype; \
-				free(buffer); continue; }
+				continue; }
 			keyword(bool, bool)
 			keyword(break, break)
 			keyword(continue, continue)
@@ -147,7 +154,6 @@ struct token_token *scanner_scan (char *source)
 			keyword(var, var)
 			keyword(while, while)
 			#undef keyword
-			free(buffer);
 			continue;
 		}
 
