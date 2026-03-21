@@ -65,6 +65,11 @@ static bool match (char ch)
 	return false;
 }
 
+static bool peek (char ch)
+{
+	return *current != '\0' && current[1] == ch;
+}
+
 struct token_token *scanner_scan (char *source)
 {
 	current = source;
@@ -101,7 +106,6 @@ struct token_token *scanner_scan (char *source)
 		case ']': current++; addToken(token_rbracket); continue;
 		case ')': current++; addToken(token_rparen); continue;
 		case ';': current++; addToken(token_semicolon); continue;
-		case '~': current++; addToken(token_tilde); continue;
 		case '*': current++; addToken(token_star); continue;
 		case '+': current++; addToken(token_plus); continue;
 		case '-': current++; addToken(token_minus); continue;
@@ -118,9 +122,11 @@ struct token_token *scanner_scan (char *source)
 			current++;
 			addToken(match('=') ? token_equalEqual : token_equal);
 			continue;
-		case '|':
-			current++;
-			addToken(match('|') ? token_pipePipe : token_pipe);
+		}
+
+		if (check('|') && peek('|')) {
+			current += 2;
+			addToken(token_pipePipe);
 			continue;
 		}
 

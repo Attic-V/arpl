@@ -24,12 +24,10 @@ static AstStatement *getStatementVar (void);
 static AstStatement *getStatementWhileC (void);
 
 static AstExpression *getExpression (void);
-static AstExpression *getExpressionAndBitwise (void);
 static AstExpression *getExpressionAndLogical (void);
 static AstExpression *getExpressionCall (void);
 static AstExpression *getExpressionAssign (void);
 static AstExpression *getExpressionEquality (void);
-static AstExpression *getExpressionOrBitwise (void);
 static AstExpression *getExpressionOrLogical (void);
 static AstExpression *getExpressionPrimary (void);
 static AstExpression *getExpressionProduct (void);
@@ -262,33 +260,11 @@ static AstExpression *getExpressionEquality (void)
 
 static AstExpression *getExpressionRelational (void)
 {
-	AstExpression *expression = getExpressionOrBitwise();
+	AstExpression *expression = getExpressionSum();
 	while (check(token_less) || check(token_lessEqual)) {
 		struct token_token op = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionOrBitwise();
-		expression = ast_initExpressionBinary(expression, right, op);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionOrBitwise (void)
-{
-	AstExpression *expression = getExpressionAndBitwise();
-	while (check(token_pipe)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionAndBitwise();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionAndBitwise (void)
-{
-	AstExpression *expression = getExpressionSum();
-	while (check(token_and)) {
-		struct token_token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionSum();
-		expression = ast_initExpressionBinary(expression, right, operator);
+		expression = ast_initExpressionBinary(expression, right, op);
 	}
 	return expression;
 }
@@ -319,8 +295,7 @@ static AstExpression *getExpressionUnaryPrefix (void)
 {
 	if (
 		check(token_and) || check(token_bang) ||
-		check(token_minus) || check(token_star) ||
-		check(token_tilde)
+		check(token_minus) || check(token_star)
 	) {
 		struct token_token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionUnaryPrefix();

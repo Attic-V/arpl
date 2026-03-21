@@ -276,7 +276,6 @@ static void visitExpression (AstExpression *node)
 			visitExpressionBinary(node->as.binary);
 			switch (node->as.binary->operator.type) {
 				case token_and:
-				case token_pipe:
 				case token_plus:
 				case token_minus:
 				case token_star:
@@ -314,7 +313,6 @@ static void visitExpression (AstExpression *node)
 					node->dataType = dataType_initBoolean();
 					break;
 				case token_minus:
-				case token_tilde:
 					node->dataType = node->as.prefix->e->dataType;
 					break;
 				case token_and:
@@ -359,7 +357,6 @@ static void visitExpressionBinary (AstExpressionBinary *node)
 	switch (node->operator.type) {
 		case token_and:
 		case token_less:
-		case token_pipe:
 		case token_plus:
 		case token_minus:
 		case token_star:
@@ -425,7 +422,6 @@ static void visitExpressionPrefix (AstExpressionPrefix *node)
 			node->e->modifiable = false;
 			break;
 		case token_minus:
-		case token_tilde:
 			if (!dataType_isInt(node->e->dataType)) {
 				e(node->operator, "operand must be a number");
 			}
