@@ -301,10 +301,7 @@ static void visitExpression (AstExpression *node)
 			break;
 		case AstExpression_Number:
 			visitExpressionNumber(node->as.number);
-			char *buffer = mem_alloc(node->as.number->value.length + 1);
-			sprintf(buffer, "%.*s", node->as.number->value.length, node->as.number->value.lexeme);
-			size_t value = atoi(buffer);
-			node->dataType = dataType_smallestInt(value);
+			node->dataType = dataType_initULong();
 			break;
 		case AstExpression_Prefix:
 			visitExpressionPrefix(node->as.prefix);

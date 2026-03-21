@@ -122,14 +122,6 @@ size_t dataType_getSize (DataType *t)
 	}
 }
 
-DataType *dataType_smallestInt (size_t value)
-{
-	size_t numBits = 0;
-	for (size_t n = value; n != 0; n >>= 1, numBits++);
-	if (numBits <= 8 * QWORD) return dataType_initULong();
-	return NULL;
-}
-
 DataType *dataType_larger (DataType *a, DataType *b)
 {
 	return dataType_getSize(a) > dataType_getSize(b) ? a : b;

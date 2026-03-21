@@ -51,8 +51,6 @@ DataType *dataType_initFunction (DataType *returnType, DataType *parameters);
 DataType *dataType_initPointer (DataType *to);
 DataType *dataType_initULong (void);
 
-DataType *dataType_smallestInt (size_t value);
-
 bool dataType_isBoolean (DataType *t);
 bool dataType_isFunction (DataType *t);
 bool dataType_isPointer (DataType *t);
