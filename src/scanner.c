@@ -23,7 +23,6 @@ static bool doesLexemeMatchLiteral (char *literal)
 static enum token_type getKeywordType (void)
 {
 	if (doesLexemeMatchLiteral("bool")) return token_bool;
-	if (doesLexemeMatchLiteral("bool")) return token_bool;
 	if (doesLexemeMatchLiteral("break")) return token_break;
 	if (doesLexemeMatchLiteral("continue")) return token_continue;
 	if (doesLexemeMatchLiteral("else")) return token_else;
