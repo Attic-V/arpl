@@ -31,7 +31,6 @@ static enum token_type getKeywordType (void)
 	if (doesLexemeMatchLiteral("fn")) return token_fn;
 	if (doesLexemeMatchLiteral("if")) return token_if;
 	if (doesLexemeMatchLiteral("return")) return token_return;
-	if (doesLexemeMatchLiteral("struct")) return token_struct;
 	if (doesLexemeMatchLiteral("true")) return token_true;
 	if (doesLexemeMatchLiteral("u16")) return token_u16;
 	if (doesLexemeMatchLiteral("u32")) return token_u32;
@@ -118,10 +117,6 @@ struct token_token *scanner_scan (char *source)
 		case '!':
 			current++;
 			addToken(match('=') ? token_bangEqual : token_bang);
-			continue;
-		case '.':
-			current++;
-			addToken(match('.') ? token_dotDot : token_dot);
 			continue;
 		case '=':
 			current++;

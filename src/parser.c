@@ -12,7 +12,6 @@ static AstRoot *getRoot (void);
 
 static AstDeclaration *getDeclaration (void);
 static AstDeclaration *getDeclarationFunction (void);
-static AstDeclaration *getDeclarationStructD (void);
 
 static AstStatement *getStatement (void);
 static AstStatement *getStatementBlock (void);
@@ -27,7 +26,7 @@ static AstStatement *getStatementWhileC (void);
 static AstExpression *getExpression (void);
 static AstExpression *getExpressionAndBitwise (void);
 static AstExpression *getExpressionAndLogical (void);
-static AstExpression *getExpressionCallOrAccess (void);
+static AstExpression *getExpressionCall (void);
 static AstExpression *getExpressionAssign (void);
 static AstExpression *getExpressionCast (void);
 static AstExpression *getExpressionEquality (void);
@@ -85,7 +84,6 @@ static AstDeclaration *getDeclaration (void)
 {
 	switch (parser.tokens[parser.current].type) {
 		case token_fn: return getDeclarationFunction();
-		case token_struct: return getDeclarationStructD();
 		default:;
 	}
 	err(parser.tokens[parser.current], "expected start of declaration");
@@ -108,20 +106,6 @@ static AstDeclaration *getDeclarationFunction (void)
 	expect(rparen, ')');
 	DataType *returnType = getType();
 	return ast_initDeclarationFunction(keyword, identifier, getStatementBlock(), returnType, parameters);
-}
-
-static AstDeclaration *getDeclarationStructD (void)
-{
-	struct token_token keyword = expect(struct, 'struct');
-	struct token_token identifier = expect(identifier, identifier);
-	expect(lbrace, '{');
-	AstParameter *members = NULL;
-	while (!match(token_rbrace)) {
-		AstParameter *member = getParameter();
-		dll_shove(members, member);
-	}
-	dll_rewind(members);
-	return ast_initDeclarationStructD(keyword, identifier, members);
 }
 
 static AstStatement *getStatement (void)
@@ -366,10 +350,10 @@ static AstExpression *getExpressionUnaryPrefix (void)
 		AstExpression *right = getExpressionUnaryPrefix();
 		return ast_initExpressionPrefix(operator, right);
 	}
-	return getExpressionCallOrAccess();
+	return getExpressionCall();
 }
 
-static AstExpression *getExpressionCallOrAccess (void)
+static AstExpression *getExpressionCall (void)
 {
 	AstExpression *e = getExpressionPrimary();
 	if (match(token_lparen)) {
@@ -384,11 +368,6 @@ static AstExpression *getExpressionCallOrAccess (void)
 		dll_rewind(arguments);
 		struct token_token rparen = expect(rparen, ')');
 		e = ast_initExpressionCall(e, lparen, rparen, arguments);
-	}
-	while (match(token_dot) || match(token_dotDot)) {
-		struct token_token operator = parser.tokens[parser.current - 1];
-		struct token_token mToken = expect(identifier, member);
-		e = ast_initExpressionAccess(e, operator, mToken);
 	}
 	return e;
 }
@@ -438,7 +417,6 @@ static DataType *getType (void)
 		case token_u8: return dataType_initU8();
 		case token_bool: return dataType_initBoolean();
 		case token_star: return dataType_initPointer(getType());
-		case token_struct: return dataType_initStruct(expect(identifier, identifier), NULL);
 		default:;
 	}
 	err(token, "expected type");

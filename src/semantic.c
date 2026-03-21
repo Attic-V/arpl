@@ -12,7 +12,6 @@ static void visitRoot (AstRoot *node);
 
 static void visitDeclaration (AstDeclaration *node);
 static void visitDeclarationFunction (AstDeclarationFunction *node);
-static void visitDeclarationStructD (AstDeclarationStructD *node);
 
 static void visitStatement (AstStatement *node);
 static void visitStatementBlock (AstStatementBlock *node);
@@ -26,7 +25,6 @@ static void visitStatementVar (AstStatementVar *node);
 static void visitStatementWhileC (AstStatementWhileC *node);
 
 static void visitExpression (AstExpression *node);
-static void visitExpressionAccess (AstExpressionAccess *node);
 static void visitExpressionAssign (AstExpressionAssign *node);
 static void visitExpressionBinary (AstExpressionBinary *node);
 static void visitExpressionCall (AstExpressionCall *node);
@@ -138,7 +136,6 @@ static void visitDeclaration (AstDeclaration *node)
 {
 	switch (node->type) {
 		case AstDeclaration_Function: visitDeclarationFunction(node->as.function); break;
-		case AstDeclaration_StructD: visitDeclarationStructD(node->as.structD); break;
 	}
 }
 
@@ -157,42 +154,13 @@ static void visitDeclarationFunction (AstDeclarationFunction *node)
 	node->scope->parent = analyzer.previousScope;
 	for (AstParameter *parameter = node->parameters; parameter != NULL; parameter = parameter->next) {
 		analyzer.previousScope = node->scope;
-		if (dataType_isStruct(parameter->type)) {
-			e(parameter->identifier, "cannot pass structs. please use a pointer to a struct instead");
-		}
 		AstStatement *paraminit = ast_initStatementVar(parameter->identifier, parameter->type);
 		visitStatement(paraminit);
 		analyzer.currentScope = node->scope;
 	}
-	if (dataType_isStruct(node->dataType->as.function->returnType)) {
-		e(node->identifier, "cannot return a struct");
-	}
 	analyzer.previousScope = node->scope;
 	visitStatement(node->body);
 	analyzer.currentScope = node->scope;
-	if (node->scope->parent != NULL) {
-		node->scope->parent->physicalSize += node->scope->physicalSize;
-	}
-}
-
-static void visitDeclarationStructD (AstDeclarationStructD *node)
-{
-	Symbol *symbol = symbol_init(node->identifier, node->dataType);
-	if (scope_add(analyzer.currentScope, symbol)) {
-		symbol->physicalIndex = analyzer.currentPhysicalIndex;
-		analyzer.currentPhysicalIndex += dataType_getSize(symbol->type);
-	} else {
-		e(node->identifier, "identifier has already been defined in scope");
-	}
-	analyzer.currentScope = node->scope = scope_init();
-	analyzer.currentPhysicalIndex = 0;
-	node->scope->parent = analyzer.previousScope;
-	for (AstParameter *member = node->members; member != NULL; member = member->next) {
-		analyzer.previousScope = node->scope;
-		AstStatement *memberinit = ast_initStatementVar(member->identifier, member->type);
-		visitStatement(memberinit);
-		analyzer.currentScope = node->scope;
-	}
 	if (node->scope->parent != NULL) {
 		node->scope->parent->physicalSize += node->scope->physicalSize;
 	}
@@ -299,14 +267,6 @@ static void visitStatementReturnE (AstStatementReturnE *node)
 static void visitStatementVar (AstStatementVar *node)
 {
 	Symbol *symbol = symbol_init(node->identifier, node->type);
-	if (dataType_isStruct(symbol->type)) {
-		Symbol *s = telescope_get(analyzer.currentScope, symbol->type->as.struct_->identifier);
-		if (s == NULL) {
-			e(symbol->type->as.struct_->identifier, "unrecognized type");
-			exit(1);
-		}
-		symbol->type->as.struct_->members = s->type->as.struct_->members;
-	}
 	if (scope_add(analyzer.currentScope, symbol)) {
 		symbol->physicalIndex = analyzer.currentPhysicalIndex;
 		analyzer.currentPhysicalIndex += dataType_getSize(symbol->type);
@@ -332,11 +292,6 @@ static void visitStatementWhileC (AstStatementWhileC *node)
 static void visitExpression (AstExpression *node)
 {
 	switch (node->type) {
-		case AstExpression_Access:
-			visitExpressionAccess(node->as.access);
-			node->dataType = node->as.access->mDataType;
-			node->modifiable = true;
-			break;
 		case AstExpression_Assign:
 			visitExpressionAssign(node->as.assign);
 			node->dataType = node->as.assign->a->dataType;
@@ -413,46 +368,6 @@ static void visitExpression (AstExpression *node)
 			node->modifiable = true;
 			break;
 		}
-	}
-}
-
-static void visitExpressionAccess (AstExpressionAccess *node)
-{
-	visitExpression(node->e);
-	Symbol *s = NULL;
-	switch (node->op.type) {
-		case token_dot:
-			if (!dataType_isStruct(node->e->dataType)) {
-				e(node->op, "operand must be of type struct");
-				exit(1);
-			}
-			if (!node->e->modifiable) {
-				e(node->op, "operand must be modifiable");
-			}
-			s = telescope_get(analyzer.currentScope, node->e->dataType->as.struct_->identifier);
-			break;
-		case token_dotDot:
-			if (!dataType_isPointer(node->e->dataType) || !dataType_isStruct(node->e->dataType->as.pointer->to)) {
-				e(node->op, "operand must be a pointer to a struct");
-				exit(1);
-			}
-			if (!node->e->modifiable) {
-				e(node->op, "operand must be modifiable");
-			}
-			s = telescope_get(analyzer.currentScope, node->e->dataType->as.pointer->to->as.struct_->identifier);
-			break;
-		default:;
-	}
-	node->mDataType = NULL;
-	for (DataTypeMember *member = s->type->as.struct_->members; member != NULL; member = member->next) {
-		if (token_areEqual(node->mToken, member->identifier)) {
-			node->mDataType = member->dataType;
-			break;
-		}
-	}
-	if (node->mDataType == NULL) {
-		e(node->mToken, "unrecognized member");
-		exit(1);
 	}
 }
 

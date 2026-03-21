@@ -7,7 +7,6 @@ static AstStatement *ast_initStatement (AstStatementType type);
 static AstExpression *ast_initExpression (AstExpressionType type);
 
 static AstDeclarationFunction *astDeclaration_initFunction (struct token_token keyword, struct token_token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters);
-static AstDeclarationStructD *astDeclaration_initStructD (struct token_token keyword, struct token_token identifier, AstParameter *members);
 
 static AstStatementBlock *astStatement_initBlock (AstStatement *children);
 static AstStatementBreakL *astStatement_initBreakL (struct token_token keyword);
@@ -19,7 +18,6 @@ static AstStatementReturnE *astStatement_initReturnE (struct token_token keyword
 static AstStatementVar *astStatement_initVar (struct token_token identifier, DataType *type);
 static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, struct token_token keyword);
 
-static AstExpressionAccess *astExpression_initAccess (AstExpression *e, struct token_token op, struct token_token mToken);
 static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, struct token_token operator);
 static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, struct token_token operator);
 static AstExpressionCall *astExpression_initCall (AstExpression *e, struct token_token lparen, struct token_token rparen, AstArgument *arguments);
@@ -72,13 +70,6 @@ AstDeclaration *ast_initDeclarationFunction (struct token_token keyword, struct 
 {
 	AstDeclaration *declaration = ast_initDeclaration(AstDeclaration_Function);
 	declaration->as.function = astDeclaration_initFunction(keyword, identifier, body, returnType, parameters);
-	return declaration;
-}
-
-AstDeclaration *ast_initDeclarationStructD (struct token_token keyword, struct token_token identifier, AstParameter *members)
-{
-	AstDeclaration *declaration = ast_initDeclaration(AstDeclaration_StructD);
-	declaration->as.structD = astDeclaration_initStructD(keyword, identifier, members);
 	return declaration;
 }
 
@@ -144,13 +135,6 @@ AstStatement *ast_initStatementWhileC (AstExpression *condition, AstStatement *a
 	statement->type = AstStatement_WhileC;
 	statement->as.whileC = astStatement_initWhileC(condition, a, keyword);
 	return statement;
-}
-
-AstExpression *ast_initExpressionAccess (AstExpression *e, struct token_token op, struct token_token mToken)
-{
-	AstExpression *expression = ast_initExpression(AstExpression_Access);
-	expression->as.access = astExpression_initAccess(e, op, mToken);
-	return expression;
 }
 
 AstExpression *ast_initExpressionAssign (AstExpression *a, AstExpression *b, struct token_token operator)
@@ -242,24 +226,6 @@ static AstDeclarationFunction *astDeclaration_initFunction (struct token_token k
 	return function;
 }
 
-static AstDeclarationStructD *astDeclaration_initStructD (struct token_token keyword, struct token_token identifier, AstParameter *members)
-{
-	int idx = 0;
-	AstDeclarationStructD *structD = mem_alloc(sizeof(*structD));
-	structD->keyword = keyword;
-	structD->identifier = identifier;
-	structD->members = members;
-	DataTypeMember *mems = NULL;
-	for (AstParameter *member = members; member != NULL; member = member->next) {
-		DataTypeMember *m = dataType_initMember(member->identifier, member->type, idx);
-		idx += dataType_getSize(member->type);
-		dll_shove(mems, m);
-	}
-	dll_rewind(mems);
-	structD->dataType = dataType_initStruct(identifier, mems);
-	return structD;
-}
-
 static AstStatementBlock *astStatement_initBlock (AstStatement *children)
 {
 	AstStatementBlock *block = mem_alloc(sizeof(*block));
@@ -331,15 +297,6 @@ static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, As
 	whileC->a = a;
 	whileC->keyword = keyword;
 	return whileC;
-}
-
-static AstExpressionAccess *astExpression_initAccess (AstExpression *e, struct token_token op, struct token_token mToken)
-{
-	AstExpressionAccess *access = mem_alloc(sizeof(*access));
-	access->e = e;
-	access->op = op;
-	access->mToken = mToken;
-	return access;
 }
 
 static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, struct token_token operator)

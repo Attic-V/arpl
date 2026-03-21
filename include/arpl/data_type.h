@@ -21,21 +21,6 @@ typedef struct {
 	DataType *to;
 } DataTypePointer;
 
-typedef struct DataTypeMember DataTypeMember;
-
-typedef struct {
-	struct token_token identifier;
-	DataTypeMember *members;
-} DataTypeStruct;
-
-struct DataTypeMember {
-	struct token_token identifier;
-	DataType *dataType;
-	DataTypeMember *next;
-	DataTypeMember *previous;
-	size_t index;
-};
-
 typedef struct {
 	char _unused;
 } DataTypeU16;
@@ -56,7 +41,6 @@ typedef enum {
 	DataType_Boolean,
 	DataType_Function,
 	DataType_Pointer,
-	DataType_Struct,
 	DataType_U16,
 	DataType_U32,
 	DataType_U64,
@@ -71,7 +55,6 @@ struct DataType {
 		DataTypeBoolean *boolean;
 		DataTypeFunction *function;
 		DataTypePointer *pointer;
-		DataTypeStruct *struct_;
 		DataTypeU16 *u16;
 		DataTypeU32 *u32;
 		DataTypeU64 *u64;
@@ -84,20 +67,16 @@ struct DataType {
 DataType *dataType_initBoolean (void);
 DataType *dataType_initFunction (DataType *returnType, DataType *parameters);
 DataType *dataType_initPointer (DataType *to);
-DataType *dataType_initStruct (struct token_token identifier, DataTypeMember *members);
 DataType *dataType_initU16 (void);
 DataType *dataType_initU32 (void);
 DataType *dataType_initU64 (void);
 DataType *dataType_initU8 (void);
-
-DataTypeMember *dataType_initMember (struct token_token identifier, DataType *dataType, size_t index);
 
 DataType *dataType_smallestInt (size_t value);
 
 bool dataType_isBoolean (DataType *t);
 bool dataType_isFunction (DataType *t);
 bool dataType_isPointer (DataType *t);
-bool dataType_isStruct (DataType *t);
 bool dataType_isU16 (DataType *t);
 bool dataType_isU32 (DataType *t);
 bool dataType_isU64 (DataType *t);
