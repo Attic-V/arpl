@@ -86,52 +86,63 @@ struct token_token *scanner_scan (char *source)
 		start = current;
 
 		if (check('\0')) {
+			current++;
 			addToken(token_eof);
 			break;
 		}
 
-		char ch = *current++;
-		switch (ch) {
+		switch (*current) {
 		case '\n':
 			line++;
+			current++;
+			continue;
 		case '\r':
 		case '\t':
 		case ' ':
+			current++;
 			continue;
 
-		case '^': addToken(token_caret); continue;
-		case ',': addToken(token_comma); continue;
-		case '{': addToken(token_lbrace); continue;
-		case '[': addToken(token_lbracket); continue;
-		case '(': addToken(token_lparen); continue;
-		case '}': addToken(token_rbrace); continue;
-		case ']': addToken(token_rbracket); continue;
-		case ')': addToken(token_rparen); continue;
-		case ';': addToken(token_semicolon); continue;
-		case '~': addToken(token_tilde); continue;
+		case '^': current++; addToken(token_caret); continue;
+		case ',': current++; addToken(token_comma); continue;
+		case '{': current++; addToken(token_lbrace); continue;
+		case '[': current++; addToken(token_lbracket); continue;
+		case '(': current++; addToken(token_lparen); continue;
+		case '}': current++; addToken(token_rbrace); continue;
+		case ']': current++; addToken(token_rbracket); continue;
+		case ')': current++; addToken(token_rparen); continue;
+		case ';': current++; addToken(token_semicolon); continue;
+		case '~': current++; addToken(token_tilde); continue;
 
 		case '&':
+			current++;
 			addToken(match('&') ? token_andAnd : token_and);
 			continue;
 		case '!':
+			current++;
 			addToken(match('=') ? token_bangEqual : token_bang);
 			continue;
 		case '.':
+			current++;
 			addToken(match('.') ? token_dotDot : token_dot);
 			continue;
 		case '=':
+			current++;
 			addToken(match('=') ? token_equalEqual : token_equal);
 			continue;
 		case '|':
+			current++;
 			addToken(match('|') ? token_pipePipe : token_pipe);
 			continue;
 		case '*':
+			current++;
 			addToken(match('=') ? token_starEqual : token_star);
 			continue;
 		case '+':
+			current++;
 			addToken(match('=') ? token_plusEqual : token_plus);
 			continue;
 		case '-':
+			current++;
 			addToken(
 				match('>') ? token_minusGreater :
 				match('=') ? token_minusEqual :
@@ -140,19 +151,19 @@ struct token_token *scanner_scan (char *source)
 			continue;
 		}
 
-		if (isdigit(ch)) {
+		if (isdigit(*current)) {
 			while (isdigit(*current)) current++;
 			addToken(token_number);
 			continue;
 		}
 
-		if (isalpha(ch)) {
+		if (isalpha(*current)) {
 			while (isalnum(*current)) current++;
 			addToken(getKeywordType());
 			continue;
 		}
 
-		fprintf(stderr, "%d: unexpected '%c'\n", line, ch);
+		fprintf(stderr, "%d: unexpected '%c'\n", line, *current++);
 	}
 
 	return tokens;
