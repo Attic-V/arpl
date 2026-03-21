@@ -94,11 +94,6 @@ bool dataType_isULong (DataType *t)
 	return t->type == DataType_ULong;
 }
 
-bool dataType_isInt (DataType *t)
-{
-	return dataType_isULong(t);
-}
-
 bool dataType_equal (DataType *a, DataType *b)
 {
 	if (a->type != b->type) {

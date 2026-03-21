@@ -357,7 +357,10 @@ static void visitExpressionBinary (AstExpressionBinary *node)
 		case token_plus:
 		case token_minus:
 		case token_star:
-			if (!dataType_isInt(node->a->dataType) || !dataType_isInt(node->b->dataType)) {
+			if (
+				!dataType_isULong(node->a->dataType) ||
+				!dataType_isULong(node->b->dataType)
+			) {
 				e(node->operator, "operands must be numbers");
 			}
 			break;
@@ -419,7 +422,7 @@ static void visitExpressionPrefix (AstExpressionPrefix *node)
 			node->e->modifiable = false;
 			break;
 		case token_minus:
-			if (!dataType_isInt(node->e->dataType)) {
+			if (!dataType_isULong(node->e->dataType)) {
 				e(node->operator, "operand must be a number");
 			}
 			node->e->modifiable = false;

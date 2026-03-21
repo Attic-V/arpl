@@ -55,7 +55,6 @@ bool dataType_isBoolean (DataType *t);
 bool dataType_isFunction (DataType *t);
 bool dataType_isPointer (DataType *t);
 bool dataType_isULong (DataType *t);
-bool dataType_isInt (DataType *t);
 
 bool dataType_equal (DataType *a, DataType *b);
 size_t dataType_getSize (DataType *type);
