@@ -20,6 +20,32 @@ static bool doesLexemeMatchLiteral (char *literal)
 	return strncmp(literal, ptr, len) == 0;
 }
 
+static enum token_type getKeywordType (void)
+{
+	if (doesLexemeMatchLiteral("bool")) return token_bool;
+	if (doesLexemeMatchLiteral("bool")) return token_bool;
+	if (doesLexemeMatchLiteral("break")) return token_break;
+	if (doesLexemeMatchLiteral("continue")) return token_continue;
+	if (doesLexemeMatchLiteral("else")) return token_else;
+	if (doesLexemeMatchLiteral("false")) return token_false;
+	if (doesLexemeMatchLiteral("fn")) return token_fn;
+	if (doesLexemeMatchLiteral("i16")) return token_i16;
+	if (doesLexemeMatchLiteral("i32")) return token_i32;
+	if (doesLexemeMatchLiteral("i64")) return token_i64;
+	if (doesLexemeMatchLiteral("i8")) return token_i8;
+	if (doesLexemeMatchLiteral("if")) return token_if;
+	if (doesLexemeMatchLiteral("return")) return token_return;
+	if (doesLexemeMatchLiteral("struct")) return token_struct;
+	if (doesLexemeMatchLiteral("true")) return token_true;
+	if (doesLexemeMatchLiteral("u16")) return token_u16;
+	if (doesLexemeMatchLiteral("u32")) return token_u32;
+	if (doesLexemeMatchLiteral("u64")) return token_u64;
+	if (doesLexemeMatchLiteral("u8")) return token_u8;
+	if (doesLexemeMatchLiteral("var")) return token_var;
+	if (doesLexemeMatchLiteral("while")) return token_while;
+	return token_identifier;
+}
+
 static void addToken (enum token_type type)
 {
 	if (count == capacity) {
@@ -124,35 +150,7 @@ struct token_token *scanner_scan (char *source)
 
 		if (isalpha(ch)) {
 			while (isalnum(*current)) current++;
-
-			#define keyword(literal, tokentype) \
-				if (doesLexemeMatchLiteral(#literal)) { \
-					addToken(token_##tokentype); \
-					continue; \
-				}
-			keyword(bool, bool)
-			keyword(break, break)
-			keyword(continue, continue)
-			keyword(else, else)
-			keyword(false, false)
-			keyword(fn, fn)
-			keyword(i16, i16)
-			keyword(i32, i32)
-			keyword(i64, i64)
-			keyword(i8, i8)
-			keyword(if, if)
-			keyword(return, return)
-			keyword(struct, struct)
-			keyword(true, true)
-			keyword(u16, u16)
-			keyword(u32, u32)
-			keyword(u64, u64)
-			keyword(u8, u8)
-			keyword(var, var)
-			keyword(while, while)
-			#undef keyword
-
-			addToken(token_identifier);
+			addToken(getKeywordType());
 			continue;
 		}
 
