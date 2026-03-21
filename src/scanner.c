@@ -100,10 +100,8 @@ struct token_token *scanner_scan (char *source)
 
 		case ',': current++; addToken(token_comma); continue;
 		case '{': current++; addToken(token_lbrace); continue;
-		case '[': current++; addToken(token_lbracket); continue;
 		case '(': current++; addToken(token_lparen); continue;
 		case '}': current++; addToken(token_rbrace); continue;
-		case ']': current++; addToken(token_rbracket); continue;
 		case ')': current++; addToken(token_rparen); continue;
 		case ';': current++; addToken(token_semicolon); continue;
 		case '*': current++; addToken(token_star); continue;
