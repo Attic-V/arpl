@@ -129,10 +129,6 @@ typedef struct {
 	size_t size;
 } IrVal;
 
-typedef struct {
-	size_t size;
-} IrXor;
-
 typedef enum {
 	Ir_Access,
 	Ir_Add,
@@ -164,7 +160,6 @@ typedef enum {
 	Ir_Store,
 	Ir_Sub,
 	Ir_Val,
-	Ir_Xor,
 } IrType;
 
 typedef struct Ir Ir;
@@ -202,7 +197,6 @@ struct Ir {
 		IrStore *store;
 		IrSub *sub;
 		IrVal *val;
-		IrXor *xor;
 	} as;
 	Ir *next;
 	Ir *previous;
@@ -238,6 +232,5 @@ Ir *ir_initRet (void);
 Ir *ir_initStore (void);
 Ir *ir_initSub (size_t size);
 Ir *ir_initVal (size_t idx, size_t size);
-Ir *ir_initXor (size_t size);
 
 #endif

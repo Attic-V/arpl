@@ -37,7 +37,6 @@
 	X(Store) \
 	X(Sub) \
 	X(Val) \
-	X(Xor)
 
 #define push(register) emit("\tpush    " #register)
 #define pop(register) emit("\tpop     " #register)
@@ -379,16 +378,6 @@ static void transformVal (Ir *ir)
 	(void)instruction;
 	emit("\tmov     %s, %s [rbp - %d]", reg[r9][instruction->size], quantity[instruction->size], instruction->idx);
 	push(r9);
-}
-
-static void transformXor (Ir *ir)
-{
-	IrXor *instruction = ir->as.xor;
-	(void)instruction;
-	pop(r9);
-	pop(r8);
-	emit("\txor     %s, %s", reg[r8][instruction->size], reg[r9][instruction->size]);
-	push(r8);
 }
 
 static void emit (char *format, ...)

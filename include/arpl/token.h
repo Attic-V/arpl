@@ -10,7 +10,6 @@ enum token_type {
 	token_bangEqual,
 	token_bool,
 	token_break,
-	token_caret,
 	token_comma,
 	token_continue,
 	token_else,

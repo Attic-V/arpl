@@ -34,7 +34,6 @@ static IrRet *irRet_init (void);
 static IrStore *irStore_init (void);
 static IrSub *irSub_init (size_t size);
 static IrVal *irVal_init (size_t idx, size_t size);
-static IrXor *irXor_init (size_t size);
 
 static Ir *ir_init (IrType type)
 {
@@ -254,13 +253,6 @@ Ir *ir_initVal (size_t idx, size_t size)
 	return ir;
 }
 
-Ir *ir_initXor (size_t size)
-{
-	Ir *ir = ir_init(Ir_Xor);
-	ir->as.xor = irXor_init(size);
-	return ir;
-}
-
 static IrAccess *irAccess_init (size_t index)
 {
 	IrAccess *access = mem_alloc(sizeof(*access));
@@ -466,11 +458,4 @@ static IrVal *irVal_init (size_t idx, size_t size)
 	val->idx = idx;
 	val->size = size;
 	return val;
-}
-
-static IrXor *irXor_init (size_t size)
-{
-	IrXor *xor = mem_alloc(sizeof(*xor));
-	xor->size = size;
-	return xor;
 }

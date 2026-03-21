@@ -93,7 +93,6 @@ struct token_token *scanner_scan (char *source)
 			current++;
 			continue;
 
-		case '^': current++; addToken(token_caret); continue;
 		case ',': current++; addToken(token_comma); continue;
 		case '{': current++; addToken(token_lbrace); continue;
 		case '[': current++; addToken(token_lbracket); continue;

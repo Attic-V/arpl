@@ -256,7 +256,6 @@ static void visitExpressionBinary (AstExpression *expression)
 	case token_and: addInstruction(ir_initAnd(size)); break;
 	case token_andAnd: addInstruction(ir_initAnd(size)); break;
 	case token_bangEqual: addInstruction(ir_initNotEqu(size)); break;
-	case token_caret: addInstruction(ir_initXor(size)); break;
 	case token_equalEqual: addInstruction(ir_initEqu(size)); break;
 	case token_less: addInstruction(ir_initLess(size)); break;
 	case token_lessEqual: addInstruction(ir_initLessEqu(size)); break;
