@@ -141,9 +141,7 @@ struct token_token *scanner_scan (char *source)
 		}
 
 		if (isdigit(ch)) {
-			while (isdigit(*current)) {
-				current++;
-			}
+			while (isdigit(*current)) current++;
 			addToken(token_number);
 			continue;
 		}
