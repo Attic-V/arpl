@@ -399,7 +399,7 @@ static DataType *getType (void)
 {
 	struct token_token token = parser.tokens[parser.current++];
 	switch (token.type) {
-		case token_u64: return dataType_initU64();
+		case token_ulong: return dataType_initULong();
 		case token_bool: return dataType_initBoolean();
 		case token_star: return dataType_initPointer(getType());
 		default:;

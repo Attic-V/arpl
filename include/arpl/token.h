@@ -39,7 +39,7 @@ enum token_type {
 	token_star,
 	token_tilde,
 	token_true,
-	token_u64,
+	token_ulong,
 	token_var,
 	token_while,
 };

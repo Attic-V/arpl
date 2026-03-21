@@ -9,7 +9,7 @@ static DataType *dataType_init (DataTypeType type);
 static DataTypeBoolean *dataTypeBoolean_init (void);
 static DataTypeFunction *dataTypeFunction_init (DataType *returnType, DataType *parameters);
 static DataTypePointer *dataTypePointer_init (DataType *to);
-static DataTypeU64 *dataTypeU64_init (void);
+static DataTypeULong *dataTypeULong_init (void);
 
 static DataType *dataType_init (DataTypeType type)
 {
@@ -61,16 +61,16 @@ static DataTypePointer *dataTypePointer_init (DataType *to)
 	return t;
 }
 
-DataType *dataType_initU64 (void)
+DataType *dataType_initULong (void)
 {
-	DataType *t = dataType_init(DataType_U64);
-	t->as.u64 = dataTypeU64_init();
+	DataType *t = dataType_init(DataType_ULong);
+	t->as.ulong = dataTypeULong_init();
 	return t;
 }
 
-static DataTypeU64 *dataTypeU64_init (void)
+static DataTypeULong *dataTypeULong_init (void)
 {
-	DataTypeU64 *t = mem_alloc(sizeof(*t));
+	DataTypeULong *t = mem_alloc(sizeof(*t));
 	return t;
 }
 
@@ -89,14 +89,14 @@ bool dataType_isPointer (DataType *t)
 	return t->type == DataType_Pointer;
 }
 
-bool dataType_isU64 (DataType *t)
+bool dataType_isULong (DataType *t)
 {
-	return t->type == DataType_U64;
+	return t->type == DataType_ULong;
 }
 
 bool dataType_isInt (DataType *t)
 {
-	return dataType_isU64(t);
+	return dataType_isULong(t);
 }
 
 bool dataType_equal (DataType *a, DataType *b)
@@ -107,7 +107,7 @@ bool dataType_equal (DataType *a, DataType *b)
 	switch (a->type) {
 		case DataType_Boolean: return true;
 		case DataType_Pointer: return dataType_equal(a->as.pointer->to, b->as.pointer->to);
-		case DataType_U64: return true;
+		case DataType_ULong: return true;
 		default: return false;
 	}
 }
@@ -117,7 +117,7 @@ size_t dataType_getSize (DataType *t)
 	switch (t->type) {
 		case DataType_Boolean: return BYTE;
 		case DataType_Pointer: return QWORD;
-		case DataType_U64: return QWORD;
+		case DataType_ULong: return QWORD;
 		default: return 0;
 	}
 }
@@ -126,7 +126,7 @@ DataType *dataType_smallestInt (size_t value)
 {
 	size_t numBits = 0;
 	for (size_t n = value; n != 0; n >>= 1, numBits++);
-	if (numBits <= 8 * QWORD) return dataType_initU64();
+	if (numBits <= 8 * QWORD) return dataType_initULong();
 	return NULL;
 }
 
