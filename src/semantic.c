@@ -34,19 +34,6 @@ static void visitExpressionNumber (AstExpressionNumber *node);
 static void visitExpressionPrefix (AstExpressionPrefix *node);
 static void visitExpressionVar (AstExpressionVar *node);
 
-static bool canCoerce (DataType *from, DataType *to);
-static struct token_token getCoercionToken (void);
-static bool coerce (AstExpression* e, DataType *target);
-
-static bool coercionMatrix[DataTypeType_Count][DataTypeType_Count] = {
-	[DataType_U8][DataType_U16] = 1,
-	[DataType_U8][DataType_U32] = 1,
-	[DataType_U8][DataType_U64] = 1,
-	[DataType_U16][DataType_U32] = 1,
-	[DataType_U16][DataType_U64] = 1,
-	[DataType_U32][DataType_U64] = 1,
-};
-
 #define e(token, message) \
 	do { \
 		analyzer.hadError = true; \
@@ -243,11 +230,6 @@ static void visitStatementInit (AstStatementInit *node)
 
 	visitExpression(node->expression);
 
-	if (!dataType_equal(symbol->type, node->expression->dataType)) {
-		if (!coerce(node->expression, symbol->type)) {
-			e(node->operator, "operands must have the same type");
-		}
-	}
 	node->expression->modifiable = false;
 }
 
@@ -256,11 +238,6 @@ static void visitStatementReturnE (AstStatementReturnE *node)
 	if (node->expression != NULL) {
 		visitExpression(node->expression);
 		node->expression->modifiable = false;
-		if (!dataType_equal(node->expression->dataType, analyzer.functionReturnType)) {
-			if (!coerce(node->expression, analyzer.functionReturnType)) {
-				e(node->keyword, "type of expression in return does not match function return type");
-			}
-		}
 	}
 }
 
@@ -375,11 +352,6 @@ static void visitExpressionAssign (AstExpressionAssign *node)
 {
 	visitExpression(node->a);
 	visitExpression(node->b);
-	if (!dataType_equal(node->a->dataType, node->b->dataType)) {
-		if (!coerce(node->b, node->a->dataType)) {
-			e(node->operator, "operands must have the same type");
-		}
-	}
 	if (!node->a->modifiable) {
 		e(node->operator, "assignee must be modifiable");
 	}
@@ -413,11 +385,6 @@ static void visitExpressionBinary (AstExpressionBinary *node)
 			break;
 		default:;
 	}
-	if (!dataType_equal(node->a->dataType, node->b->dataType)) {
-		if (!coerce(node->a, node->b->dataType) && !coerce(node->b, node->a->dataType)) {
-			e(node->operator, "operands must have the same type");
-		}
-	}
 	node->a->modifiable = false;
 	node->b->modifiable = false;
 }
@@ -443,11 +410,6 @@ static void visitExpressionCall (AstExpressionCall *node)
 	AstArgument *argument = node->arguments;
 	for (; argument != NULL && parameter != NULL; argument = argument->next, parameter = parameter->next) {
 		visitExpression(argument->expression);
-		if (!dataType_equal(argument->expression->dataType, parameter)) {
-			if (!coerce(argument->expression, parameter)) {
-				e(node->lparen, "call does not match function signature");
-			}
-		}
 	}
 	if (argument != NULL || parameter != NULL) {
 		e(node->lparen, "call does not match function signature");
@@ -503,30 +465,4 @@ static void visitExpressionPrefix (AstExpressionPrefix *node)
 static void visitExpressionVar (AstExpressionVar *node)
 {
 	(void)node;
-}
-
-static bool canCoerce (DataType *from, DataType *to)
-{
-	return coercionMatrix[from->type][to->type];
-}
-
-static struct token_token getCoercionToken (void)
-{
-	return (struct token_token){
-		.type = token_minusGreater,
-		.lexeme = "->",
-		.length = 2,
-		.line = 0,
-	};
-}
-
-static bool coerce (AstExpression *e, DataType *target)
-{
-	if (!canCoerce(e->dataType, target)) return false;
-	if (!dataType_castable(e->dataType, target)) {
-		fprintf(stderr, "deverr: attempted to use an invalid cast during coercion");
-		exit(1);
-	}
-	e = ast_initExpressionCast(e, getCoercionToken(), target);
-	return true;
 }

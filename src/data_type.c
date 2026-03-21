@@ -9,10 +9,7 @@ static DataType *dataType_init (DataTypeType type);
 static DataTypeBoolean *dataTypeBoolean_init (void);
 static DataTypeFunction *dataTypeFunction_init (DataType *returnType, DataType *parameters);
 static DataTypePointer *dataTypePointer_init (DataType *to);
-static DataTypeU16 *dataTypeU16_init (void);
-static DataTypeU32 *dataTypeU32_init (void);
 static DataTypeU64 *dataTypeU64_init (void);
-static DataTypeU8 *dataTypeU8_init (void);
 
 static DataType *dataType_init (DataTypeType type)
 {
@@ -64,32 +61,6 @@ static DataTypePointer *dataTypePointer_init (DataType *to)
 	return t;
 }
 
-DataType *dataType_initU16 (void)
-{
-	DataType *t = dataType_init(DataType_U16);
-	t->as.u16 = dataTypeU16_init();
-	return t;
-}
-
-static DataTypeU16 *dataTypeU16_init (void)
-{
-	DataTypeU16 *t = mem_alloc(sizeof(*t));
-	return t;
-}
-
-DataType *dataType_initU32 (void)
-{
-	DataType *t = dataType_init(DataType_U32);
-	t->as.u32 = dataTypeU32_init();
-	return t;
-}
-
-static DataTypeU32 *dataTypeU32_init (void)
-{
-	DataTypeU32 *t = mem_alloc(sizeof(*t));
-	return t;
-}
-
 DataType *dataType_initU64 (void)
 {
 	DataType *t = dataType_init(DataType_U64);
@@ -100,19 +71,6 @@ DataType *dataType_initU64 (void)
 static DataTypeU64 *dataTypeU64_init (void)
 {
 	DataTypeU64 *t = mem_alloc(sizeof(*t));
-	return t;
-}
-
-DataType *dataType_initU8 (void)
-{
-	DataType *t = dataType_init(DataType_U8);
-	t->as.u8 = dataTypeU8_init();
-	return t;
-}
-
-static DataTypeU8 *dataTypeU8_init (void)
-{
-	DataTypeU8 *t = mem_alloc(sizeof(*t));
 	return t;
 }
 
@@ -131,29 +89,14 @@ bool dataType_isPointer (DataType *t)
 	return t->type == DataType_Pointer;
 }
 
-bool dataType_isU16 (DataType *t)
-{
-	return t->type == DataType_U16;
-}
-
-bool dataType_isU32 (DataType *t)
-{
-	return t->type == DataType_U32;
-}
-
 bool dataType_isU64 (DataType *t)
 {
 	return t->type == DataType_U64;
 }
 
-bool dataType_isU8 (DataType *t)
-{
-	return t->type == DataType_U8;
-}
-
 bool dataType_isInt (DataType *t)
 {
-	return dataType_isU8(t) || dataType_isU16(t) || dataType_isU32(t) || dataType_isU64(t);
+	return dataType_isU64(t);
 }
 
 bool dataType_castable (DataType *from, DataType *to)
@@ -169,10 +112,7 @@ bool dataType_equal (DataType *a, DataType *b)
 	switch (a->type) {
 		case DataType_Boolean: return true;
 		case DataType_Pointer: return dataType_equal(a->as.pointer->to, b->as.pointer->to);
-		case DataType_U16: return true;
-		case DataType_U32: return true;
 		case DataType_U64: return true;
-		case DataType_U8: return true;
 		default: return false;
 	}
 }
@@ -182,10 +122,7 @@ size_t dataType_getSize (DataType *t)
 	switch (t->type) {
 		case DataType_Boolean: return BYTE;
 		case DataType_Pointer: return QWORD;
-		case DataType_U16: return WORD;
-		case DataType_U32: return DWORD;
 		case DataType_U64: return QWORD;
-		case DataType_U8: return BYTE;
 		default: return 0;
 	}
 }
@@ -194,9 +131,6 @@ DataType *dataType_smallestInt (size_t value)
 {
 	size_t numBits = 0;
 	for (size_t n = value; n != 0; n >>= 1, numBits++);
-	if (numBits <= 8 * BYTE) return dataType_initU8();
-	if (numBits <= 8 * WORD) return dataType_initU16();
-	if (numBits <= 8 * DWORD) return dataType_initU32();
 	if (numBits <= 8 * QWORD) return dataType_initU64();
 	return NULL;
 }

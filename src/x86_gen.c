@@ -68,57 +68,7 @@ static char *quantity[] = {
 	[QWORD] = "qword",
 };
 
-static void Cast_narrow (DataType *from, DataType *to)
-{
-	(void)from;
-
-	pop(r8);
-	emit("\tmov     %s, %s", reg[r8][dataType_getSize(to)], reg[r8][dataType_getSize(to)]);
-	push(r8);
-}
-
-static void Cast_U_U_expand (DataType *from, DataType *to)
-{
-	pop(r8);
-	emit("\tmovzx   %s, %s", reg[r8][dataType_getSize(to)], reg[r8][dataType_getSize(from)]);
-	push(r8);
-}
-
-#define Cast_U_U_narrow Cast_narrow
-
-#define Cast_U8_U16 Cast_U_U_expand
-#define Cast_U8_U32 Cast_U_U_expand
-#define Cast_U8_U64 Cast_U_U_expand
-
-#define Cast_U16_U8 Cast_U_U_narrow
-#define Cast_U16_U32 Cast_U_U_expand
-#define Cast_U16_U64 Cast_U_U_expand
-
-#define Cast_U32_U8 Cast_U_U_narrow
-#define Cast_U32_U16 Cast_U_U_narrow
-#define Cast_U32_U64 Cast_U_U_expand
-
-#define Cast_U64_U8 Cast_U_U_narrow
-#define Cast_U64_U16 Cast_U_U_narrow
-#define Cast_U64_U32 Cast_U_U_narrow
-
-void (*CastTable[DataTypeType_Count][DataTypeType_Count])(DataType *from, DataType *to) = {
-	[DataType_U8][DataType_U16] = Cast_U8_U16,
-	[DataType_U8][DataType_U32] = Cast_U8_U32,
-	[DataType_U8][DataType_U64] = Cast_U8_U64,
-
-	[DataType_U16][DataType_U8] = Cast_U16_U8,
-	[DataType_U16][DataType_U32] = Cast_U16_U32,
-	[DataType_U16][DataType_U64] = Cast_U16_U64,
-
-	[DataType_U32][DataType_U8] = Cast_U32_U8,
-	[DataType_U32][DataType_U16] = Cast_U32_U16,
-	[DataType_U32][DataType_U64] = Cast_U32_U64,
-
-	[DataType_U64][DataType_U8] = Cast_U64_U8,
-	[DataType_U64][DataType_U16] = Cast_U64_U16,
-	[DataType_U64][DataType_U32] = Cast_U64_U32,
-};
+void (*CastTable[DataTypeType_Count][DataTypeType_Count])(DataType *from, DataType *to);
 
 typedef struct {
 	FILE *fp;

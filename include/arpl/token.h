@@ -40,10 +40,7 @@ enum token_type {
 	token_star,
 	token_tilde,
 	token_true,
-	token_u16,
-	token_u32,
 	token_u64,
-	token_u8,
 	token_var,
 	token_while,
 };
