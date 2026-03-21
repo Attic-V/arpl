@@ -27,11 +27,6 @@ typedef struct {
 } IrCall;
 
 typedef struct {
-	DataType *from;
-	DataType *to;
-} IrCast;
-
-typedef struct {
 	size_t size;
 } IrDeref;
 
@@ -144,7 +139,6 @@ typedef enum {
 	Ir_And,
 	Ir_Assign,
 	Ir_Call,
-	Ir_Cast,
 	Ir_Deref,
 	Ir_Equ,
 	Ir_FnRef,
@@ -183,7 +177,6 @@ struct Ir {
 		IrAnd *and;
 		IrAssign *assign;
 		IrCall *call;
-		IrCast *cast;
 		IrDeref *deref;
 		IrEqu *equ;
 		IrFnRef *fnRef;
@@ -220,7 +213,6 @@ Ir *ir_initAdd (size_t size);
 Ir *ir_initAnd (size_t size);
 Ir *ir_initAssign (size_t size);
 Ir *ir_initCall (void);
-Ir *ir_initCast (DataType *from, DataType *to);
 Ir *ir_initDeref (size_t size);
 Ir *ir_initEqu (size_t size);
 Ir *ir_initFnRef (struct token_token identifier);

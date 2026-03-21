@@ -59,7 +59,6 @@ bool dataType_isPointer (DataType *t);
 bool dataType_isU64 (DataType *t);
 bool dataType_isInt (DataType *t);
 
-bool dataType_castable (DataType *from, DataType *to);
 bool dataType_equal (DataType *a, DataType *b);
 size_t dataType_getSize (DataType *type);
 DataType *dataType_larger (DataType *a, DataType *b);

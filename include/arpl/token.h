@@ -27,7 +27,6 @@ enum token_type {
 	token_lessEqual,
 	token_lparen,
 	token_minus,
-	token_minusGreater,
 	token_number,
 	token_pipe,
 	token_pipePipe,

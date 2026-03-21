@@ -9,7 +9,6 @@ static IrAdd *irAdd_init (size_t size);
 static IrAnd *irAnd_init (size_t size);
 static IrAssign *irAssign_init (size_t size);
 static IrCall *irCall_init (void);
-static IrCast *irCast_init (DataType *from, DataType *to);
 static IrDeref *irDeref_init (size_t size);
 static IrEqu *irEqu_init (size_t size);
 static IrFnRef *irFnRef_init (struct token_token identifier);
@@ -77,13 +76,6 @@ Ir *ir_initCall (void)
 {
 	Ir *ir = ir_init(Ir_Call);
 	ir->as.call = irCall_init();
-	return ir;
-}
-
-Ir *ir_initCast (DataType *from, DataType *to)
-{
-	Ir *ir = ir_init(Ir_Cast);
-	ir->as.cast = irCast_init(from, to);
 	return ir;
 }
 
@@ -301,14 +293,6 @@ static IrCall *irCall_init (void)
 {
 	IrCall *call = mem_alloc(sizeof(*call));
 	return call;
-}
-
-static IrCast *irCast_init (DataType *from, DataType *to)
-{
-	IrCast *cast = mem_alloc(sizeof(*cast));
-	cast->from = from;
-	cast->to = to;
-	return cast;
 }
 
 static IrDeref *irDeref_init (size_t size)

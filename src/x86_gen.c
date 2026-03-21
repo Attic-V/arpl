@@ -12,7 +12,6 @@
 	X(And) \
 	X(Assign) \
 	X(Call) \
-	X(Cast) \
 	X(Deref) \
 	X(Equ) \
 	X(FnRef) \
@@ -67,8 +66,6 @@ static char *quantity[] = {
 	[DWORD] = "dword",
 	[QWORD] = "qword",
 };
-
-void (*CastTable[DataTypeType_Count][DataTypeType_Count])(DataType *from, DataType *to);
 
 typedef struct {
 	FILE *fp;
@@ -163,15 +160,6 @@ static void transformCall (Ir *ir)
 	pop(r8);
 	emit("\tcall    %s", reg[r8][QWORD]);
 	push(rax);
-}
-
-static void transformCast (Ir *ir)
-{
-	IrCast *instruction = ir->as.cast;
-	(void)instruction;
-	DataType *from = instruction->from;
-	DataType *to = instruction->to;
-	CastTable[from->type][to->type](from, to);
 }
 
 static void transformDeref (Ir *ir)

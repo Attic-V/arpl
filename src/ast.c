@@ -21,7 +21,6 @@ static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, As
 static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, struct token_token operator);
 static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, struct token_token operator);
 static AstExpressionCall *astExpression_initCall (AstExpression *e, struct token_token lparen, struct token_token rparen, AstArgument *arguments);
-static AstExpressionCast *astExpression_initCast (AstExpression *e, struct token_token operator, DataType *to);
 static AstExpressionBoolean *astExpression_initBoolean (bool value);
 static AstExpressionNumber *astExpression_initNumber (struct token_token value);
 static AstExpressionPrefix *astExpression_initPrefix (struct token_token operator, AstExpression *e);
@@ -162,13 +161,6 @@ AstExpression *ast_initExpressionCall (AstExpression *e, struct token_token lpar
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Call);
 	expression->as.call = astExpression_initCall(e, lparen, rparen, arguments);
-	return expression;
-}
-
-AstExpression *ast_initExpressionCast (AstExpression *e, struct token_token operator, DataType *to)
-{
-	AstExpression *expression = ast_initExpression(AstExpression_Cast);
-	expression->as.cast = astExpression_initCast(e, operator, to);
 	return expression;
 }
 
@@ -332,15 +324,6 @@ static AstExpressionCall *astExpression_initCall (AstExpression *e, struct token
 	call->rparen = rparen;
 	call->arguments = arguments;
 	return call;
-}
-
-static AstExpressionCast *astExpression_initCast (AstExpression *e, struct token_token operator, DataType *to)
-{
-	AstExpressionCast *cast = mem_alloc(sizeof(*cast));
-	cast->e = e;
-	cast->operator = operator;
-	cast->to = to;
-	return cast;
 }
 
 static AstExpressionNumber *astExpression_initNumber (struct token_token value)

@@ -99,11 +99,6 @@ bool dataType_isInt (DataType *t)
 	return dataType_isU64(t);
 }
 
-bool dataType_castable (DataType *from, DataType *to)
-{
-	return CastTable[from->type][to->type] != NULL;
-}
-
 bool dataType_equal (DataType *a, DataType *b)
 {
 	if (a->type != b->type) {

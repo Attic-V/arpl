@@ -28,7 +28,6 @@ static void visitExpression (AstExpression *node);
 static void visitExpressionAssign (AstExpressionAssign *node);
 static void visitExpressionBinary (AstExpressionBinary *node);
 static void visitExpressionCall (AstExpressionCall *node);
-static void visitExpressionCast (AstExpressionCast *node);
 static void visitExpressionBoolean (AstExpressionBoolean *node);
 static void visitExpressionNumber (AstExpressionNumber *node);
 static void visitExpressionPrefix (AstExpressionPrefix *node);
@@ -302,10 +301,6 @@ static void visitExpression (AstExpression *node)
 			visitExpressionCall(node->as.call);
 			node->dataType = node->as.call->e->dataType->as.function->returnType;
 			break;
-		case AstExpression_Cast:
-			visitExpressionCast(node->as.cast);
-			node->dataType = node->as.cast->to;
-			break;
 		case AstExpression_Number:
 			visitExpressionNumber(node->as.number);
 			char *buffer = mem_alloc(node->as.number->value.length + 1);
@@ -414,15 +409,6 @@ static void visitExpressionCall (AstExpressionCall *node)
 	if (argument != NULL || parameter != NULL) {
 		e(node->lparen, "call does not match function signature");
 	}
-}
-
-static void visitExpressionCast (AstExpressionCast *node)
-{
-	visitExpression(node->e);
-	if (!dataType_castable(node->e->dataType, node->to)) {
-		e(node->operator, "invalid cast");
-	}
-	node->e->modifiable = false;
 }
 
 static void visitExpressionNumber (AstExpressionNumber *node)

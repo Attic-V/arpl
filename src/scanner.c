@@ -106,6 +106,7 @@ struct token_token *scanner_scan (char *source)
 		case '~': current++; addToken(token_tilde); continue;
 		case '*': current++; addToken(token_star); continue;
 		case '+': current++; addToken(token_plus); continue;
+		case '-': current++; addToken(token_minus); continue;
 
 		case '&':
 			current++;
@@ -122,10 +123,6 @@ struct token_token *scanner_scan (char *source)
 		case '|':
 			current++;
 			addToken(match('|') ? token_pipePipe : token_pipe);
-			continue;
-		case '-':
-			current++;
-			addToken(match('>') ? token_minusGreater : token_minus);
 			continue;
 		}
 

@@ -28,7 +28,6 @@ static AstExpression *getExpressionAndBitwise (void);
 static AstExpression *getExpressionAndLogical (void);
 static AstExpression *getExpressionCall (void);
 static AstExpression *getExpressionAssign (void);
-static AstExpression *getExpressionCast (void);
 static AstExpression *getExpressionEquality (void);
 static AstExpression *getExpressionOrBitwise (void);
 static AstExpression *getExpressionOrLogical (void);
@@ -220,24 +219,13 @@ static AstExpression *getExpression (void)
 
 static AstExpression *getExpressionAssign (void)
 {
-	AstExpression *expression = getExpressionCast();
+	AstExpression *expression = getExpressionOrLogical();
 	while (check(token_equal)) {
 		struct token_token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpression();
 		expression = ast_initExpressionAssign(expression, right, operator);
 	}
 	return expression;
-}
-
-static AstExpression *getExpressionCast (void)
-{
-	AstExpression *left = getExpressionOrLogical();
-	while (check(token_minusGreater)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		DataType *to = getType();
-		left = ast_initExpressionCast(left, operator, to);
-	}
-	return left;
 }
 
 static AstExpression *getExpressionOrLogical (void)

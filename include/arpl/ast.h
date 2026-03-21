@@ -42,12 +42,6 @@ typedef struct {
 } AstExpressionCall;
 
 typedef struct {
-	AstExpression *e;
-	struct token_token operator;
-	DataType *to;
-} AstExpressionCast;
-
-typedef struct {
 	struct token_token value;
 } AstExpressionNumber;
 
@@ -65,7 +59,6 @@ typedef enum {
 	AstExpression_Binary,
 	AstExpression_Boolean,
 	AstExpression_Call,
-	AstExpression_Cast,
 	AstExpression_Number,
 	AstExpression_Prefix,
 	AstExpression_Var,
@@ -78,7 +71,6 @@ struct AstExpression {
 		AstExpressionBinary *binary;
 		AstExpressionBoolean *boolean;
 		AstExpressionCall *call;
-		AstExpressionCast *cast;
 		AstExpressionNumber *number;
 		AstExpressionPrefix *prefix;
 		AstExpressionVar *var;
@@ -229,7 +221,6 @@ AstExpression *ast_initExpressionAssign (AstExpression *a, AstExpression *b, str
 AstExpression *ast_initExpressionBinary (AstExpression *a, AstExpression *b, struct token_token operator);
 AstExpression *ast_initExpressionBoolean (bool value);
 AstExpression *ast_initExpressionCall (AstExpression *e, struct token_token lparen, struct token_token rparen, AstArgument *arguments);
-AstExpression *ast_initExpressionCast (AstExpression *e, struct token_token operator, DataType *to);
 AstExpression *ast_initExpressionNumber (struct token_token value);
 AstExpression *ast_initExpressionPrefix (struct token_token operator, AstExpression *e);
 AstExpression *ast_initExpressionTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator);
