@@ -281,24 +281,6 @@ static void visitExpressionAssign (AstExpression *expression)
 		case token_equal:
 			visitExpression(e->b);
 			break;
-		case token_plusEqual:
-			visitExpression(e->a);
-			addInstruction(ir_initDeref(size));
-			visitExpression(e->b);
-			addInstruction(ir_initAdd(size));
-			break;
-		case token_minusEqual:
-			visitExpression(e->a);
-			addInstruction(ir_initDeref(size));
-			visitExpression(e->b);
-			addInstruction(ir_initSub(size));
-			break;
-		case token_starEqual:
-			visitExpression(e->a);
-			addInstruction(ir_initDeref(size));
-			visitExpression(e->b);
-			addInstruction(ir_initMul(size));
-			break;
 		default:;
 	}
 	addInstruction(ir_initAssign(size));

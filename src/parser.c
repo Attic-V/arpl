@@ -237,7 +237,7 @@ static AstExpression *getExpression (void)
 static AstExpression *getExpressionAssign (void)
 {
 	AstExpression *expression = getExpressionCast();
-	while (check(token_equal) || check(token_plusEqual) || check(token_minusEqual) || check(token_starEqual)) {
+	while (check(token_equal)) {
 		struct token_token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpression();
 		expression = ast_initExpressionAssign(expression, right, operator);
