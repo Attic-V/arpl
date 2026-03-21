@@ -154,8 +154,7 @@ struct token_token *scanner_scan (char *source)
 			continue;
 		}
 
-		fprintf(stderr,
-			"%d: error at '%c': unexpected character\n", line, ch);
+		fprintf(stderr, "%d: unexpected '%c'\n", line, ch);
 	}
 
 	return tokens;
