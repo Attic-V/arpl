@@ -98,13 +98,6 @@ typedef struct {
 } AstStatementIfE;
 
 typedef struct {
-	struct token_token identifier;
-	DataType *type;
-	AstExpression *expression;
-	struct token_token operator;
-} AstStatementInit;
-
-typedef struct {
 	struct token_token keyword;
 	AstExpression *expression;
 } AstStatementReturnE;
@@ -124,7 +117,6 @@ typedef enum {
 	AstStatement_Block,
 	AstStatement_Expr,
 	AstStatement_IfE,
-	AstStatement_Init,
 	AstStatement_ReturnE,
 	AstStatement_Var,
 	AstStatement_WhileC,
@@ -136,7 +128,6 @@ struct AstStatement {
 		AstStatementBlock *block;
 		AstStatementExpr *expr;
 		AstStatementIfE *ifE;
-		AstStatementInit *init;
 		AstStatementReturnE *returnE;
 		AstStatementVar *var;
 		AstStatementWhileC *whileC;
@@ -197,7 +188,6 @@ AstStatement *ast_initStatementCaseL (AstExpression *e, AstStatement *body, stru
 AstStatement *ast_initStatementExpr (AstExpression *expression);
 AstStatement *ast_initStatementForI (AstStatement *init, AstExpression* condition, AstExpression *update, AstStatement *body, struct token_token keyword);
 AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyord);
-AstStatement *ast_initStatementInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator);
 AstStatement *ast_initStatementReturnE (struct token_token keyword, AstExpression *expression);
 AstStatement *ast_initStatementSwitchC (AstExpression *e, AstStatement *body);
 AstStatement *ast_initStatementVar (struct token_token identifier, DataType *type);

@@ -17,7 +17,6 @@ static void visitStatement (AstStatement *node);
 static void visitStatementBlock (AstStatementBlock *node);
 static void visitStatementExpr (AstStatementExpr *node);
 static void visitStatementIfE (AstStatementIfE *node);
-static void visitStatementInit (AstStatementInit *node);
 static void visitStatementReturnE (AstStatementReturnE *node);
 static void visitStatementVar (AstStatementVar *node);
 static void visitStatementWhileC (AstStatementWhileC *node);
@@ -118,7 +117,6 @@ static void visitStatement (AstStatement *node)
 		case AstStatement_Block: visitStatementBlock(node->as.block); break;
 		case AstStatement_Expr: visitStatementExpr(node->as.expr); break;
 		case AstStatement_IfE: visitStatementIfE(node->as.ifE); break;
-		case AstStatement_Init: visitStatementInit(node->as.init); break;
 		case AstStatement_ReturnE: visitStatementReturnE(node->as.returnE); break;
 		case AstStatement_Var: visitStatementVar(node->as.var); break;
 		case AstStatement_WhileC: visitStatementWhileC(node->as.whileC); break;
@@ -155,21 +153,6 @@ static void visitStatementIfE (AstStatementIfE *node)
 	if (node->b != NULL) {
 		visitStatement(node->b);
 	}
-}
-
-static void visitStatementInit (AstStatementInit *node)
-{
-	Symbol *symbol = symbol_init(node->identifier, node->type);
-	if (scope_add(analyzer.currentScope, symbol)) {
-		symbol->physicalIndex = analyzer.currentPhysicalIndex;
-		analyzer.currentPhysicalIndex += dataType_getSize(symbol->type);
-	} else {
-		e(node->identifier, "variable has already been declared in scope");
-	}
-
-	visitExpression(node->expression);
-
-	node->expression->modifiable = false;
 }
 
 static void visitStatementReturnE (AstStatementReturnE *node)

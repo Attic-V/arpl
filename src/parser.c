@@ -251,15 +251,8 @@ static AstStatement *getStatementVar (void)
 	expect(var, 'var');
 	struct token_token identifier = expect(identifier, identifier);
 	DataType *type = getType();
-	if (check(token_equal)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *expression = getExpression();
-		expect(semicolon, ';');
-		return ast_initStatementInit(identifier, type, expression, operator);
-	} else {
-		expect(semicolon, ';');
-		return ast_initStatementVar(identifier, type);
-	}
+	expect(semicolon, ';');
+	return ast_initStatementVar(identifier, type);
 }
 
 static AstStatement *getStatementWhileC (void)

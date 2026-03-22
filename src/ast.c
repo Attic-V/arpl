@@ -11,7 +11,6 @@ static AstDeclarationFunction *astDeclaration_initFunction (struct token_token k
 static AstStatementBlock *astStatement_initBlock (AstStatement *children);
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression);
 static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyword);
-static AstStatementInit *astStatement_initInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator);
 static AstStatementReturnE *astStatement_initReturnE (struct token_token keyword, AstExpression *expression);
 static AstStatementVar *astStatement_initVar (struct token_token identifier, DataType *type);
 static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, struct token_token keyword);
@@ -88,13 +87,6 @@ AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, A
 {
 	AstStatement *statement = ast_initStatement(AstStatement_IfE);
 	statement->as.ifE = astStatement_initIfE(condition, a, b, keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_Init);
-	statement->as.init = astStatement_initInit(identifier, type, expression, operator);
 	return statement;
 }
 
@@ -224,16 +216,6 @@ static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstState
 	ifE->b = b;
 	ifE->keyword = keyword;
 	return ifE;
-}
-
-static AstStatementInit *astStatement_initInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator)
-{
-	AstStatementInit *init = mem_alloc(sizeof(*init));
-	init->identifier = identifier;
-	init->type = type;
-	init->expression = expression;
-	init->operator = operator;
-	return init;
 }
 
 static AstStatementReturnE *astStatement_initReturnE (struct token_token keyword, AstExpression *expression)

@@ -17,7 +17,6 @@ static void visitStatement (AstStatement *statement);
 static void visitStatementBlock (AstStatementBlock *statement);
 static void visitStatementExpr (AstStatementExpr *statement);
 static void visitStatementIfE (AstStatementIfE *statement);
-static void visitStatementInit (AstStatementInit *statement);
 static void visitStatementReturnE (AstStatementReturnE *statement);
 static void visitStatementVar (AstStatementVar *statement);
 static void visitStatementWhileC (AstStatementWhileC *statement);
@@ -117,7 +116,6 @@ static void visitStatement (AstStatement *statement)
 		case AstStatement_Block: visitStatementBlock(statement->as.block); break;
 		case AstStatement_Expr: visitStatementExpr(statement->as.expr); break;
 		case AstStatement_IfE: visitStatementIfE(statement->as.ifE); break;
-		case AstStatement_Init: visitStatementInit(statement->as.init); break;
 		case AstStatement_ReturnE: visitStatementReturnE(statement->as.returnE); break;
 		case AstStatement_Var: visitStatementVar(statement->as.var); break;
 		case AstStatement_WhileC: visitStatementWhileC(statement->as.whileC); break;
@@ -157,18 +155,6 @@ static void visitStatementIfE (AstStatementIfE *statement)
 		visitStatement(statement->b);
 		addInstruction(ir_initLabel(l1));
 	}
-}
-
-static void visitStatementInit (AstStatementInit *statement)
-{
-	AstStatement *svar = ast_initStatementVar(statement->identifier, statement->type);
-	AstExpression *evar = ast_initExpressionVar(statement->identifier);
-	evar->modifiable = true;
-	evar->dataType = statement->type;
-	visitStatement(svar);
-	AstExpression *eassign = ast_initExpressionAssign(evar, statement->expression, statement->operator);
-	visitExpression(eassign);
-	addInstruction(ir_initPop());
 }
 
 static void visitStatementReturnE (AstStatementReturnE *statement)
