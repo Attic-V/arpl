@@ -8,41 +8,9 @@
 #include "arpl/memory.h"
 #include "arpl/parser.h"
 
-static AstRoot *getRoot (void);
-
-static AstDeclaration *getDeclaration (void);
-static AstDeclaration *getDeclarationFunction (void);
-
-static AstStatement *getStatement (void);
-static AstStatement *getStatementBlock (void);
-static AstStatement *getStatementBreakL (void);
-static AstStatement *getStatementContinueL (void);
-static AstStatement *getStatementExpr (void);
-static AstStatement *getStatementIfE (void);
-static AstStatement *getStatementReturnE (void);
-static AstStatement *getStatementVar (void);
-static AstStatement *getStatementWhileC (void);
-
 static AstExpression *getExpression (void);
-static AstExpression *getExpressionAndLogical (void);
-static AstExpression *getExpressionCall (void);
-static AstExpression *getExpressionAssign (void);
-static AstExpression *getExpressionEquality (void);
-static AstExpression *getExpressionOrLogical (void);
-static AstExpression *getExpressionPrimary (void);
-static AstExpression *getExpressionProduct (void);
-static AstExpression *getExpressionRelational (void);
-static AstExpression *getExpressionSum (void);
-static AstExpression *getExpressionUnaryPrefix (void);
-
-static AstArgument *getArgument (void);
-static AstParameter *getParameter (void);
-
-static DataType *getType (void);
-
-static bool check (enum token_type type);
-static bool match (enum token_type type);
-static struct token_token consume (enum token_type type, char *format, ...);
+static AstStatement *getStatement (void);
+static AstDeclaration *getDeclaration (void);
 
 #define expect(ttype, str) \
 	consume(token_##ttype, "expected "#str)
@@ -54,68 +22,186 @@ typedef struct {
 
 static Parser parser;
 
-Ast *parse (struct token_token *tokens)
+static bool check (enum token_type type)
 {
-	parser.tokens = tokens;
-	parser.current = 0;
-
-	AstRoot *root = getRoot();
-	Ast *ast = ast_init(root);
-
-	return ast;
+	return parser.tokens[parser.current].type == type;
 }
 
-static AstRoot *getRoot (void)
+static bool match (enum token_type type)
 {
-	AstDeclaration *declarations = NULL;
-	while (!check(token_eof)) {
-		AstDeclaration *declaration = getDeclaration();
-		dll_shove(declarations, declaration);
+	if (check(type)) {
+		parser.current++;
+		return true;
 	}
-	dll_rewind(declarations);
-	return ast_initRoot(declarations);
+	return false;
 }
 
-static AstDeclaration *getDeclaration (void)
+static struct token_token consume (enum token_type type, char *format, ...)
 {
-	switch (parser.tokens[parser.current].type) {
-		case token_fn: return getDeclarationFunction();
+	struct token_token token = parser.tokens[parser.current++];
+	if (token.type != type) {
+		va_list args;
+		va_start(args, format);
+		verr(token, format, args);
+		va_end(args);
+		exit(1);
+	}
+	return token;
+}
+
+static DataType *getType (void)
+{
+	struct token_token token = parser.tokens[parser.current++];
+	switch (token.type) {
+		case token_ulong: return dataType_initULong();
+		case token_bool: return dataType_initBoolean();
+		case token_star: return dataType_initPointer(getType());
 		default:;
 	}
-	err(parser.tokens[parser.current], "expected start of declaration");
+	err(token, "expected type");
 	exit(1);
 }
 
-static AstDeclaration *getDeclarationFunction (void)
+static AstExpression *getExpressionPrimary (void)
 {
-	struct token_token keyword = expect(fn, 'fn');
-	struct token_token identifier = expect(identifier, identifier);
-	expect(lparen, '(');
-	AstParameter *parameters = NULL;
-	if (!check(token_rparen)) {
-		do {
-			AstParameter *parameter = getParameter();
-			dll_shove(parameters, parameter);
-		} while (match(token_comma));
+	struct token_token token = parser.tokens[parser.current++];
+	switch (token.type) {
+		case token_number:
+			return ast_initExpressionNumber(token);
+		case token_lparen: {
+			AstExpression *expression = getExpression();
+			expect(rparen, ')');
+			return expression;
+		}
+		case token_true:
+			return ast_initExpressionBoolean(true);
+		case token_false:
+			return ast_initExpressionBoolean(false);
+		case token_identifier:
+			return ast_initExpressionVar(token);
+		default:;
 	}
-	dll_rewind(parameters);
-	expect(rparen, ')');
-	DataType *returnType = getType();
-	return ast_initDeclarationFunction(keyword, identifier, getStatementBlock(), returnType, parameters);
+	err(token, "expected expression");
+	exit(1);
 }
 
-static AstStatement *getStatement (void)
+static AstArgument *getArgument (void)
 {
-	switch (parser.tokens[parser.current].type) {
-		case token_break: return getStatementBreakL();
-		case token_continue: return getStatementContinueL();
-		case token_if: return getStatementIfE();
-		case token_lbrace: return getStatementBlock();
-		case token_return: return getStatementReturnE();
-		case token_var: return getStatementVar();
-		case token_while: return getStatementWhileC();
-		default: return getStatementExpr();
+	return ast_initArgument(getExpression());
+}
+
+static AstExpression *getExpressionCall (void)
+{
+	AstExpression *e = getExpressionPrimary();
+	if (match(token_lparen)) {
+		struct token_token lparen = parser.tokens[parser.current - 1];
+		AstArgument *arguments = NULL;
+		if (!check(token_rparen)) {
+			do {
+				AstArgument *argument = getArgument();
+				dll_shove(arguments, argument);
+			} while (match(token_comma));
+		}
+		dll_rewind(arguments);
+		struct token_token rparen = expect(rparen, ')');
+		e = ast_initExpressionCall(e, lparen, rparen, arguments);
 	}
+	return e;
+}
+
+static AstExpression *getExpressionUnaryPrefix (void)
+{
+	if (
+		check(token_and) || check(token_bang) ||
+		check(token_minus) || check(token_star)
+	) {
+		struct token_token operator = parser.tokens[parser.current++];
+		AstExpression *right = getExpressionUnaryPrefix();
+		return ast_initExpressionPrefix(operator, right);
+	}
+	return getExpressionCall();
+}
+
+static AstExpression *getExpressionProduct (void)
+{
+	AstExpression *expression = getExpressionUnaryPrefix();
+	while (check(token_star)) {
+		struct token_token operator = parser.tokens[parser.current++];
+		AstExpression *right = getExpressionUnaryPrefix();
+		expression = ast_initExpressionBinary(expression, right, operator);
+	}
+	return expression;
+}
+
+static AstExpression *getExpressionSum (void)
+{
+	AstExpression *expression = getExpressionProduct();
+	while (check(token_plus) || check(token_minus)) {
+		struct token_token operator = parser.tokens[parser.current++];
+		AstExpression *right = getExpressionProduct();
+		expression = ast_initExpressionBinary(expression, right, operator);
+	}
+	return expression;
+}
+
+static AstExpression *getExpressionRelational (void)
+{
+	AstExpression *expression = getExpressionSum();
+	while (check(token_less) || check(token_lessEqual)) {
+		struct token_token op = parser.tokens[parser.current++];
+		AstExpression *right = getExpressionSum();
+		expression = ast_initExpressionBinary(expression, right, op);
+	}
+	return expression;
+}
+
+static AstExpression *getExpressionEquality (void)
+{
+	AstExpression *expression = getExpressionRelational();
+	while (check(token_equalEqual) || check(token_bangEqual)) {
+		struct token_token operator = parser.tokens[parser.current++];
+		AstExpression *right = getExpressionRelational();
+		expression = ast_initExpressionBinary(expression, right, operator);
+	}
+	return expression;
+}
+
+static AstExpression *getExpressionAndLogical (void)
+{
+	AstExpression *expression = getExpressionEquality();
+	while (check(token_andAnd)) {
+		struct token_token operator = parser.tokens[parser.current++];
+		AstExpression *right = getExpressionEquality();
+		expression = ast_initExpressionBinary(expression, right, operator);
+	}
+	return expression;
+}
+
+static AstExpression *getExpressionOrLogical (void)
+{
+	AstExpression *expression = getExpressionAndLogical();
+	while (check(token_pipePipe)) {
+		struct token_token operator = parser.tokens[parser.current++];
+		AstExpression *right = getExpressionAndLogical();
+		expression = ast_initExpressionBinary(expression, right, operator);
+	}
+	return expression;
+}
+
+static AstExpression *getExpressionAssign (void)
+{
+	AstExpression *expression = getExpressionOrLogical();
+	while (check(token_equal)) {
+		struct token_token operator = parser.tokens[parser.current++];
+		AstExpression *right = getExpression();
+		expression = ast_initExpressionAssign(expression, right, operator);
+	}
+	return expression;
+}
+
+static AstExpression *getExpression (void)
+{
+	return getExpressionAssign();
 }
 
 static AstStatement *getStatementBlock (void)
@@ -209,146 +295,18 @@ static AstStatement *getStatementWhileC (void)
 	return ast_initStatementWhileC(condition, statement, keyword);
 }
 
-static AstExpression *getExpression (void)
+static AstStatement *getStatement (void)
 {
-	return getExpressionAssign();
-}
-
-static AstExpression *getExpressionAssign (void)
-{
-	AstExpression *expression = getExpressionOrLogical();
-	while (check(token_equal)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpression();
-		expression = ast_initExpressionAssign(expression, right, operator);
+	switch (parser.tokens[parser.current].type) {
+		case token_break: return getStatementBreakL();
+		case token_continue: return getStatementContinueL();
+		case token_if: return getStatementIfE();
+		case token_lbrace: return getStatementBlock();
+		case token_return: return getStatementReturnE();
+		case token_var: return getStatementVar();
+		case token_while: return getStatementWhileC();
+		default: return getStatementExpr();
 	}
-	return expression;
-}
-
-static AstExpression *getExpressionOrLogical (void)
-{
-	AstExpression *expression = getExpressionAndLogical();
-	while (check(token_pipePipe)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionAndLogical();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionAndLogical (void)
-{
-	AstExpression *expression = getExpressionEquality();
-	while (check(token_andAnd)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionEquality();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionEquality (void)
-{
-	AstExpression *expression = getExpressionRelational();
-	while (check(token_equalEqual) || check(token_bangEqual)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionRelational();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionRelational (void)
-{
-	AstExpression *expression = getExpressionSum();
-	while (check(token_less) || check(token_lessEqual)) {
-		struct token_token op = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionSum();
-		expression = ast_initExpressionBinary(expression, right, op);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionSum (void)
-{
-	AstExpression *expression = getExpressionProduct();
-	while (check(token_plus) || check(token_minus)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionProduct();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionProduct (void)
-{
-	AstExpression *expression = getExpressionUnaryPrefix();
-	while (check(token_star)) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionUnaryPrefix();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionUnaryPrefix (void)
-{
-	if (
-		check(token_and) || check(token_bang) ||
-		check(token_minus) || check(token_star)
-	) {
-		struct token_token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionUnaryPrefix();
-		return ast_initExpressionPrefix(operator, right);
-	}
-	return getExpressionCall();
-}
-
-static AstExpression *getExpressionCall (void)
-{
-	AstExpression *e = getExpressionPrimary();
-	if (match(token_lparen)) {
-		struct token_token lparen = parser.tokens[parser.current - 1];
-		AstArgument *arguments = NULL;
-		if (!check(token_rparen)) {
-			do {
-				AstArgument *argument = getArgument();
-				dll_shove(arguments, argument);
-			} while (match(token_comma));
-		}
-		dll_rewind(arguments);
-		struct token_token rparen = expect(rparen, ')');
-		e = ast_initExpressionCall(e, lparen, rparen, arguments);
-	}
-	return e;
-}
-
-static AstExpression *getExpressionPrimary (void)
-{
-	struct token_token token = parser.tokens[parser.current++];
-	switch (token.type) {
-		case token_number:
-			return ast_initExpressionNumber(token);
-		case token_lparen: {
-			AstExpression *expression = getExpression();
-			expect(rparen, ')');
-			return expression;
-		}
-		case token_true:
-			return ast_initExpressionBoolean(true);
-		case token_false:
-			return ast_initExpressionBoolean(false);
-		case token_identifier:
-			return ast_initExpressionVar(token);
-		default:;
-	}
-	err(token, "expected expression");
-	exit(1);
-}
-
-static AstArgument *getArgument (void)
-{
-	return ast_initArgument(getExpression());
 }
 
 static AstParameter *getParameter (void)
@@ -358,42 +316,52 @@ static AstParameter *getParameter (void)
 	return ast_initParameter(identifier, type);
 }
 
-static DataType *getType (void)
+static AstDeclaration *getDeclarationFunction (void)
 {
-	struct token_token token = parser.tokens[parser.current++];
-	switch (token.type) {
-		case token_ulong: return dataType_initULong();
-		case token_bool: return dataType_initBoolean();
-		case token_star: return dataType_initPointer(getType());
+	struct token_token keyword = expect(fn, 'fn');
+	struct token_token identifier = expect(identifier, identifier);
+	expect(lparen, '(');
+	AstParameter *parameters = NULL;
+	if (!check(token_rparen)) {
+		do {
+			AstParameter *parameter = getParameter();
+			dll_shove(parameters, parameter);
+		} while (match(token_comma));
+	}
+	dll_rewind(parameters);
+	expect(rparen, ')');
+	DataType *returnType = getType();
+	return ast_initDeclarationFunction(keyword, identifier, getStatementBlock(), returnType, parameters);
+}
+
+static AstDeclaration *getDeclaration (void)
+{
+	switch (parser.tokens[parser.current].type) {
+		case token_fn: return getDeclarationFunction();
 		default:;
 	}
-	err(token, "expected type");
+	err(parser.tokens[parser.current], "expected start of declaration");
 	exit(1);
 }
 
-static bool check (enum token_type type)
+static AstRoot *getRoot (void)
 {
-	return parser.tokens[parser.current].type == type;
+	AstDeclaration *declarations = NULL;
+	while (!check(token_eof)) {
+		AstDeclaration *declaration = getDeclaration();
+		dll_shove(declarations, declaration);
+	}
+	dll_rewind(declarations);
+	return ast_initRoot(declarations);
 }
 
-static bool match (enum token_type type)
+Ast *parse (struct token_token *tokens)
 {
-	if (check(type)) {
-		parser.current++;
-		return true;
-	}
-	return false;
-}
+	parser.tokens = tokens;
+	parser.current = 0;
 
-static struct token_token consume (enum token_type type, char *format, ...)
-{
-	struct token_token token = parser.tokens[parser.current++];
-	if (token.type != type) {
-		va_list args;
-		va_start(args, format);
-		verr(token, format, args);
-		va_end(args);
-		exit(1);
-	}
-	return token;
+	AstRoot *root = getRoot();
+	Ast *ast = ast_init(root);
+
+	return ast;
 }
