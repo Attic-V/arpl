@@ -133,7 +133,7 @@ struct token_token *scanner_scan (char *source)
 		}
 
 		if (isalpha(*current)) {
-			while (isalnum(*current)) current++;
+			while (isalpha(*current)) current++;
 			addToken(getKeywordType());
 			continue;
 		}
