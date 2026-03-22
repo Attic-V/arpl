@@ -42,21 +42,10 @@ typedef struct {
 	Scope *currentScope;
 	size_t currentPhysicalIndex;
 	bool hadError;
-	DataType *caseExpressionType;
 	DataType *functionReturnType;
 } Analyzer;
 
 static Analyzer analyzer;
-
-static Analyzer getSnapshot (void)
-{
-	return analyzer;
-}
-
-static void restoreSnapshot_caseExpressionType (Analyzer snapshot)
-{
-	analyzer.caseExpressionType = snapshot.caseExpressionType;
-}
 
 void analyze (Ast *ast)
 {
@@ -80,12 +69,10 @@ static void visitRoot (AstRoot *node)
 {
 	analyzer.currentScope = node->scope = scope_init();
 	node->scope->parent = analyzer.previousScope;
-	Analyzer snapshot = getSnapshot();
 	for (AstDeclaration *decl = node->declarations; decl != NULL; decl = decl->next) {
 		analyzer.previousScope = node->scope;
 		visitDeclaration(decl);
 		analyzer.currentScope = node->scope;
-		restoreSnapshot_caseExpressionType(snapshot);
 	}
 	if (node->scope->parent != NULL) {
 		node->scope->parent->physicalSize += node->scope->physicalSize;
@@ -151,12 +138,10 @@ static void visitStatementBlock (AstStatementBlock *node)
 {
 	analyzer.currentScope = node->scope = scope_init();
 	node->scope->parent = analyzer.previousScope;
-	Analyzer snapshot = getSnapshot();
 	for (AstStatement *stmt = node->children; stmt != NULL; stmt = stmt->next) {
 		analyzer.previousScope = node->scope;
 		visitStatement(stmt);
 		analyzer.currentScope = node->scope;
-		restoreSnapshot_caseExpressionType(snapshot);
 	}
 	if (node->scope->parent != NULL) {
 		node->scope->parent->physicalSize += node->scope->physicalSize;
