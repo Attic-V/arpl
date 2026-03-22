@@ -219,7 +219,6 @@ static void visitExpression (AstExpression *node)
 					node->dataType = node->as.binary->a->dataType;
 					break;
 				case token_andAnd:
-				case token_bangEqual:
 				case token_equalEqual:
 				case token_less:
 				case token_pipePipe:
@@ -299,7 +298,6 @@ static void visitExpressionBinary (AstExpressionBinary *node)
 				e(node->operator, "operands must be booleans");
 			}
 			break;
-		case token_bangEqual:
 		case token_equalEqual:
 			break;
 		default:;

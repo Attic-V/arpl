@@ -236,10 +236,8 @@ static void visitExpressionBinary (AstExpression *expression)
 	size_t size = dataType_getSize(e->a->dataType);
 	switch (e->operator.type) {
 	case token_andAnd: addInstruction(ir_initAnd(size)); break;
-	case token_bangEqual: addInstruction(ir_initNotEqu(size)); break;
 	case token_equalEqual: addInstruction(ir_initEqu(size)); break;
 	case token_less: addInstruction(ir_initLess(size)); break;
-	case token_lessEqual: addInstruction(ir_initLessEqu(size)); break;
 	case token_pipePipe: addInstruction(ir_initOr(size)); break;
 	case token_plus: addInstruction(ir_initAdd(size)); break;
 	case token_minus: addInstruction(ir_initSub(size)); break;

@@ -6,7 +6,6 @@
 enum token_type {
 	token_andAnd,
 	token_bang,
-	token_bangEqual,
 	token_bool,
 	token_comma,
 	token_else,
@@ -19,7 +18,6 @@ enum token_type {
 	token_if,
 	token_lbrace,
 	token_less,
-	token_lessEqual,
 	token_lparen,
 	token_minus,
 	token_number,

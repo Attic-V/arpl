@@ -143,7 +143,7 @@ static AstExpression *getExpressionSum (void)
 static AstExpression *getExpressionRelational (void)
 {
 	AstExpression *expression = getExpressionSum();
-	while (check(token_less) || check(token_lessEqual)) {
+	while (check(token_less)) {
 		struct token_token op = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionSum();
 		expression = ast_initExpressionBinary(expression, right, op);
@@ -154,7 +154,7 @@ static AstExpression *getExpressionRelational (void)
 static AstExpression *getExpressionEquality (void)
 {
 	AstExpression *expression = getExpressionRelational();
-	while (check(token_equalEqual) || check(token_bangEqual)) {
+	while (check(token_equalEqual)) {
 		struct token_token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionRelational();
 		expression = ast_initExpressionBinary(expression, right, operator);

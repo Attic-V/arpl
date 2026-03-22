@@ -105,11 +105,8 @@ struct token_token *scanner_scan (char *source)
 		case '*': current++; addToken(token_star); continue;
 		case '+': current++; addToken(token_plus); continue;
 		case '-': current++; addToken(token_minus); continue;
+		case '!': current++; addToken(token_bang); continue;
 
-		case '!':
-			current++;
-			addToken(match('=') ? token_bangEqual : token_bang);
-			continue;
 		case '=':
 			current++;
 			addToken(match('=') ? token_equalEqual : token_equal);
