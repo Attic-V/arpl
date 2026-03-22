@@ -8,7 +8,6 @@ static DataType *dataType_init (DataTypeType type);
 
 static DataTypeBoolean *dataTypeBoolean_init (void);
 static DataTypeFunction *dataTypeFunction_init (DataType *returnType, DataType *parameters);
-static DataTypePointer *dataTypePointer_init (DataType *to);
 static DataTypeULong *dataTypeULong_init (void);
 
 static DataType *dataType_init (DataTypeType type)
@@ -47,20 +46,6 @@ static DataTypeFunction *dataTypeFunction_init (DataType *returnType, DataType *
 	return t;
 }
 
-DataType *dataType_initPointer (DataType *to)
-{
-	DataType *t = dataType_init(DataType_Pointer);
-	t->as.pointer = dataTypePointer_init(to);
-	return t;
-}
-
-static DataTypePointer *dataTypePointer_init (DataType *to)
-{
-	DataTypePointer *t = mem_alloc(sizeof(*t));
-	t->to = to;
-	return t;
-}
-
 DataType *dataType_initULong (void)
 {
 	DataType *t = dataType_init(DataType_ULong);
@@ -84,11 +69,6 @@ bool dataType_isFunction (DataType *t)
 	return t->type == DataType_Function;
 }
 
-bool dataType_isPointer (DataType *t)
-{
-	return t->type == DataType_Pointer;
-}
-
 bool dataType_isULong (DataType *t)
 {
 	return t->type == DataType_ULong;
@@ -98,7 +78,6 @@ size_t dataType_getSize (DataType *t)
 {
 	switch (t->type) {
 		case DataType_Boolean: return BYTE;
-		case DataType_Pointer: return QWORD;
 		case DataType_ULong: return QWORD;
 		default: return 0;
 	}

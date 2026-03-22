@@ -106,10 +106,6 @@ struct token_token *scanner_scan (char *source)
 		case '+': current++; addToken(token_plus); continue;
 		case '-': current++; addToken(token_minus); continue;
 
-		case '&':
-			current++;
-			addToken(match('&') ? token_andAnd : token_and);
-			continue;
 		case '!':
 			current++;
 			addToken(match('=') ? token_bangEqual : token_bang);
@@ -123,6 +119,12 @@ struct token_token *scanner_scan (char *source)
 		if (check('|') && peek('|')) {
 			current += 2;
 			addToken(token_pipePipe);
+			continue;
+		}
+
+		if (check('&') && peek('&')) {
+			current += 2;
+			addToken(token_andAnd);
 			continue;
 		}
 

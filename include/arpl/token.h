@@ -4,7 +4,6 @@
 #include <stdbool.h>
 
 enum token_type {
-	token_and,
 	token_andAnd,
 	token_bang,
 	token_bangEqual,

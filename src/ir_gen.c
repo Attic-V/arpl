@@ -289,8 +289,6 @@ static void visitExpressionPrefix (AstExpression *expression)
 	visitExpression(e->e);
 	size_t size = dataType_getSize(e->e->dataType);
 	switch (e->operator.type) {
-		case token_and:
-			break;
 		case token_bang:
 			addInstruction(ir_initNot(size));
 			addInstruction(ir_initPush(1));
@@ -298,14 +296,6 @@ static void visitExpressionPrefix (AstExpression *expression)
 			break;
 		case token_minus:
 			addInstruction(ir_initNeg(size));
-			break;
-		case token_star:
-			if (expression->as.prefix->e->modifiable) {
-				addInstruction(ir_initDeref(size));
-			}
-			if (!expression->modifiable) {
-				addInstruction(ir_initDeref(size));
-			}
 			break;
 		default:;
 	}

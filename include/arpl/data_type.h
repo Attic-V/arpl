@@ -18,17 +18,12 @@ typedef struct {
 } DataTypeFunction;
 
 typedef struct {
-	DataType *to;
-} DataTypePointer;
-
-typedef struct {
 	char _unused;
 } DataTypeULong;
 
 typedef enum {
 	DataType_Boolean,
 	DataType_Function,
-	DataType_Pointer,
 	DataType_ULong,
 
 	DataTypeType_Count,
@@ -39,7 +34,6 @@ struct DataType {
 	union {
 		DataTypeBoolean *boolean;
 		DataTypeFunction *function;
-		DataTypePointer *pointer;
 		DataTypeULong *ulong;
 	} as;
 	DataType *next;
@@ -48,12 +42,10 @@ struct DataType {
 
 DataType *dataType_initBoolean (void);
 DataType *dataType_initFunction (DataType *returnType, DataType *parameters);
-DataType *dataType_initPointer (DataType *to);
 DataType *dataType_initULong (void);
 
 bool dataType_isBoolean (DataType *t);
 bool dataType_isFunction (DataType *t);
-bool dataType_isPointer (DataType *t);
 bool dataType_isULong (DataType *t);
 
 size_t dataType_getSize (DataType *type);

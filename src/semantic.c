@@ -222,7 +222,6 @@ static void visitExpression (AstExpression *node)
 		case AstExpression_Binary:
 			visitExpressionBinary(node->as.binary);
 			switch (node->as.binary->operator.type) {
-				case token_and:
 				case token_plus:
 				case token_minus:
 				case token_star:
@@ -259,13 +258,6 @@ static void visitExpression (AstExpression *node)
 				case token_minus:
 					node->dataType = node->as.prefix->e->dataType;
 					break;
-				case token_and:
-					node->dataType = dataType_initPointer(node->as.prefix->e->dataType);
-					break;
-				case token_star:
-					node->dataType = node->as.prefix->e->dataType->as.pointer->to;
-					node->modifiable = true;
-					break;
 				default:;
 			}
 			break;
@@ -299,7 +291,6 @@ static void visitExpressionBinary (AstExpressionBinary *node)
 	visitExpression(node->a);
 	visitExpression(node->b);
 	switch (node->operator.type) {
-		case token_and:
 		case token_less:
 		case token_plus:
 		case token_minus:
@@ -373,17 +364,6 @@ static void visitExpressionPrefix (AstExpressionPrefix *node)
 				e(node->operator, "operand must be a number");
 			}
 			node->e->modifiable = false;
-			break;
-		case token_and:
-			if (!node->e->modifiable) {
-				e(node->operator, "operand must be modifiable");
-			}
-			break;
-		case token_star:
-			if (!dataType_isPointer(node->e->dataType)) {
-				e(node->operator, "operand must be a pointer");
-				exit(1);
-			}
 			break;
 		default:;
 	}

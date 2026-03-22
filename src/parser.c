@@ -55,7 +55,6 @@ static DataType *getType (void)
 	switch (token.type) {
 		case token_ulong: return dataType_initULong();
 		case token_bool: return dataType_initBoolean();
-		case token_star: return dataType_initPointer(getType());
 		default:;
 	}
 	err(token, "expected type");
@@ -111,10 +110,7 @@ static AstExpression *getExpressionCall (void)
 
 static AstExpression *getExpressionUnaryPrefix (void)
 {
-	if (
-		check(token_and) || check(token_bang) ||
-		check(token_minus) || check(token_star)
-	) {
+	if (check(token_bang) || check(token_minus)) {
 		struct token_token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionUnaryPrefix();
 		return ast_initExpressionPrefix(operator, right);
