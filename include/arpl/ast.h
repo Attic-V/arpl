@@ -87,14 +87,6 @@ typedef struct {
 } AstStatementBlock;
 
 typedef struct {
-	struct token_token keyword;
-} AstStatementBreakL;
-
-typedef struct {
-	struct token_token keyword;
-} AstStatementContinueL;
-
-typedef struct {
 	AstExpression *expression;
 } AstStatementExpr;
 
@@ -130,8 +122,6 @@ typedef struct {
 
 typedef enum {
 	AstStatement_Block,
-	AstStatement_BreakL,
-	AstStatement_ContinueL,
 	AstStatement_Expr,
 	AstStatement_IfE,
 	AstStatement_Init,
@@ -144,8 +134,6 @@ struct AstStatement {
 	AstStatementType type;
 	union {
 		AstStatementBlock *block;
-		AstStatementBreakL *breakL;
-		AstStatementContinueL *continueL;
 		AstStatementExpr *expr;
 		AstStatementIfE *ifE;
 		AstStatementInit *init;
@@ -205,9 +193,7 @@ AstRoot *ast_initRoot (AstDeclaration *declarations);
 AstDeclaration *ast_initDeclarationFunction (struct token_token keyword, struct token_token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters);
 
 AstStatement *ast_initStatementBlock (AstStatement *children);
-AstStatement *ast_initStatementBreakL (struct token_token keyword);
 AstStatement *ast_initStatementCaseL (AstExpression *e, AstStatement *body, struct token_token keyword);
-AstStatement *ast_initStatementContinueL (struct token_token keyword);
 AstStatement *ast_initStatementExpr (AstExpression *expression);
 AstStatement *ast_initStatementForI (AstStatement *init, AstExpression* condition, AstExpression *update, AstStatement *body, struct token_token keyword);
 AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyord);

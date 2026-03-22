@@ -15,8 +15,6 @@ static void visitDeclarationFunction (AstDeclarationFunction *declaration);
 
 static void visitStatement (AstStatement *statement);
 static void visitStatementBlock (AstStatementBlock *statement);
-static void visitStatementBreakL (AstStatementBreakL *statement);
-static void visitStatementContinueL (AstStatementContinueL *statement);
 static void visitStatementExpr (AstStatementExpr *statement);
 static void visitStatementIfE (AstStatementIfE *statement);
 static void visitStatementInit (AstStatementInit *statement);
@@ -117,8 +115,6 @@ static void visitStatement (AstStatement *statement)
 {
 	switch (statement->type) {
 		case AstStatement_Block: visitStatementBlock(statement->as.block); break;
-		case AstStatement_BreakL: visitStatementBreakL(statement->as.breakL); break;
-		case AstStatement_ContinueL: visitStatementContinueL(statement->as.continueL); break;
 		case AstStatement_Expr: visitStatementExpr(statement->as.expr); break;
 		case AstStatement_IfE: visitStatementIfE(statement->as.ifE); break;
 		case AstStatement_Init: visitStatementInit(statement->as.init); break;
@@ -138,20 +134,6 @@ static void visitStatementBlock (AstStatementBlock *statement)
 		restoreSnapshot_continueLabel(snapshot);
 		restoreSnapshot_breakLabel(snapshot);
 	}
-}
-
-static void visitStatementBreakL (AstStatementBreakL *statement)
-{
-	(void)statement;
-
-	addInstruction(ir_initJmp(gen.breakLabel));
-}
-
-static void visitStatementContinueL (AstStatementContinueL *statement)
-{
-	(void)statement;
-
-	addInstruction(ir_initJmp(gen.continueLabel));
 }
 
 static void visitStatementExpr (AstStatementExpr *statement)

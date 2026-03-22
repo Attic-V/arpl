@@ -217,20 +217,6 @@ static AstStatement *getStatementBlock (void)
 	return ast_initStatementBlock(statements);
 }
 
-static AstStatement *getStatementBreakL (void)
-{
-	struct token_token keyword = expect(break, 'break');
-	expect(semicolon, ';');
-	return ast_initStatementBreakL(keyword);
-}
-
-static AstStatement *getStatementContinueL (void)
-{
-	struct token_token keyword = expect(continue, 'continue');
-	expect(semicolon, ';');
-	return ast_initStatementContinueL(keyword);
-}
-
 static AstStatement *getStatementExpr (void)
 {
 	AstStatement *statement = ast_initStatementExpr(getExpression());
@@ -298,8 +284,6 @@ static AstStatement *getStatementWhileC (void)
 static AstStatement *getStatement (void)
 {
 	switch (parser.tokens[parser.current].type) {
-		case token_break: return getStatementBreakL();
-		case token_continue: return getStatementContinueL();
 		case token_if: return getStatementIfE();
 		case token_lbrace: return getStatementBlock();
 		case token_return: return getStatementReturnE();

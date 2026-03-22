@@ -9,8 +9,6 @@ static AstExpression *ast_initExpression (AstExpressionType type);
 static AstDeclarationFunction *astDeclaration_initFunction (struct token_token keyword, struct token_token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters);
 
 static AstStatementBlock *astStatement_initBlock (AstStatement *children);
-static AstStatementBreakL *astStatement_initBreakL (struct token_token keyword);
-static AstStatementContinueL *astStatement_initContinueL (struct token_token keyword);
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression);
 static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyword);
 static AstStatementInit *astStatement_initInit (struct token_token identifier, DataType *type, AstExpression *expression, struct token_token operator);
@@ -76,20 +74,6 @@ AstStatement *ast_initStatementBlock (AstStatement *children)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_Block);
 	statement->as.block = astStatement_initBlock(children);
-	return statement;
-}
-
-AstStatement *ast_initStatementBreakL (struct token_token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_BreakL);
-	statement->as.breakL = astStatement_initBreakL(keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementContinueL (struct token_token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_ContinueL);
-	statement->as.continueL = astStatement_initContinueL(keyword);
 	return statement;
 }
 
@@ -223,20 +207,6 @@ static AstStatementBlock *astStatement_initBlock (AstStatement *children)
 	AstStatementBlock *block = mem_alloc(sizeof(*block));
 	block->children = children;
 	return block;
-}
-
-static AstStatementBreakL *astStatement_initBreakL (struct token_token keyword)
-{
-	AstStatementBreakL *breakL = mem_alloc(sizeof(*breakL));
-	breakL->keyword = keyword;
-	return breakL;
-}
-
-static AstStatementContinueL *astStatement_initContinueL (struct token_token keyword)
-{
-	AstStatementContinueL *continueL = mem_alloc(sizeof(*continueL));
-	continueL->keyword = keyword;
-	return continueL;
 }
 
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression)
