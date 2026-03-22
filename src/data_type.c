@@ -94,19 +94,6 @@ bool dataType_isULong (DataType *t)
 	return t->type == DataType_ULong;
 }
 
-bool dataType_equal (DataType *a, DataType *b)
-{
-	if (a->type != b->type) {
-		return false;
-	}
-	switch (a->type) {
-		case DataType_Boolean: return true;
-		case DataType_Pointer: return dataType_equal(a->as.pointer->to, b->as.pointer->to);
-		case DataType_ULong: return true;
-		default: return false;
-	}
-}
-
 size_t dataType_getSize (DataType *t)
 {
 	switch (t->type) {
@@ -115,9 +102,4 @@ size_t dataType_getSize (DataType *t)
 		case DataType_ULong: return QWORD;
 		default: return 0;
 	}
-}
-
-DataType *dataType_larger (DataType *a, DataType *b)
-{
-	return dataType_getSize(a) > dataType_getSize(b) ? a : b;
 }
