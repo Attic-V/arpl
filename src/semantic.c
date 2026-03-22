@@ -32,16 +32,12 @@ static void visitExpressionPrefix (AstExpressionPrefix *node);
 static void visitExpressionVar (AstExpressionVar *node);
 
 #define e(token, message) \
-	do { \
-		analyzer.hadError = true; \
-		err(token, message); \
-	} while (0)
+	do { err(token, message); exit(1); } while (0)
 
 typedef struct {
 	Scope *previousScope;
 	Scope *currentScope;
 	size_t currentPhysicalIndex;
-	bool hadError;
 	DataType *functionReturnType;
 } Analyzer;
 
@@ -51,13 +47,8 @@ void analyze (Ast *ast)
 {
 	analyzer.previousScope = NULL;
 	analyzer.currentScope = NULL;
-	analyzer.hadError = false;
 
 	visitAst(ast);
-
-	if (analyzer.hadError) {
-		exit(1);
-	}
 }
 
 static void visitAst (Ast *ast)
