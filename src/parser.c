@@ -12,9 +12,6 @@ static AstExpression *getExpression (void);
 static AstStatement *getStatement (void);
 static AstDeclaration *getDeclaration (void);
 
-#define expect(ttype, str) \
-	consume(token_##ttype, "expected "#str)
-
 typedef struct {
 	struct token_token *tokens;
 	int current;
@@ -69,7 +66,7 @@ static AstExpression *getExpressionPrimary (void)
 			return ast_initExpressionNumber(token);
 		case token_lparen: {
 			AstExpression *expression = getExpression();
-			expect(rparen, ')');
+			consume(token_rparen, "expected ')'");
 			return expression;
 		}
 		case token_true:
@@ -102,7 +99,8 @@ static AstExpression *getExpressionCall (void)
 			} while (match(token_comma));
 		}
 		dll_rewind(arguments);
-		struct token_token rparen = expect(rparen, ')');
+		struct token_token rparen =
+			consume(token_rparen, "expected ')'");
 		e = ast_initExpressionCall(e, lparen, rparen, arguments);
 	}
 	return e;
@@ -202,13 +200,13 @@ static AstExpression *getExpression (void)
 
 static AstStatement *getStatementBlock (void)
 {
-	expect(lbrace, '{');
+	consume(token_lbrace, "expected '{'");
 	AstStatement *statements = NULL;
 	while (!check(token_rbrace)) {
 		AstStatement *statement = getStatement();
 		dll_shove(statements, statement);
 	}
-	expect(rbrace, '}');
+	consume(token_rbrace, "expected '}'");
 	dll_rewind(statements);
 	return ast_initStatementBlock(statements);
 }
@@ -216,16 +214,16 @@ static AstStatement *getStatementBlock (void)
 static AstStatement *getStatementExpr (void)
 {
 	AstStatement *statement = ast_initStatementExpr(getExpression());
-	expect(semicolon, ';');
+	consume(token_semicolon, "expected ';'");
 	return statement;
 }
 
 static AstStatement *getStatementIfE (void)
 {
-	struct token_token keyword = expect(if, 'if');
-	expect(lparen, '(');
+	struct token_token keyword = consume(token_if, "expected 'if'");
+	consume(token_lparen, "expected '('");
 	AstExpression *condition = getExpression();
-	expect(rparen, ')');
+	consume(token_rparen, "expected ')'");
 	AstStatement *a = getStatement();
 	AstStatement *b = NULL;
 	if (check(token_else)) {
@@ -237,30 +235,31 @@ static AstStatement *getStatementIfE (void)
 
 static AstStatement *getStatementReturnE (void)
 {
-	struct token_token keyword = expect(return, 'return');
+	struct token_token keyword = consume(token_return, "expected 'return'");
 	AstExpression *expression = NULL;
 	if (!check(token_semicolon)) {
 		expression = getExpression();
 	}
-	expect(semicolon, ';');
+	consume(token_semicolon, "expected ';'");
 	return ast_initStatementReturnE(keyword, expression);
 }
 
 static AstStatement *getStatementVar (void)
 {
-	expect(var, 'var');
-	struct token_token identifier = expect(identifier, identifier);
+	consume(token_var, "expected 'var'");
+	struct token_token identifier =
+		consume(token_identifier, "expected identifier");
 	DataType *type = getType();
-	expect(semicolon, ';');
+	consume(token_semicolon, "expected ';'");
 	return ast_initStatementVar(identifier, type);
 }
 
 static AstStatement *getStatementWhileC (void)
 {
-	struct token_token keyword = expect(while, 'while');
-	expect(lparen, '(');
+	struct token_token keyword = consume(token_while, "expected 'while'");
+	consume(token_lparen, "expected '('");
 	AstExpression *condition = getExpression();
-	expect(rparen, ')');
+	consume(token_rparen, "expected ')'");
 	AstStatement *statement = NULL;
 	if (check(token_semicolon)) {
 		parser.current++;
@@ -284,16 +283,19 @@ static AstStatement *getStatement (void)
 
 static AstParameter *getParameter (void)
 {
-	struct token_token identifier = expect(identifier, identifier);
+	struct token_token identifier =
+		consume(token_identifier, "expected identifier");
 	DataType *type = getType();
 	return ast_initParameter(identifier, type);
 }
 
 static AstDeclaration *getDeclarationFunction (void)
 {
-	struct token_token keyword = expect(fn, 'fn');
-	struct token_token identifier = expect(identifier, identifier);
-	expect(lparen, '(');
+	struct token_token keyword = consume(token_fn, "expected 'fn'");
+	struct token_token identifier =
+		consume(token_identifier, "expected identifier");
+
+	consume(token_lparen, "expected '('");
 	AstParameter *parameters = NULL;
 	if (!check(token_rparen)) {
 		do {
@@ -302,7 +304,7 @@ static AstDeclaration *getDeclarationFunction (void)
 		} while (match(token_comma));
 	}
 	dll_rewind(parameters);
-	expect(rparen, ')');
+	consume(token_rparen, "expected ')'");
 	DataType *returnType = getType();
 	return ast_initDeclarationFunction(keyword, identifier, getStatementBlock(), returnType, parameters);
 }
