@@ -193,7 +193,8 @@ struct ast_declaration {
 };
 
 struct ast_ast {
-	struct ast_declaration *declaration;
+	struct ast_declaration **declarations;
+	int declarationc;
 };
 
 void ast_display (struct ast_ast *ast);

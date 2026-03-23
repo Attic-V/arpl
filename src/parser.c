@@ -580,16 +580,23 @@ struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 	arena = astArena;
 	current = tokens;
 
-	struct ast_ast *ast = arena_allocate(arena, sizeof(*ast));
-	ast->declaration = getDeclaration();
+	int dsCount = 0;
+	int dsCap;
+	struct ast_declaration **ds = malloc(sizeof(*ds) * (dsCap = 1));
 
-	if (current->type != token_eof) {
-		fprintf(
-			stderr, "%d: incomplete parse, encountered '%.*s'\n",
-			current->line, current->length, current->lexeme
-		);
-		exit(1);
+	while (!match(token_eof)) {
+		if (dsCount == dsCap) {
+			ds = realloc(ds, sizeof(*ds) * (dsCap *= 2));
+		}
+
+		ds[dsCount++] = getDeclaration();
 	}
+
+	struct ast_ast *ast = arena_allocate(arena, sizeof(*ast));
+	ast->declarations = arena_allocate(arena, sizeof(*ds) * dsCount);
+	memcpy(ast->declarations, ds, sizeof(*ds) * dsCount);
+	free(ds);
+	ast->declarationc = dsCount;
 
 	return ast;
 }

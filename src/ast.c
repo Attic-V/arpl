@@ -260,6 +260,10 @@ void ast_display (struct ast_ast *ast)
 {
 	depth = 0;
 
-	displayDeclaration(ast->declaration);
-	printf("\n");
+	for (int i = 0; i < ast->declarationc; i++) {
+		displayDeclaration(ast->declarations[i]);
+		printf("\n");
+
+		if (i < ast->declarationc - 1) printf("\n");
+	}
 }
