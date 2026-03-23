@@ -235,9 +235,25 @@ static struct ast_expression *getSumOrDiff (void)
 	return expression;
 }
 
+static struct ast_expression *getRelation (void)
+{
+	struct ast_expression *expression = getSumOrDiff();
+
+	while (match(token_less)) {
+		struct ast_expression *left = expression;
+		struct ast_expression *right = getSumOrDiff();
+
+		expression = createExpression(ast_less);
+		expression->as.less.left = left;
+		expression->as.less.right = right;
+	}
+
+	return expression;
+}
+
 static struct ast_expression *getExpression (void)
 {
-	return getSumOrDiff();
+	return getRelation();
 }
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)

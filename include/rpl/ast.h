@@ -48,6 +48,11 @@ struct ast_diff {
 	struct ast_expression *right;
 };
 
+struct ast_less {
+	struct ast_expression *left;
+	struct ast_expression *right;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -59,6 +64,7 @@ enum ast_expressionType {
 	ast_product,
 	ast_sum,
 	ast_diff,
+	ast_less,
 };
 
 struct ast_expression {
@@ -74,6 +80,7 @@ struct ast_expression {
 		struct ast_product product;
 		struct ast_sum sum;
 		struct ast_diff diff;
+		struct ast_less less;
 	} as;
 };
 
