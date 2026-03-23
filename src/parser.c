@@ -16,6 +16,13 @@ static struct ast_expression *createExpression (enum ast_expressionType type)
 	return e;
 }
 
+static struct ast_statement *createStatement (enum ast_statementType type)
+{
+	struct ast_statement *s = arena_allocate(arena, sizeof(*s));
+	s->type = type;
+	return s;
+}
+
 static void expect (char *expected)
 {
 	fprintf(stderr, "%d: expected %s, ", current->line, expected);
@@ -320,13 +327,21 @@ static struct ast_expression *getExpression (void)
 	return getAssign();
 }
 
+static struct ast_statement *getStatement (void)
+{
+	struct ast_statement *statement = createStatement(ast_expstm);
+	statement->as.expstm.expression = getExpression();
+	consume(token_semicolon, "';'");
+	return statement;
+}
+
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 {
 	arena = astArena;
 	current = tokens;
 
 	struct ast_ast *ast = arena_allocate(arena, sizeof(*ast));
-	ast->expression = getExpression();
+	ast->statement = getStatement();
 
 	if (current->type != token_eof) {
 		fprintf(

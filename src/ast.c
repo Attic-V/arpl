@@ -134,9 +134,21 @@ static void displayExpression (struct ast_expression *expression)
 	}
 }
 
+static void displayExpstm (struct ast_expstm expstm)
+{
+	displayExpression(expstm.expression);
+}
+
+static void displayStatement (struct ast_statement *statement)
+{
+	switch (statement->type) {
+	case ast_expstm: displayExpstm(statement->as.expstm); break;
+	}
+
+	printf(";\n");
+}
+
 void ast_display (struct ast_ast *ast)
 {
-	displayExpression(ast->expression);
-
-	printf("\n");
+	displayStatement(ast->statement);
 }
