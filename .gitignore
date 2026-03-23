@@ -2,7 +2,3 @@ subprojects/*
 !subprojects/*.wrap
 
 *.rpl
-
-out
-out.o
-out.s
