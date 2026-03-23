@@ -64,6 +64,20 @@ static void displayProduct (struct ast_product product)
 	displayExpression(product.right);
 }
 
+static void displaySum (struct ast_sum sum)
+{
+	displayExpression(sum.left);
+	printf(" + ");
+	displayExpression(sum.right);
+}
+
+static void displayDiff (struct ast_diff diff)
+{
+	displayExpression(diff.left);
+	printf(" - ");
+	displayExpression(diff.right);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -75,6 +89,8 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_not: displayNot(expression->as.not); break;
 	case ast_negate: displayNegate(expression->as.negate); break;
 	case ast_product: displayProduct(expression->as.product); break;
+	case ast_sum: displaySum(expression->as.sum); break;
+	case ast_diff: displayDiff(expression->as.diff); break;
 	}
 }
 

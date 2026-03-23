@@ -206,9 +206,38 @@ static struct ast_expression *getProduct (void)
 	return expression;
 }
 
+static struct ast_expression *getSumOrDiff (void)
+{
+	struct ast_expression *expression = getProduct();
+
+	for (;;) {
+		if (match(token_plus)) {
+			struct ast_expression *left = expression;
+			struct ast_expression *right = getProduct();
+
+			expression = createExpression(ast_sum);
+			expression->as.sum.left = left;
+			expression->as.sum.right = right;
+			continue;
+		}
+		if (match(token_minus)) {
+			struct ast_expression *left = expression;
+			struct ast_expression *right = getProduct();
+
+			expression = createExpression(ast_diff);
+			expression->as.diff.left = left;
+			expression->as.diff.right = right;
+			continue;
+		}
+		break;
+	}
+
+	return expression;
+}
+
 static struct ast_expression *getExpression (void)
 {
-	return getProduct();
+	return getSumOrDiff();
 }
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
