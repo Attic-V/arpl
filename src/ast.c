@@ -5,6 +5,13 @@
 static void displayExpression (struct ast_expression *expression);
 static void displayStatement (struct ast_statement *statement);
 
+static int depth;
+
+static void indent (void)
+{
+	for (int i = 0; i < depth; i++) printf("\t");
+}
+
 static void displayNumber (struct ast_number number)
 {
 	printf("%d", number.value);
@@ -138,25 +145,30 @@ static void displayExpression (struct ast_expression *expression)
 static void displayExpstm (struct ast_expstm expstm)
 {
 	displayExpression(expstm.expression);
-	printf(";\n");
+	printf(";");
 }
 
 static void displayReturn (struct ast_return return_)
 {
 	printf("return ");
 	displayExpression(return_.expression);
-	printf(";\n");
+	printf(";");
 }
 
 static void displayBlock (struct ast_block block)
 {
 	printf("{\n");
+	depth++;
 
 	for (int i = 0; i < block.stmtc; i++) {
+		indent();
 		displayStatement(block.stmts[i]);
+		printf("\n");
 	}
 
-	printf("}\n");
+	depth--;
+	indent();
+	printf("}");
 }
 
 static void displayWhile (struct ast_while while_)
@@ -175,7 +187,7 @@ static void displayIf (struct ast_if if_)
 	displayStatement(if_.ifbody);
 
 	if (if_.elsebody != NULL) {
-		printf("else ");
+		printf(" else ");
 		displayStatement(if_.elsebody);
 	}
 }
@@ -193,5 +205,8 @@ static void displayStatement (struct ast_statement *statement)
 
 void ast_display (struct ast_ast *ast)
 {
+	depth = 0;
+
 	displayStatement(ast->statement);
+	printf("\n");
 }
