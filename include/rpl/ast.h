@@ -3,206 +3,51 @@
 
 #include <stdbool.h>
 
-#include "data_type.h"
-#include "scope.h"
-#include "table.h"
-#include "token.h"
+struct ast_number {
+	int value;
+};
 
-typedef struct AstExpression AstExpression;
-
-typedef struct {
-	AstExpression *a;
-	AstExpression *b;
-	struct token_token operator;
-} AstExpressionAssign;
-
-typedef struct {
-	AstExpression *a;
-	AstExpression *b;
-	struct token_token operator;
-} AstExpressionBinary;
-
-typedef struct {
+struct ast_boolean {
 	bool value;
-} AstExpressionBoolean;
-
-typedef struct AstArgument AstArgument;
-
-struct AstArgument {
-	AstExpression *expression;
-	AstArgument *next;
-	AstArgument *previous;
 };
 
-typedef struct {
-	AstExpression *e;
-	struct token_token lparen;
-	struct token_token rparen;
-	AstArgument *arguments;
-} AstExpressionCall;
+struct ast_var {
+	char *identifier;
+};
 
-typedef struct {
-	struct token_token value;
-} AstExpressionNumber;
+struct ast_group {
+	struct ast_expression *expression;
+};
 
-typedef struct {
-	struct token_token operator;
-	AstExpression *e;
-} AstExpressionPrefix;
+struct ast_call {
+	struct ast_expression *callee;
+	struct ast_expression **args;
+	int argc;
+};
 
-typedef struct {
-	struct token_token identifier;
-} AstExpressionVar;
+enum ast_expressionType {
+	ast_number,
+	ast_boolean,
+	ast_var,
+	ast_group,
+	ast_call,
+};
 
-typedef enum {
-	AstExpression_Assign,
-	AstExpression_Binary,
-	AstExpression_Boolean,
-	AstExpression_Call,
-	AstExpression_Number,
-	AstExpression_Prefix,
-	AstExpression_Var,
-} AstExpressionType;
-
-struct AstExpression {
-	AstExpressionType type;
+struct ast_expression {
+	enum ast_expressionType type;
 	union {
-		AstExpressionAssign *assign;
-		AstExpressionBinary *binary;
-		AstExpressionBoolean *boolean;
-		AstExpressionCall *call;
-		AstExpressionNumber *number;
-		AstExpressionPrefix *prefix;
-		AstExpressionVar *var;
+		struct ast_number number;
+		struct ast_boolean boolean;
+		struct ast_var var;
+		struct ast_group group;
+		struct ast_call call;
 	} as;
-	DataType *dataType;
-	bool modifiable;
 };
 
-typedef struct AstStatement AstStatement;
-
-typedef struct {
-	AstStatement *children;
-	Scope *scope;
-} AstStatementBlock;
-
-typedef struct {
-	AstExpression *expression;
-} AstStatementExpr;
-
-typedef struct {
-	AstExpression *condition;
-	AstStatement *a;
-	AstStatement *b;
-	struct token_token keyword;
-} AstStatementIfE;
-
-typedef struct {
-	struct token_token keyword;
-	AstExpression *expression;
-} AstStatementReturnE;
-
-typedef struct {
-	struct token_token identifier;
-	DataType *type;
-} AstStatementVar;
-
-typedef struct {
-	AstExpression *condition;
-	AstStatement *a;
-	struct token_token keyword;
-} AstStatementWhileC;
-
-typedef enum {
-	AstStatement_Block,
-	AstStatement_Expr,
-	AstStatement_IfE,
-	AstStatement_ReturnE,
-	AstStatement_Var,
-	AstStatement_WhileC,
-} AstStatementType;
-
-struct AstStatement {
-	AstStatementType type;
-	union {
-		AstStatementBlock *block;
-		AstStatementExpr *expr;
-		AstStatementIfE *ifE;
-		AstStatementReturnE *returnE;
-		AstStatementVar *var;
-		AstStatementWhileC *whileC;
-	} as;
-	AstStatement* next;
-	AstStatement* previous;
+struct ast_ast {
+	struct ast_expression *expression;
 };
 
-typedef struct AstDeclaration AstDeclaration;
-
-typedef struct AstParameter AstParameter;
-
-struct AstParameter {
-	struct token_token identifier;
-	DataType *type;
-	AstParameter *next;
-	AstParameter *previous;
-};
-
-typedef struct {
-	struct token_token keyword;
-	struct token_token identifier;
-	AstStatement *body;
-	DataType *dataType;
-	AstParameter *parameters;
-	Scope *scope;
-} AstDeclarationFunction;
-
-typedef enum {
-	AstDeclaration_Function,
-} AstDeclarationType;
-
-struct AstDeclaration {
-	AstDeclarationType type;
-	union {
-		AstDeclarationFunction *function;
-	} as;
-	AstDeclaration *next;
-	AstDeclaration *previous;
-};
-
-typedef struct {
-	AstDeclaration *declarations;
-	Scope *scope;
-} AstRoot;
-
-typedef struct {
-	AstRoot *root;
-} Ast;
-
-Ast *ast_init (AstRoot *root);
-AstRoot *ast_initRoot (AstDeclaration *declarations);
-
-AstDeclaration *ast_initDeclarationFunction (struct token_token keyword, struct token_token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters);
-
-AstStatement *ast_initStatementBlock (AstStatement *children);
-AstStatement *ast_initStatementCaseL (AstExpression *e, AstStatement *body, struct token_token keyword);
-AstStatement *ast_initStatementExpr (AstExpression *expression);
-AstStatement *ast_initStatementForI (AstStatement *init, AstExpression* condition, AstExpression *update, AstStatement *body, struct token_token keyword);
-AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, struct token_token keyord);
-AstStatement *ast_initStatementReturnE (struct token_token keyword, AstExpression *expression);
-AstStatement *ast_initStatementSwitchC (AstExpression *e, AstStatement *body);
-AstStatement *ast_initStatementVar (struct token_token identifier, DataType *type);
-AstStatement *ast_initStatementWhileC (AstExpression *condition, AstStatement* a, struct token_token keyword);
-
-AstExpression *ast_initExpressionAssign (AstExpression *a, AstExpression *b, struct token_token operator);
-AstExpression *ast_initExpressionBinary (AstExpression *a, AstExpression *b, struct token_token operator);
-AstExpression *ast_initExpressionBoolean (bool value);
-AstExpression *ast_initExpressionCall (AstExpression *e, struct token_token lparen, struct token_token rparen, AstArgument *arguments);
-AstExpression *ast_initExpressionNumber (struct token_token value);
-AstExpression *ast_initExpressionPrefix (struct token_token operator, AstExpression *e);
-AstExpression *ast_initExpressionTernary (AstExpression *condition, AstExpression *a, AstExpression *b, struct token_token operator);
-AstExpression *ast_initExpressionVar (struct token_token identifier);
-
-AstArgument *ast_initArgument (AstExpression *expression);
-AstParameter *ast_initParameter (struct token_token identifier, DataType *type);
+void ast_display (struct ast_ast *ast);
 
 #endif
