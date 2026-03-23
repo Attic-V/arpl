@@ -335,9 +335,23 @@ static struct ast_statement *getExpstm (void)
 	return statement;
 }
 
+static struct ast_statement *getReturn (void)
+{
+	consume(token_return, "'return'");
+	struct ast_expression *expression = getExpression();
+	consume(token_semicolon, "';'");
+
+	struct ast_statement *statement = createStatement(ast_return);
+	statement->as.return_.expression = expression;
+	return statement;
+}
+
 static struct ast_statement *getStatement (void)
 {
-	return getExpstm();
+	switch (current->type) {
+	case token_return: return getReturn();
+	default: return getExpstm();
+	}
 }
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)

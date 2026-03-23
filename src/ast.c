@@ -139,10 +139,17 @@ static void displayExpstm (struct ast_expstm expstm)
 	displayExpression(expstm.expression);
 }
 
+static void displayReturn (struct ast_return return_)
+{
+	printf("return ");
+	displayExpression(return_.expression);
+}
+
 static void displayStatement (struct ast_statement *statement)
 {
 	switch (statement->type) {
 	case ast_expstm: displayExpstm(statement->as.expstm); break;
+	case ast_return: displayReturn(statement->as.return_); break;
 	}
 
 	printf(";\n");

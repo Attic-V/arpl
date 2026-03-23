@@ -116,14 +116,20 @@ struct ast_expstm {
 	struct ast_expression *expression;
 };
 
+struct ast_return {
+	struct ast_expression *expression;
+};
+
 enum ast_statementType {
 	ast_expstm,
+	ast_return,
 };
 
 struct ast_statement {
 	enum ast_statementType type;
 	union {
 		struct ast_expstm expstm;
+		struct ast_return return_;
 	} as;
 };
 
