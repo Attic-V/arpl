@@ -45,6 +45,18 @@ static void displayCall (struct ast_call call)
 	printf(")");
 }
 
+static void displayNot (struct ast_not not)
+{
+	printf("!");
+	displayExpression(not.expression);
+}
+
+static void displayNegate (struct ast_negate negate)
+{
+	printf("-");
+	displayExpression(negate.expression);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -53,6 +65,8 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_var: displayVar(expression->as.var); break;
 	case ast_group: displayGroup(expression->as.group); break;
 	case ast_call: displayCall(expression->as.call); break;
+	case ast_not: displayNot(expression->as.not); break;
+	case ast_negate: displayNegate(expression->as.negate); break;
 	}
 }
 

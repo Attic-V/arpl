@@ -25,12 +25,22 @@ struct ast_call {
 	int argc;
 };
 
+struct ast_not {
+	struct ast_expression *expression;
+};
+
+struct ast_negate {
+	struct ast_expression *expression;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
 	ast_var,
 	ast_group,
 	ast_call,
+	ast_not,
+	ast_negate,
 };
 
 struct ast_expression {
@@ -41,6 +51,8 @@ struct ast_expression {
 		struct ast_var var;
 		struct ast_group group;
 		struct ast_call call;
+		struct ast_not not;
+		struct ast_negate negate;
 	} as;
 };
 

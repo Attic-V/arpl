@@ -173,9 +173,26 @@ static struct ast_expression *getCall (void)
 	return expression;
 }
 
+static struct ast_expression *getUnary (void)
+{
+	if (match(token_bang)) {
+		struct ast_expression *expression = getUnary();
+		struct ast_expression *not = createExpression(ast_not);
+		not->as.not.expression = expression;
+		return not;
+	}
+	if (match(token_minus)) {
+		struct ast_expression *expression = getUnary();
+		struct ast_expression *negate = createExpression(ast_negate);
+		negate->as.negate.expression = expression;
+		return negate;
+	}
+	return getCall();
+}
+
 static struct ast_expression *getExpression (void)
 {
-	return getCall();
+	return getUnary();
 }
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
