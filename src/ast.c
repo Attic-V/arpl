@@ -85,6 +85,13 @@ static void displayLess (struct ast_less less)
 	displayExpression(less.right);
 }
 
+static void displayEqual (struct ast_equal equal)
+{
+	displayExpression(equal.left);
+	printf(" == ");
+	displayExpression(equal.right);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -99,6 +106,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_sum: displaySum(expression->as.sum); break;
 	case ast_diff: displayDiff(expression->as.diff); break;
 	case ast_less: displayLess(expression->as.less); break;
+	case ast_equal: displayEqual(expression->as.equal); break;
 	}
 }
 

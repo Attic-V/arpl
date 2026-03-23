@@ -251,9 +251,25 @@ static struct ast_expression *getRelation (void)
 	return expression;
 }
 
+static struct ast_expression *getEquality (void)
+{
+	struct ast_expression *expression = getRelation();
+
+	while (match(token_equalEqual)) {
+		struct ast_expression *left = expression;
+		struct ast_expression *right = getRelation();
+
+		expression = createExpression(ast_equal);
+		expression->as.less.left = left;
+		expression->as.less.right = right;
+	}
+
+	return expression;
+}
+
 static struct ast_expression *getExpression (void)
 {
-	return getRelation();
+	return getEquality();
 }
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
