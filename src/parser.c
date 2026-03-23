@@ -386,10 +386,31 @@ static struct ast_statement *getWhile (void)
 	return statement;
 }
 
+static struct ast_statement *getIf (void)
+{
+	struct ast_statement *statement;
+	struct ast_statement *ifbody, *elsebody;
+	struct ast_expression *condition;
+
+	consume(token_if, "'if'");
+	consume(token_lparen, "'('");
+	condition = getExpression();
+	consume(token_rparen, "')'");
+	ifbody = getStatement();
+	elsebody = match(token_else) ? getStatement() : NULL;
+
+	statement = createStatement(ast_if);
+	statement->as.if_.condition = condition;
+	statement->as.if_.ifbody = ifbody;
+	statement->as.if_.elsebody = elsebody;
+	return statement;
+}
+
 static struct ast_statement *getStatement (void)
 {
 	switch (current->type) {
 	case token_lbrace: return getBlock();
+	case token_if: return getIf();
 	case token_return: return getReturn();
 	case token_while: return getWhile();
 	default: return getExpstm();

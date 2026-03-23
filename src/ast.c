@@ -167,6 +167,19 @@ static void displayWhile (struct ast_while while_)
 	displayStatement(while_.body);
 }
 
+static void displayIf (struct ast_if if_)
+{
+	printf("if (");
+	displayExpression(if_.condition);
+	printf(") ");
+	displayStatement(if_.ifbody);
+
+	if (if_.elsebody != NULL) {
+		printf("else ");
+		displayStatement(if_.elsebody);
+	}
+}
+
 static void displayStatement (struct ast_statement *statement)
 {
 	switch (statement->type) {
@@ -174,6 +187,7 @@ static void displayStatement (struct ast_statement *statement)
 	case ast_return: displayReturn(statement->as.return_); break;
 	case ast_block: displayBlock(statement->as.block); break;
 	case ast_while: displayWhile(statement->as.while_); break;
+	case ast_if: displayIf(statement->as.if_); break;
 	}
 }
 

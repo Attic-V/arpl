@@ -130,11 +130,17 @@ struct ast_while {
 	struct ast_statement *body;
 };
 
+struct ast_if {
+	struct ast_expression *condition;
+	struct ast_statement *ifbody, *elsebody;
+};
+
 enum ast_statementType {
 	ast_expstm,
 	ast_return,
 	ast_block,
 	ast_while,
+	ast_if,
 };
 
 struct ast_statement {
@@ -144,6 +150,7 @@ struct ast_statement {
 		struct ast_return return_;
 		struct ast_block block;
 		struct ast_while while_;
+		struct ast_if if_;
 	} as;
 };
 
