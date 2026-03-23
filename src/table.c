@@ -2,13 +2,14 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "rpl/arena.h"
+#include <arena/arena.h>
+
 #include "rpl/data.h"
 #include "rpl/hash.h"
 #include "rpl/table.h"
 
 struct Table {
-	Arena *arena;
+	Arena arena;
 	Symbol **symbols;
 	int count;
 	int capacity;
@@ -19,7 +20,7 @@ void table_grow (Table *table);
 
 Table *table_init (int capacity)
 {
-	Arena *arena = arena_init(4 * MB);
+	Arena arena = arena_create();
 	Table *table = arena_allocate(arena, sizeof(*table));
 	table->arena = arena;
 
@@ -36,7 +37,7 @@ Table *table_init (int capacity)
 
 void table_free (Table *table)
 {
-	arena_free(table->arena);
+	arena_destroy(table->arena);
 }
 
 bool table_add (Table *table, Symbol *symbol)

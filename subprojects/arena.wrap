@@ -1,0 +1,4 @@
+[wrap-git]
+directory = arena
+url = https://github.com/Attic-V/arena.git
+revision = 19b87d80bcde22ca3d45e495a2b9b39b7b31ce07
