@@ -106,6 +106,13 @@ static void displayOr (struct ast_or or)
 	displayExpression(or.right);
 }
 
+static void displayAssign (struct ast_assign assign)
+{
+	displayExpression(assign.left);
+	printf(" = ");
+	displayExpression(assign.right);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -123,6 +130,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_equal: displayEqual(expression->as.equal); break;
 	case ast_and: displayAnd(expression->as.and); break;
 	case ast_or: displayOr(expression->as.or); break;
+	case ast_assign: displayAssign(expression->as.assign); break;
 	}
 }
 
