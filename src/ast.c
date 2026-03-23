@@ -236,17 +236,9 @@ static void displayFn (struct ast_fn fn)
 		printf("\n");
 	}
 
-	printf("} {\n");
-	depth++;
+	printf("} ");
 
-	for (int i = 0; i < fn.stmtc; i++) {
-		indent();
-		displayStatement(fn.stmts[i]);
-		printf("\n");
-	}
-
-	printf("}");
-	depth--;
+	displayBlock(fn.body);
 }
 
 static void displayDeclaration (struct ast_declaration *declaration)

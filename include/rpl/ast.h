@@ -160,11 +160,11 @@ struct ast_fn {
 
 	struct ast_local **params;
 	struct ast_local **locals;
-	struct ast_statement **stmts;
 
 	int paramc;
 	int localc;
-	int stmtc;
+
+	struct ast_block body;
 };
 
 enum ast_typeType {

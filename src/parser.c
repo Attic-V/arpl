@@ -486,6 +486,7 @@ static struct ast_declaration *getFunction (void)
 	struct token_token identifierToken;
 	char *identifier;
 	struct ast_type *returnType;
+	struct ast_block body;
 
 	int paramCount = 0;
 	int paramCap;
@@ -494,10 +495,6 @@ static struct ast_declaration *getFunction (void)
 	int localCount = 0;
 	int localCap;
 	struct ast_local **locals = malloc(sizeof(*locals) * (localCap = 1));
-
-	int stmtCount = 0;
-	int stmtCap;
-	struct ast_statement **stmts = malloc(sizeof(*stmts) * (stmtCap = 1));
 
 	consume(token_fn, "'fn'");
 	identifierToken = consume(token_identifier, "identifier");
@@ -529,38 +526,27 @@ static struct ast_declaration *getFunction (void)
 		locals[localCount++] = getLocal();
 	}
 
-	consume(token_lbrace, "'{'");
-	while (!match(token_rbrace)) {
-		if (stmtCount == stmtCap) {
-			stmts = realloc(stmts, sizeof(*stmts) * (stmtCap *= 2));
-		}
-
-		stmts[stmtCount++] = getStatement();
-	}
+	body = getBlock()->as.block;
 
 	declaration = createDeclaration(ast_fn);
 
 	declaration->as.fn.identifier = identifier;
 	declaration->as.fn.returnType = returnType;
+	declaration->as.fn.body = body;
 
 	declaration->as.fn.paramc = paramCount;
 	declaration->as.fn.localc = localCount;
-	declaration->as.fn.stmtc = stmtCount;
 
 	declaration->as.fn.params =
 		arena_allocate(arena, sizeof(*params) * paramCount);
 	declaration->as.fn.locals =
 		arena_allocate(arena, sizeof(*locals) * localCount);
-	declaration->as.fn.stmts =
-		arena_allocate(arena, sizeof(*stmts) * stmtCount);
 
 	memcpy(declaration->as.fn.params, params, sizeof(*params) * paramCount);
 	memcpy(declaration->as.fn.locals, locals, sizeof(*locals) * localCount);
-	memcpy(declaration->as.fn.stmts, stmts, sizeof(*stmts) * stmtCount);
 
 	free(params);
 	free(locals);
-	free(stmts);
 
 	return declaration;
 }
