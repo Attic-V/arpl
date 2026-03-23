@@ -5,6 +5,7 @@
 #include "rpl/parser.h"
 
 static struct ast_expression *getExpression (void);
+static struct ast_statement *getStatement (void);
 
 static Arena arena;
 static struct token_token *current;
@@ -346,9 +347,35 @@ static struct ast_statement *getReturn (void)
 	return statement;
 }
 
+static struct ast_statement *getBlock (void)
+{
+	int count = 0;
+	int cap;
+	struct ast_statement **stmts = malloc(sizeof(*stmts) * (cap = 1));
+
+	consume(token_lbrace, "'{'");
+	while (!match(token_rbrace)) {
+		if (count == cap) {
+			stmts = realloc(stmts, sizeof(*stmts) * (cap *= 2));
+		}
+
+		stmts[count++] = getStatement();
+	}
+
+	struct ast_statement **ss = arena_allocate(arena, sizeof(*ss) * count);
+	memcpy(ss, stmts, sizeof(*ss) * count);
+	free(stmts);
+
+	struct ast_statement *block = createStatement(ast_block);
+	block->as.block.stmts = ss;
+	block->as.block.stmtc = count;
+	return block;
+}
+
 static struct ast_statement *getStatement (void)
 {
 	switch (current->type) {
+	case token_lbrace: return getBlock();
 	case token_return: return getReturn();
 	default: return getExpstm();
 	}

@@ -120,9 +120,15 @@ struct ast_return {
 	struct ast_expression *expression;
 };
 
+struct ast_block {
+	struct ast_statement **stmts;
+	int stmtc;
+};
+
 enum ast_statementType {
 	ast_expstm,
 	ast_return,
+	ast_block,
 };
 
 struct ast_statement {
@@ -130,6 +136,7 @@ struct ast_statement {
 	union {
 		struct ast_expstm expstm;
 		struct ast_return return_;
+		struct ast_block block;
 	} as;
 };
 

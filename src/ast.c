@@ -3,6 +3,7 @@
 #include "rpl/ast.h"
 
 static void displayExpression (struct ast_expression *expression);
+static void displayStatement (struct ast_statement *statement);
 
 static void displayNumber (struct ast_number number)
 {
@@ -137,12 +138,26 @@ static void displayExpression (struct ast_expression *expression)
 static void displayExpstm (struct ast_expstm expstm)
 {
 	displayExpression(expstm.expression);
+	printf(";");
 }
 
 static void displayReturn (struct ast_return return_)
 {
 	printf("return ");
 	displayExpression(return_.expression);
+	printf(";");
+}
+
+static void displayBlock (struct ast_block block)
+{
+	printf("{\n");
+
+	for (int i = 0; i < block.stmtc; i++) {
+		printf("\t");
+		displayStatement(block.stmts[i]);
+	}
+
+	printf("}");
 }
 
 static void displayStatement (struct ast_statement *statement)
@@ -150,9 +165,10 @@ static void displayStatement (struct ast_statement *statement)
 	switch (statement->type) {
 	case ast_expstm: displayExpstm(statement->as.expstm); break;
 	case ast_return: displayReturn(statement->as.return_); break;
+	case ast_block: displayBlock(statement->as.block); break;
 	}
 
-	printf(";\n");
+	printf("\n");
 }
 
 void ast_display (struct ast_ast *ast)
