@@ -30,7 +30,6 @@ enum token_type {
 	token_star,
 	token_true,
 	token_ulong,
-	token_var,
 	token_while,
 };
 

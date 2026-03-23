@@ -30,7 +30,6 @@ static enum token_type getKeywordType (void)
 	if (doesLexemeMatchLiteral("return")) return token_return;
 	if (doesLexemeMatchLiteral("true")) return token_true;
 	if (doesLexemeMatchLiteral("ulong")) return token_ulong;
-	if (doesLexemeMatchLiteral("var")) return token_var;
 	if (doesLexemeMatchLiteral("while")) return token_while;
 	return token_identifier;
 }
