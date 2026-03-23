@@ -1,5 +1,5 @@
-#ifndef arpl_ARENA_H
-#define arpl_ARENA_H
+#ifndef rpl_ARENA_H
+#define rpl_ARENA_H
 
 #include <stddef.h>
 

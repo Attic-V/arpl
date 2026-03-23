@@ -1,5 +1,5 @@
-#ifndef arpl_SEMANTIC_H
-#define arpl_SEMANTIC_H
+#ifndef rpl_SEMANTIC_H
+#define rpl_SEMANTIC_H
 
 #include "ast.h"
 

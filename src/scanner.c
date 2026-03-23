@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "arpl/scanner.h"
+#include "rpl/scanner.h"
 
 static char *start, *current;
 static struct token_token *tokens;

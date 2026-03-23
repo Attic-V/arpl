@@ -1,5 +1,5 @@
-#ifndef arpl_x86_GEN_H
-#define arpl_x86_GEN_H
+#ifndef rpl_x86_GEN_H
+#define rpl_x86_GEN_H
 
 #include "ir.h"
 

@@ -1,5 +1,5 @@
-#ifndef arpl_MEMORY_H
-#define arpl_MEMORY_H
+#ifndef rpl_MEMORY_H
+#define rpl_MEMORY_H
 
 #include <stddef.h>
 

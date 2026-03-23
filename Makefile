@@ -1,6 +1,6 @@
 .PHONY: all clean
 
-TARGET := arpl
+TARGET := rpl
 
 BUILD_DIR := build
 OBJ_DIR := $(BUILD_DIR)/obj

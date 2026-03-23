@@ -1,5 +1,5 @@
-#ifndef arpl_SCOPE_H
-#define arpl_SCOPE_H
+#ifndef rpl_SCOPE_H
+#define rpl_SCOPE_H
 
 #include "table.h"
 

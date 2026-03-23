@@ -1,6 +1,6 @@
 #include <string.h>
 
-#include "arpl/token.h"
+#include "rpl/token.h"
 
 bool token_areEqual (struct token_token a, struct token_token b)
 {

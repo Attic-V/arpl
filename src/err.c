@@ -1,8 +1,8 @@
 #include <stdarg.h>
 #include <stdio.h>
 
-#include "arpl/err.h"
-#include "arpl/token.h"
+#include "rpl/err.h"
+#include "rpl/token.h"
 
 void err (struct token_token location, char *format, ...)
 {

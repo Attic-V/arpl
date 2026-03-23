@@ -1,5 +1,5 @@
-#ifndef arpl_TOKEN_H
-#define arpl_TOKEN_H
+#ifndef rpl_TOKEN_H
+#define rpl_TOKEN_H
 
 #include <stdbool.h>
 

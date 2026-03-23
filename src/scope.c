@@ -1,5 +1,5 @@
-#include "arpl/memory.h"
-#include "arpl/scope.h"
+#include "rpl/memory.h"
+#include "rpl/scope.h"
 
 Scope *scope_init (void)
 {

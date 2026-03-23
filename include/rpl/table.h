@@ -1,5 +1,5 @@
-#ifndef arpl_TABLE_H
-#define arpl_TABLE_H
+#ifndef rpl_TABLE_H
+#define rpl_TABLE_H
 
 #include <stdbool.h>
 

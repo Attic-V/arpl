@@ -3,10 +3,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "arpl/err.h"
-#include "arpl/linked_list.h"
-#include "arpl/memory.h"
-#include "arpl/parser.h"
+#include "rpl/err.h"
+#include "rpl/linked_list.h"
+#include "rpl/memory.h"
+#include "rpl/parser.h"
 
 static AstExpression *getExpression (void);
 static AstStatement *getStatement (void);

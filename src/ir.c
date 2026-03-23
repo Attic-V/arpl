@@ -1,6 +1,6 @@
-#include "arpl/ir.h"
-#include "arpl/linked_list.h"
-#include "arpl/memory.h"
+#include "rpl/ir.h"
+#include "rpl/linked_list.h"
+#include "rpl/memory.h"
 
 static Ir *ir_init (IrType type);
 

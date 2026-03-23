@@ -1,5 +1,5 @@
-#ifndef arpl_DATA_H
-#define arpl_DATA_H
+#ifndef rpl_DATA_H
+#define rpl_DATA_H
 
 #define KB (1024)
 #define MB (1024 * KB)

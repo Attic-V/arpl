@@ -1,4 +1,4 @@
-# arpl - a redesigned programming language
+# RPL: Redesigned Programming Language
 
 ## build
 

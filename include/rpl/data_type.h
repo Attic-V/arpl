@@ -1,5 +1,5 @@
-#ifndef arpl_DATA_TYPE_H
-#define arpl_DATA_TYPE_H
+#ifndef rpl_DATA_TYPE_H
+#define rpl_DATA_TYPE_H
 
 #include <stdbool.h>
 #include <stddef.h>

@@ -1,5 +1,5 @@
-#ifndef arpl_AST_H
-#define arpl_AST_H
+#ifndef rpl_AST_H
+#define rpl_AST_H
 
 #include <stdbool.h>
 

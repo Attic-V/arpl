@@ -1,6 +1,6 @@
 build/
 
-*.arpl
+*.rpl
 
 out
 out.o
