@@ -12,6 +12,20 @@ static void indent (void)
 	for (int i = 0; i < depth; i++) printf("\t");
 }
 
+static void displayType (struct ast_type *type)
+{
+	switch (type->type) {
+	case ast_bool: printf("bool"); break;
+	case ast_ulong: printf("ulong"); break;
+	}
+}
+
+static void displayLocal (struct ast_local *local)
+{
+	printf("%s ", local->identifier);
+	displayType(local->type);
+}
+
 static void displayNumber (struct ast_number number)
 {
 	printf("%d", number.value);
@@ -203,10 +217,49 @@ static void displayStatement (struct ast_statement *statement)
 	}
 }
 
+static void displayFn (struct ast_fn fn)
+{
+	printf("fn %s (", fn.identifier);
+	for (int i = 0; i < fn.paramc; i++) {
+		displayLocal(fn.params[i]);
+
+		if (i < fn.paramc - 1) printf(", ");
+	}
+
+	printf(") ");
+	displayType(fn.returnType);
+
+	printf(" {\n");
+	for (int i = 0; i < fn.localc; i++) {
+		printf("\t");
+		displayLocal(fn.locals[i]);
+		printf("\n");
+	}
+
+	printf("} {\n");
+	depth++;
+
+	for (int i = 0; i < fn.stmtc; i++) {
+		indent();
+		displayStatement(fn.stmts[i]);
+		printf("\n");
+	}
+
+	printf("}");
+	depth--;
+}
+
+static void displayDeclaration (struct ast_declaration *declaration)
+{
+	switch (declaration->type) {
+	case ast_fn: displayFn(declaration->as.fn); break;
+	}
+}
+
 void ast_display (struct ast_ast *ast)
 {
 	depth = 0;
 
-	displayStatement(ast->statement);
+	displayDeclaration(ast->declaration);
 	printf("\n");
 }

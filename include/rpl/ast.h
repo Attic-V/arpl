@@ -154,8 +154,46 @@ struct ast_statement {
 	} as;
 };
 
+struct ast_fn {
+	char *identifier;
+	struct ast_type *returnType;
+
+	struct ast_local **params;
+	struct ast_local **locals;
+	struct ast_statement **stmts;
+
+	int paramc;
+	int localc;
+	int stmtc;
+};
+
+enum ast_typeType {
+	ast_bool,
+	ast_ulong,
+};
+
+struct ast_type {
+	enum ast_typeType type;
+};
+
+struct ast_local {
+	char *identifier;
+	struct ast_type *type;
+};
+
+enum ast_declarationType {
+	ast_fn,
+};
+
+struct ast_declaration {
+	enum ast_declarationType type;
+	union {
+		struct ast_fn fn;
+	} as;
+};
+
 struct ast_ast {
-	struct ast_statement *statement;
+	struct ast_declaration *declaration;
 };
 
 void ast_display (struct ast_ast *ast);

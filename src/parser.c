@@ -24,6 +24,26 @@ static struct ast_statement *createStatement (enum ast_statementType type)
 	return s;
 }
 
+static struct ast_declaration *createDeclaration (enum ast_declarationType type)
+{
+	struct ast_declaration *d = arena_allocate(arena, sizeof(*d));
+	d->type = type;
+	return d;
+}
+
+static struct ast_type *createType (enum ast_typeType type)
+{
+	struct ast_type *t = arena_allocate(arena, sizeof(*t));
+	t->type = type;
+	return t;
+}
+
+static struct ast_local *createLocal (void)
+{
+	struct ast_local *l = arena_allocate(arena, sizeof(*l));
+	return l;
+}
+
 static void expect (char *expected)
 {
 	fprintf(stderr, "%d: expected %s, ", current->line, expected);
@@ -79,6 +99,48 @@ static char *parseStringFromToken (struct token_token token)
 	memcpy(buf, token.lexeme, token.length);
 	buf[token.length] = '\0';
 	return buf;
+}
+
+static struct ast_type *getTypeBool (void)
+{
+	consume(token_bool, "'bool'");
+	return createType(ast_bool);
+}
+
+static struct ast_type *getTypeUlong (void)
+{
+	consume(token_ulong, "'ulong'");
+	return createType(ast_ulong);
+}
+
+static struct ast_type *getType (void)
+{
+	switch (current->type) {
+	case token_bool: return getTypeBool();
+	case token_ulong: return getTypeUlong();
+	default:
+		expect("type");
+		exit(1);
+	}
+}
+
+static struct ast_local *getLocal (void)
+{
+	struct ast_local *local;
+
+	struct token_token identifierToken;
+
+	char *identifier;
+	struct ast_type *type;
+
+	identifierToken = consume(token_identifier, "identifier");
+	identifier = parseStringFromToken(identifierToken);
+	type = getType();
+
+	local = createLocal();
+	local->identifier = identifier;
+	local->type = type;
+	return local;
 }
 
 static struct ast_expression *getNumber (void)
@@ -417,13 +479,109 @@ static struct ast_statement *getStatement (void)
 	}
 }
 
+static struct ast_declaration *getFunction (void)
+{
+	struct ast_declaration *declaration;
+
+	struct token_token identifierToken;
+	char *identifier;
+	struct ast_type *returnType;
+
+	int paramCount = 0;
+	int paramCap;
+	struct ast_local **params = malloc(sizeof(*params) * (paramCap = 1));
+
+	int localCount = 0;
+	int localCap;
+	struct ast_local **locals = malloc(sizeof(*locals) * (localCap = 1));
+
+	int stmtCount = 0;
+	int stmtCap;
+	struct ast_statement **stmts = malloc(sizeof(*stmts) * (stmtCap = 1));
+
+	consume(token_fn, "'fn'");
+	identifierToken = consume(token_identifier, "identifier");
+	identifier = parseStringFromToken(identifierToken);
+
+	consume(token_lparen, "'('");
+	if (!check(token_rparen)) {
+		do {
+			if (paramCount == paramCap) {
+				params = realloc(params,
+					sizeof(*params) * (paramCap *= 2)
+				);
+			}
+
+			params[paramCount++] = getLocal();
+		} while (match(token_comma));
+	}
+	consume(token_rparen, "')'");
+
+	returnType = getType();
+
+	consume(token_lbrace, "'{'");
+	while (!match(token_rbrace)) {
+		if (localCount == localCap) {
+			localCap *= 2;
+			locals = realloc(locals, sizeof(*locals) * localCap);
+		}
+
+		locals[localCount++] = getLocal();
+	}
+
+	consume(token_lbrace, "'{'");
+	while (!match(token_rbrace)) {
+		if (stmtCount == stmtCap) {
+			stmts = realloc(stmts, sizeof(*stmts) * (stmtCap *= 2));
+		}
+
+		stmts[stmtCount++] = getStatement();
+	}
+
+	declaration = createDeclaration(ast_fn);
+
+	declaration->as.fn.identifier = identifier;
+	declaration->as.fn.returnType = returnType;
+
+	declaration->as.fn.paramc = paramCount;
+	declaration->as.fn.localc = localCount;
+	declaration->as.fn.stmtc = stmtCount;
+
+	declaration->as.fn.params =
+		arena_allocate(arena, sizeof(*params) * paramCount);
+	declaration->as.fn.locals =
+		arena_allocate(arena, sizeof(*locals) * localCount);
+	declaration->as.fn.stmts =
+		arena_allocate(arena, sizeof(*stmts) * stmtCount);
+
+	memcpy(declaration->as.fn.params, params, sizeof(*params) * paramCount);
+	memcpy(declaration->as.fn.locals, locals, sizeof(*locals) * localCount);
+	memcpy(declaration->as.fn.stmts, stmts, sizeof(*stmts) * stmtCount);
+
+	free(params);
+	free(locals);
+	free(stmts);
+
+	return declaration;
+}
+
+static struct ast_declaration *getDeclaration (void)
+{
+	switch (current->type) {
+	case token_fn: return getFunction();
+	default:
+		expect("declaration");
+		exit(1);
+	}
+}
+
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 {
 	arena = astArena;
 	current = tokens;
 
 	struct ast_ast *ast = arena_allocate(arena, sizeof(*ast));
-	ast->statement = getStatement();
+	ast->declaration = getDeclaration();
 
 	if (current->type != token_eof) {
 		fprintf(
