@@ -63,6 +63,11 @@ struct ast_and {
 	struct ast_expression *right;
 };
 
+struct ast_or {
+	struct ast_expression *left;
+	struct ast_expression *right;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -77,6 +82,7 @@ enum ast_expressionType {
 	ast_less,
 	ast_equal,
 	ast_and,
+	ast_or,
 };
 
 struct ast_expression {
@@ -95,6 +101,7 @@ struct ast_expression {
 		struct ast_less less;
 		struct ast_equal equal;
 		struct ast_and and;
+		struct ast_or or;
 	} as;
 };
 
