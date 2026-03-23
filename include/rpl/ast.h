@@ -33,6 +33,11 @@ struct ast_negate {
 	struct ast_expression *expression;
 };
 
+struct ast_product {
+	struct ast_expression *left;
+	struct ast_expression *right;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -41,6 +46,7 @@ enum ast_expressionType {
 	ast_call,
 	ast_not,
 	ast_negate,
+	ast_product,
 };
 
 struct ast_expression {
@@ -53,6 +59,7 @@ struct ast_expression {
 		struct ast_call call;
 		struct ast_not not;
 		struct ast_negate negate;
+		struct ast_product product;
 	} as;
 };
 

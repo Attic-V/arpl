@@ -57,6 +57,13 @@ static void displayNegate (struct ast_negate negate)
 	displayExpression(negate.expression);
 }
 
+static void displayProduct (struct ast_product product)
+{
+	displayExpression(product.left);
+	printf(" * ");
+	displayExpression(product.right);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -67,6 +74,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_call: displayCall(expression->as.call); break;
 	case ast_not: displayNot(expression->as.not); break;
 	case ast_negate: displayNegate(expression->as.negate); break;
+	case ast_product: displayProduct(expression->as.product); break;
 	}
 }
 

@@ -190,9 +190,25 @@ static struct ast_expression *getUnary (void)
 	return getCall();
 }
 
+static struct ast_expression *getProduct (void)
+{
+	struct ast_expression *expression = getUnary();
+
+	while (match(token_star)) {
+		struct ast_expression *left = expression;
+		struct ast_expression *right = getUnary();
+
+		expression = createExpression(ast_product);
+		expression->as.product.left = left;
+		expression->as.product.right = right;
+	}
+
+	return expression;
+}
+
 static struct ast_expression *getExpression (void)
 {
-	return getUnary();
+	return getProduct();
 }
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
