@@ -327,12 +327,17 @@ static struct ast_expression *getExpression (void)
 	return getAssign();
 }
 
-static struct ast_statement *getStatement (void)
+static struct ast_statement *getExpstm (void)
 {
 	struct ast_statement *statement = createStatement(ast_expstm);
 	statement->as.expstm.expression = getExpression();
 	consume(token_semicolon, "';'");
 	return statement;
+}
+
+static struct ast_statement *getStatement (void)
+{
+	return getExpstm();
 }
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
