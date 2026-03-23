@@ -372,11 +372,26 @@ static struct ast_statement *getBlock (void)
 	return block;
 }
 
+static struct ast_statement *getWhile (void)
+{
+	consume(token_while, "'while'");
+	consume(token_lparen, "'('");
+	struct ast_expression *condition = getExpression();
+	consume(token_rparen, "')'");
+	struct ast_statement *body = getStatement();
+
+	struct ast_statement *statement = createStatement(ast_while);
+	statement->as.while_.condition = condition;
+	statement->as.while_.body = body;
+	return statement;
+}
+
 static struct ast_statement *getStatement (void)
 {
 	switch (current->type) {
 	case token_lbrace: return getBlock();
 	case token_return: return getReturn();
+	case token_while: return getWhile();
 	default: return getExpstm();
 	}
 }

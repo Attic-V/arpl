@@ -125,10 +125,16 @@ struct ast_block {
 	int stmtc;
 };
 
+struct ast_while {
+	struct ast_expression *condition;
+	struct ast_statement *body;
+};
+
 enum ast_statementType {
 	ast_expstm,
 	ast_return,
 	ast_block,
+	ast_while,
 };
 
 struct ast_statement {
@@ -137,6 +143,7 @@ struct ast_statement {
 		struct ast_expstm expstm;
 		struct ast_return return_;
 		struct ast_block block;
+		struct ast_while while_;
 	} as;
 };
 

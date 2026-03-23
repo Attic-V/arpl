@@ -138,14 +138,14 @@ static void displayExpression (struct ast_expression *expression)
 static void displayExpstm (struct ast_expstm expstm)
 {
 	displayExpression(expstm.expression);
-	printf(";");
+	printf(";\n");
 }
 
 static void displayReturn (struct ast_return return_)
 {
 	printf("return ");
 	displayExpression(return_.expression);
-	printf(";");
+	printf(";\n");
 }
 
 static void displayBlock (struct ast_block block)
@@ -153,11 +153,18 @@ static void displayBlock (struct ast_block block)
 	printf("{\n");
 
 	for (int i = 0; i < block.stmtc; i++) {
-		printf("\t");
 		displayStatement(block.stmts[i]);
 	}
 
-	printf("}");
+	printf("}\n");
+}
+
+static void displayWhile (struct ast_while while_)
+{
+	printf("while (");
+	displayExpression(while_.condition);
+	printf(") ");
+	displayStatement(while_.body);
 }
 
 static void displayStatement (struct ast_statement *statement)
@@ -166,9 +173,8 @@ static void displayStatement (struct ast_statement *statement)
 	case ast_expstm: displayExpstm(statement->as.expstm); break;
 	case ast_return: displayReturn(statement->as.return_); break;
 	case ast_block: displayBlock(statement->as.block); break;
+	case ast_while: displayWhile(statement->as.while_); break;
 	}
-
-	printf("\n");
 }
 
 void ast_display (struct ast_ast *ast)
