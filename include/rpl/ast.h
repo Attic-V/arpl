@@ -3,6 +3,20 @@
 
 #include <stdbool.h>
 
+enum ast_typeType {
+	ast_bool,
+	ast_ulong,
+};
+
+struct ast_type {
+	enum ast_typeType type;
+};
+
+struct ast_local {
+	char *identifier;
+	struct ast_type *type;
+};
+
 struct ast_number {
 	int value;
 };
@@ -165,20 +179,6 @@ struct ast_fn {
 	int localc;
 
 	struct ast_block body;
-};
-
-enum ast_typeType {
-	ast_bool,
-	ast_ulong,
-};
-
-struct ast_type {
-	enum ast_typeType type;
-};
-
-struct ast_local {
-	char *identifier;
-	struct ast_type *type;
 };
 
 struct ast_declarationStruct {
