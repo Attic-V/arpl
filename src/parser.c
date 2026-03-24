@@ -113,11 +113,21 @@ static struct ast_type *getTypeUlong (void)
 	return createType(ast_ulong);
 }
 
+static struct ast_type *getTypeStruct (void)
+{
+	consume(token_struct, "'struct'");
+	struct ast_type *type = createType(ast_typeStruct);
+	type->as.struct_.identifier =
+		parseStringFromToken(consume(token_identifier, "'identifier'"));
+	return type;
+}
+
 static struct ast_type *getType (void)
 {
 	switch (current->type) {
 	case token_bool: return getTypeBool();
 	case token_ulong: return getTypeUlong();
+	case token_struct: return getTypeStruct();
 	default:
 		expect("type");
 		exit(1);

@@ -12,11 +12,17 @@ static void indent (void)
 	for (int i = 0; i < depth; i++) printf("\t");
 }
 
+static void displayTypeStruct (struct ast_typeStruct struct_)
+{
+	printf("struct %s", struct_.identifier);
+}
+
 static void displayType (struct ast_type *type)
 {
 	switch (type->type) {
 	case ast_bool: printf("bool"); break;
 	case ast_ulong: printf("ulong"); break;
+	case ast_typeStruct: displayTypeStruct(type->as.struct_); break;
 	}
 }
 

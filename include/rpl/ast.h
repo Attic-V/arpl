@@ -3,13 +3,21 @@
 
 #include <stdbool.h>
 
+struct ast_typeStruct {
+	char *identifier;
+};
+
 enum ast_typeType {
 	ast_bool,
 	ast_ulong,
+	ast_typeStruct,
 };
 
 struct ast_type {
 	enum ast_typeType type;
+	union {
+		struct ast_typeStruct struct_;
+	} as;
 };
 
 struct ast_local {
