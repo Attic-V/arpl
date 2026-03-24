@@ -219,7 +219,7 @@ static struct ast_expression *getCall (void)
 {
 	struct ast_expression *expression = getPrimary();
 
-	if (match(token_lparen)) {
+	while (match(token_lparen)) {
 		int count = 0;
 		int capacity = 1;
 		struct ast_expression **arguments =
@@ -247,7 +247,7 @@ static struct ast_expression *getCall (void)
 		call->as.call.callee = expression;
 		call->as.call.args = args;
 		call->as.call.argc = count;
-		return call;
+		expression = call;
 	}
 
 	return expression;
