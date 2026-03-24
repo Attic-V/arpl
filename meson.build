@@ -7,6 +7,7 @@ executable(
 	'src/main.c',
 	'src/parser.c',
 	'src/scanner.c',
+	'src/vector_builder.c',
 	include_directories: include_directories('include'),
 	c_args: [ '-pedantic-errors' ],
 	dependencies: [ dependency('arena') ],

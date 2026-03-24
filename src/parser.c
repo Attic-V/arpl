@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "rpl/parser.h"
+#include "rpl/vector_builder.h"
 
 static struct ast_expression *getExpression (void);
 static struct ast_statement *getStatement (void);
@@ -221,35 +222,26 @@ static struct ast_expression *getCallOrAccess (void)
 
 	while (check(token_lparen) || check(token_dot)) {
 		if (match(token_lparen)) {
-			int count = 0;
-			int capacity = 1;
-			struct ast_expression **arguments =
-				malloc(sizeof(*arguments) * capacity);
+			VectorBuilder builder = vectorBuilder_create();
 
-			if (!check(token_rparen)) {
-				do {
-					if (count == capacity) {
-						capacity *= 2;
-						arguments = realloc(arguments,
-							sizeof(*arguments) *
-							capacity);
-					}
+			if (!check(token_rparen)) do {
+				vectorBuilder_append(builder, getExpression());
+			} while (match(token_comma));
 
-					arguments[count++] = getExpression();
-				} while (match(token_comma));
-			}
 			consume(token_rparen, "')'");
 
+			int argc;
 			struct ast_expression **args =
-				arena_allocate(arena, sizeof(*args) * count);
-			memcpy(args, arguments, sizeof(*args) * count);
-			free(arguments);
+				(struct ast_expression **)vectorBuilder_freeze(
+					builder, arena, &argc
+				);
+			vectorBuilder_destroy(builder);
 
 			struct ast_expression *call =
 				createExpression(ast_call);
 			call->as.call.callee = expression;
 			call->as.call.args = args;
-			call->as.call.argc = count;
+			call->as.call.argc = argc;
 			expression = call;
 		}
 		if (match(token_dot)) {
@@ -435,26 +427,23 @@ static struct ast_statement *getReturn (void)
 
 static struct ast_statement *getBlock (void)
 {
-	int count = 0;
-	int cap;
-	struct ast_statement **stmts = malloc(sizeof(*stmts) * (cap = 1));
+	VectorBuilder builder = vectorBuilder_create();
 
 	consume(token_lbrace, "'{'");
 	while (!match(token_rbrace)) {
-		if (count == cap) {
-			stmts = realloc(stmts, sizeof(*stmts) * (cap *= 2));
-		}
-
-		stmts[count++] = getStatement();
+		vectorBuilder_append(builder, getStatement());
 	}
 
-	struct ast_statement **ss = arena_allocate(arena, sizeof(*ss) * count);
-	memcpy(ss, stmts, sizeof(*ss) * count);
-	free(stmts);
+	int stmtc;
+	struct ast_statement **stmts =
+		(struct ast_statement **)vectorBuilder_freeze(
+			builder, arena, &stmtc
+		);
+	vectorBuilder_destroy(builder);
 
 	struct ast_statement *block = createStatement(ast_block);
-	block->as.block.stmts = ss;
-	block->as.block.stmtc = count;
+	block->as.block.stmts = stmts;
+	block->as.block.stmtc = stmtc;
 	return block;
 }
 
@@ -512,42 +501,24 @@ static struct ast_declaration *getFunction (void)
 	struct ast_type *returnType;
 	struct ast_block body;
 
-	int paramCount = 0;
-	int paramCap;
-	struct ast_local **params = malloc(sizeof(*params) * (paramCap = 1));
-
-	int localCount = 0;
-	int localCap;
-	struct ast_local **locals = malloc(sizeof(*locals) * (localCap = 1));
+	VectorBuilder paramBuilder = vectorBuilder_create();
+	VectorBuilder localBuilder = vectorBuilder_create();
 
 	consume(token_fn, "'fn'");
 	identifierToken = consume(token_identifier, "identifier");
 	identifier = parseStringFromToken(identifierToken);
 
 	consume(token_lparen, "'('");
-	if (!check(token_rparen)) {
-		do {
-			if (paramCount == paramCap) {
-				params = realloc(params,
-					sizeof(*params) * (paramCap *= 2)
-				);
-			}
-
-			params[paramCount++] = getLocal();
-		} while (match(token_comma));
-	}
+	if (!check(token_rparen)) do {
+		vectorBuilder_append(paramBuilder, getLocal());
+	} while (match(token_comma));
 	consume(token_rparen, "')'");
 
 	returnType = getType();
 
 	consume(token_lbrace, "'{'");
 	while (!match(token_rbrace)) {
-		if (localCount == localCap) {
-			localCap *= 2;
-			locals = realloc(locals, sizeof(*locals) * localCap);
-		}
-
-		locals[localCount++] = getLocal();
+		vectorBuilder_append(localBuilder, getLocal());
 	}
 
 	body = getBlock()->as.block;
@@ -558,19 +529,13 @@ static struct ast_declaration *getFunction (void)
 	declaration->as.fn.returnType = returnType;
 	declaration->as.fn.body = body;
 
-	declaration->as.fn.paramc = paramCount;
-	declaration->as.fn.localc = localCount;
+	declaration->as.fn.params = (struct ast_local **)vectorBuilder_freeze
+		(paramBuilder, arena, &declaration->as.fn.paramc);
+	declaration->as.fn.locals = (struct ast_local **)vectorBuilder_freeze
+		(localBuilder, arena, &declaration->as.fn.localc);
 
-	declaration->as.fn.params =
-		arena_allocate(arena, sizeof(*params) * paramCount);
-	declaration->as.fn.locals =
-		arena_allocate(arena, sizeof(*locals) * localCount);
-
-	memcpy(declaration->as.fn.params, params, sizeof(*params) * paramCount);
-	memcpy(declaration->as.fn.locals, locals, sizeof(*locals) * localCount);
-
-	free(params);
-	free(locals);
+	vectorBuilder_destroy(paramBuilder);
+	vectorBuilder_destroy(localBuilder);
 
 	return declaration;
 }
@@ -581,27 +546,20 @@ static struct ast_declaration *getDeclarationStruct (void)
 	char *identifier =
 		parseStringFromToken(consume(token_identifier, "identifier"));
 
-	int memCount = 0;
-	int memCap;
-	struct ast_local **mems = malloc(sizeof(*mems) * (memCap = 1));
+	VectorBuilder builder = vectorBuilder_create();
 
 	consume(token_lbrace, "'{'");
 	while (!match(token_rbrace)) {
-		if (memCount == memCap) {
-			mems = realloc(mems, sizeof(*mems) * (memCap *= 2));
-		}
-
-		mems[memCount++] = getLocal();
+		vectorBuilder_append(builder, getLocal());
 	}
 
 	struct ast_declaration *declaration =
 		createDeclaration(ast_declarationStruct);
 	declaration->as.struct_.identifier = identifier;
-	declaration->as.struct_.memberc = memCount;
-	declaration->as.struct_.members =
-		arena_allocate(arena, sizeof(*mems) * memCount);
-	memcpy(declaration->as.struct_.members, mems, sizeof(*mems) * memCount);
-	free(mems);
+	declaration->as.struct_.members = (struct ast_local **)
+		vectorBuilder_freeze
+			(builder, arena, &declaration->as.struct_.memberc);
+	vectorBuilder_destroy(builder);
 	return declaration;
 }
 
@@ -621,23 +579,18 @@ struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 	arena = astArena;
 	current = tokens;
 
-	int dsCount = 0;
-	int dsCap;
-	struct ast_declaration **ds = malloc(sizeof(*ds) * (dsCap = 1));
+	VectorBuilder builder = vectorBuilder_create();
 
 	while (!match(token_eof)) {
-		if (dsCount == dsCap) {
-			ds = realloc(ds, sizeof(*ds) * (dsCap *= 2));
-		}
-
-		ds[dsCount++] = getDeclaration();
+		vectorBuilder_append(builder, getDeclaration());
 	}
 
-	struct ast_ast *ast = arena_allocate(arena, sizeof(*ast));
-	ast->declarations = arena_allocate(arena, sizeof(*ds) * dsCount);
-	memcpy(ast->declarations, ds, sizeof(*ds) * dsCount);
-	free(ds);
-	ast->declarationc = dsCount;
+	int c;
+	void **d = vectorBuilder_freeze(builder, arena, &c);
+	vectorBuilder_destroy(builder);
 
+	struct ast_ast *ast = arena_allocate(arena, sizeof(*ast));
+	ast->declarations = (struct ast_declaration **)d;
+	ast->declarationc = c;
 	return ast;
 }
