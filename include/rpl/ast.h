@@ -95,6 +95,11 @@ struct ast_assign {
 	struct ast_expression *right;
 };
 
+struct ast_access {
+	struct ast_expression *expression;
+	char *member;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -111,6 +116,7 @@ enum ast_expressionType {
 	ast_and,
 	ast_or,
 	ast_assign,
+	ast_access,
 };
 
 struct ast_expression {
@@ -131,6 +137,7 @@ struct ast_expression {
 		struct ast_and and;
 		struct ast_or or;
 		struct ast_assign assign;
+		struct ast_access access;
 	} as;
 };
 

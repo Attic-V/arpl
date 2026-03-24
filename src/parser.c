@@ -215,39 +215,53 @@ static struct ast_expression *getPrimary (void)
 	}
 }
 
-static struct ast_expression *getCall (void)
+static struct ast_expression *getCallOrAccess (void)
 {
 	struct ast_expression *expression = getPrimary();
 
-	while (match(token_lparen)) {
-		int count = 0;
-		int capacity = 1;
-		struct ast_expression **arguments =
-			malloc(sizeof(*arguments) * capacity);
+	while (check(token_lparen) || check(token_dot)) {
+		if (match(token_lparen)) {
+			int count = 0;
+			int capacity = 1;
+			struct ast_expression **arguments =
+				malloc(sizeof(*arguments) * capacity);
 
-		if (!check(token_rparen)) {
-			do {
-				if (count == capacity) {
-					capacity *= 2;
-					arguments = realloc(arguments,
-						sizeof(*arguments) * capacity);
-				}
+			if (!check(token_rparen)) {
+				do {
+					if (count == capacity) {
+						capacity *= 2;
+						arguments = realloc(arguments,
+							sizeof(*arguments) *
+							capacity);
+					}
 
-				arguments[count++] = getExpression();
-			} while (match(token_comma));
+					arguments[count++] = getExpression();
+				} while (match(token_comma));
+			}
+			consume(token_rparen, "')'");
+
+			struct ast_expression **args =
+				arena_allocate(arena, sizeof(*args) * count);
+			memcpy(args, arguments, sizeof(*args) * count);
+			free(arguments);
+
+			struct ast_expression *call =
+				createExpression(ast_call);
+			call->as.call.callee = expression;
+			call->as.call.args = args;
+			call->as.call.argc = count;
+			expression = call;
 		}
-		consume(token_rparen, "')'");
-
-		struct ast_expression **args =
-			arena_allocate(arena, sizeof(*args) * count);
-		memcpy(args, arguments, sizeof(*args) * count);
-		free(arguments);
-
-		struct ast_expression *call = createExpression(ast_call);
-		call->as.call.callee = expression;
-		call->as.call.args = args;
-		call->as.call.argc = count;
-		expression = call;
+		if (match(token_dot)) {
+			struct ast_expression *access =
+				createExpression(ast_access);
+			access->as.access.member =
+				parseStringFromToken(
+					consume(token_identifier, "identifier")
+				);
+			access->as.access.expression = expression;
+			expression = access;
+		}
 	}
 
 	return expression;
@@ -267,7 +281,7 @@ static struct ast_expression *getUnary (void)
 		negate->as.negate.expression = expression;
 		return negate;
 	}
-	return getCall();
+	return getCallOrAccess();
 }
 
 static struct ast_expression *getProduct (void)

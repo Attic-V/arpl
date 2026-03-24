@@ -141,6 +141,12 @@ static void displayAssign (struct ast_assign assign)
 	displayExpression(assign.right);
 }
 
+static void displayAccess (struct ast_access access)
+{
+	displayExpression(access.expression);
+	printf(".%s", access.member);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -159,6 +165,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_and: displayAnd(expression->as.and); break;
 	case ast_or: displayOr(expression->as.or); break;
 	case ast_assign: displayAssign(expression->as.assign); break;
+	case ast_access: displayAccess(expression->as.access); break;
 	}
 }
 

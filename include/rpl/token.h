@@ -8,6 +8,7 @@ enum token_type {
 	token_bang,
 	token_bool,
 	token_comma,
+	token_dot,
 	token_else,
 	token_eof,
 	token_equal,
