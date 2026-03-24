@@ -28,6 +28,7 @@ enum token_type {
 	token_rparen,
 	token_semicolon,
 	token_star,
+	token_struct,
 	token_true,
 	token_ulong,
 	token_while,

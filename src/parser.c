@@ -551,10 +551,41 @@ static struct ast_declaration *getFunction (void)
 	return declaration;
 }
 
+static struct ast_declaration *getDeclarationStruct (void)
+{
+	consume(token_struct, "'struct'");
+	char *identifier =
+		parseStringFromToken(consume(token_identifier, "identifier"));
+
+	int memCount = 0;
+	int memCap;
+	struct ast_local **mems = malloc(sizeof(*mems) * (memCap = 1));
+
+	consume(token_lbrace, "'{'");
+	while (!match(token_rbrace)) {
+		if (memCount == memCap) {
+			mems = realloc(mems, sizeof(*mems) * (memCap *= 2));
+		}
+
+		mems[memCount++] = getLocal();
+	}
+
+	struct ast_declaration *declaration =
+		createDeclaration(ast_declarationStruct);
+	declaration->as.struct_.identifier = identifier;
+	declaration->as.struct_.memberc = memCount;
+	declaration->as.struct_.members =
+		arena_allocate(arena, sizeof(*mems) * memCount);
+	memcpy(declaration->as.struct_.members, mems, sizeof(*mems) * memCount);
+	free(mems);
+	return declaration;
+}
+
 static struct ast_declaration *getDeclaration (void)
 {
 	switch (current->type) {
 	case token_fn: return getFunction();
+	case token_struct: return getDeclarationStruct();
 	default:
 		expect("declaration");
 		exit(1);

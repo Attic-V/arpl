@@ -181,14 +181,22 @@ struct ast_local {
 	struct ast_type *type;
 };
 
+struct ast_declarationStruct {
+	char *identifier;
+	struct ast_local **members;
+	int memberc;
+};
+
 enum ast_declarationType {
 	ast_fn,
+	ast_declarationStruct,
 };
 
 struct ast_declaration {
 	enum ast_declarationType type;
 	union {
 		struct ast_fn fn;
+		struct ast_declarationStruct struct_;
 	} as;
 };
 

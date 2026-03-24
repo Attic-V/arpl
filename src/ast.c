@@ -241,10 +241,24 @@ static void displayFn (struct ast_fn fn)
 	displayBlock(fn.body);
 }
 
+static void displayDeclarationStruct (struct ast_declarationStruct struct_)
+{
+	printf("struct %s {\n", struct_.identifier);
+	for (int i = 0; i < struct_.memberc; i++) {
+		printf("\t");
+		displayLocal(struct_.members[i]);
+		printf("\n");
+	}
+	printf("}");
+}
+
 static void displayDeclaration (struct ast_declaration *declaration)
 {
 	switch (declaration->type) {
 	case ast_fn: displayFn(declaration->as.fn); break;
+	case ast_declarationStruct:
+		displayDeclarationStruct(declaration->as.struct_);
+		break;
 	}
 }
 
