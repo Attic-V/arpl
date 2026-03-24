@@ -10,7 +10,7 @@ struct ast_typeStruct {
 enum ast_typeType {
 	ast_bool,
 	ast_ulong,
-	ast_typeStruct,
+	ast_typeStruct
 };
 
 struct ast_type {
@@ -116,7 +116,7 @@ enum ast_expressionType {
 	ast_and,
 	ast_or,
 	ast_assign,
-	ast_access,
+	ast_access
 };
 
 struct ast_expression {
@@ -169,7 +169,7 @@ enum ast_statementType {
 	ast_return,
 	ast_block,
 	ast_while,
-	ast_if,
+	ast_if
 };
 
 struct ast_statement {
@@ -204,7 +204,7 @@ struct ast_declarationStruct {
 
 enum ast_declarationType {
 	ast_fn,
-	ast_declarationStruct,
+	ast_declarationStruct
 };
 
 struct ast_declaration {

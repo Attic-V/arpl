@@ -1,4 +1,4 @@
-project('rpl', 'c', default_options: [ 'c_std=c99', 'werror=true' ])
+project('rpl', 'c', default_options: [ 'c_std=c89', 'werror=true' ])
 
 executable(
 	meson.project_name(),

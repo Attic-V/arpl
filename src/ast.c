@@ -9,7 +9,8 @@ static int depth;
 
 static void indent (void)
 {
-	for (int i = 0; i < depth; i++) printf("\t");
+	int i;
+	for (i = 0; i < depth; i++) printf("\t");
 }
 
 static void displayTypeStruct (struct ast_typeStruct struct_)
@@ -59,10 +60,12 @@ static void displayGroup (struct ast_group group)
 
 static void displayCall (struct ast_call call)
 {
+	int i;
+
 	displayExpression(call.callee);
 	printf("(");
 
-	for (int i = 0; i < call.argc; i++) {
+	for (i = 0; i < call.argc; i++) {
 		displayExpression(call.args[i]);
 
 		if (i < call.argc - 1) {
@@ -184,10 +187,12 @@ static void displayReturn (struct ast_return return_)
 
 static void displayBlock (struct ast_block block)
 {
+	int i;
+
 	printf("{\n");
 	depth++;
 
-	for (int i = 0; i < block.stmtc; i++) {
+	for (i = 0; i < block.stmtc; i++) {
 		indent();
 		displayStatement(block.stmts[i]);
 		printf("\n");
@@ -232,8 +237,10 @@ static void displayStatement (struct ast_statement *statement)
 
 static void displayFn (struct ast_fn fn)
 {
+	int i;
+
 	printf("fn %s (", fn.identifier);
-	for (int i = 0; i < fn.paramc; i++) {
+	for (i = 0; i < fn.paramc; i++) {
 		displayLocal(fn.params[i]);
 
 		if (i < fn.paramc - 1) printf(", ");
@@ -243,7 +250,7 @@ static void displayFn (struct ast_fn fn)
 	displayType(fn.returnType);
 
 	printf(" {\n");
-	for (int i = 0; i < fn.localc; i++) {
+	for (i = 0; i < fn.localc; i++) {
 		printf("\t");
 		displayLocal(fn.locals[i]);
 		printf("\n");
@@ -256,8 +263,10 @@ static void displayFn (struct ast_fn fn)
 
 static void displayDeclarationStruct (struct ast_declarationStruct struct_)
 {
+	int i;
+
 	printf("struct %s {\n", struct_.identifier);
-	for (int i = 0; i < struct_.memberc; i++) {
+	for (i = 0; i < struct_.memberc; i++) {
 		printf("\t");
 		displayLocal(struct_.members[i]);
 		printf("\n");
@@ -277,9 +286,11 @@ static void displayDeclaration (struct ast_declaration *declaration)
 
 void ast_display (struct ast_ast *ast)
 {
+	int i;
+
 	depth = 0;
 
-	for (int i = 0; i < ast->declarationc; i++) {
+	for (i = 0; i < ast->declarationc; i++) {
 		displayDeclaration(ast->declarations[i]);
 		printf("\n");
 

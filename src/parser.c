@@ -85,8 +85,9 @@ static struct token_token consume (enum token_type type, char *expected)
 static int parseIntFromToken (struct token_token token)
 {
 	int value = 0;
+	int i;
 
-	for (int i = 0; i < token.length; i++) {
+	for (i = 0; i < token.length; i++) {
 		value *= 10;
 		value += token.lexeme[i] - '0';
 	}
@@ -116,10 +117,12 @@ static struct ast_type *getTypeUlong (void)
 
 static struct ast_type *getTypeStruct (void)
 {
-	consume(token_struct, "'struct'");
 	struct ast_type *type = createType(ast_typeStruct);
+
+	consume(token_struct, "'struct'");
 	type->as.struct_.identifier =
 		parseStringFromToken(consume(token_identifier, "'identifier'"));
+
 	return type;
 }
 
@@ -193,12 +196,12 @@ static struct ast_expression *getVar (void)
 
 static struct ast_expression *getGroup (void)
 {
+	struct ast_expression *group = createExpression(ast_group);
+
 	consume(token_lparen, "'('");
-	struct ast_expression *expression = getExpression();
+	group->as.group.expression = getExpression();
 	consume(token_rparen, "')'");
 
-	struct ast_expression *group = createExpression(ast_group);
-	group->as.group.expression = expression;
 	return group;
 }
 
@@ -222,7 +225,12 @@ static struct ast_expression *getCallOrAccess (void)
 
 	while (check(token_lparen) || check(token_dot)) {
 		if (match(token_lparen)) {
+			struct ast_expression *e = createExpression(ast_call);
+
 			VectorBuilder builder = vectorBuilder_create();
+
+			int argc;
+			void **args;
 
 			if (!check(token_rparen)) do {
 				vectorBuilder_append(builder, getExpression());
@@ -230,19 +238,14 @@ static struct ast_expression *getCallOrAccess (void)
 
 			consume(token_rparen, "')'");
 
-			int argc;
-			struct ast_expression **args =
-				(struct ast_expression **)vectorBuilder_freeze(
-					builder, arena, &argc
-				);
+			args = vectorBuilder_freeze(builder, arena, &argc);
 			vectorBuilder_destroy(builder);
 
-			struct ast_expression *call =
-				createExpression(ast_call);
-			call->as.call.callee = expression;
-			call->as.call.args = args;
-			call->as.call.argc = argc;
-			expression = call;
+			e = createExpression(ast_call);
+			e->as.call.callee = expression;
+			e->as.call.args = (struct ast_expression **)args;
+			e->as.call.argc = argc;
+			expression = e;
 		}
 		if (match(token_dot)) {
 			struct ast_expression *access =
@@ -416,46 +419,49 @@ static struct ast_statement *getExpstm (void)
 
 static struct ast_statement *getReturn (void)
 {
+	struct ast_statement *statement = createStatement(ast_return);
+
 	consume(token_return, "'return'");
-	struct ast_expression *expression = getExpression();
+	statement->as.return_.expression = getExpression();
 	consume(token_semicolon, "';'");
 
-	struct ast_statement *statement = createStatement(ast_return);
-	statement->as.return_.expression = expression;
 	return statement;
 }
 
 static struct ast_statement *getBlock (void)
 {
+	struct ast_statement *block = createStatement(ast_block);
+
 	VectorBuilder builder = vectorBuilder_create();
+	void **stmts;
+	int stmtc;
 
 	consume(token_lbrace, "'{'");
 	while (!match(token_rbrace)) {
 		vectorBuilder_append(builder, getStatement());
 	}
 
-	int stmtc;
-	struct ast_statement **stmts =
-		(struct ast_statement **)vectorBuilder_freeze(
-			builder, arena, &stmtc
-		);
+	stmts = vectorBuilder_freeze(builder, arena, &stmtc);
 	vectorBuilder_destroy(builder);
 
-	struct ast_statement *block = createStatement(ast_block);
-	block->as.block.stmts = stmts;
+	block->as.block.stmts = (struct ast_statement **)stmts;
 	block->as.block.stmtc = stmtc;
 	return block;
 }
 
 static struct ast_statement *getWhile (void)
 {
+	struct ast_statement *statement;
+	struct ast_expression *condition;
+	struct ast_statement *body;
+
 	consume(token_while, "'while'");
 	consume(token_lparen, "'('");
-	struct ast_expression *condition = getExpression();
+	condition = getExpression();
 	consume(token_rparen, "')'");
-	struct ast_statement *body = getStatement();
+	body = getStatement();
 
-	struct ast_statement *statement = createStatement(ast_while);
+	statement = createStatement(ast_while);
 	statement->as.while_.condition = condition;
 	statement->as.while_.body = body;
 	return statement;
@@ -542,25 +548,24 @@ static struct ast_declaration *getFunction (void)
 
 static struct ast_declaration *getDeclarationStruct (void)
 {
-	consume(token_struct, "'struct'");
-	char *identifier =
-		parseStringFromToken(consume(token_identifier, "identifier"));
+	struct ast_declaration *d = createDeclaration(ast_declarationStruct);
 
 	VectorBuilder builder = vectorBuilder_create();
+
+	consume(token_struct, "'struct'");
+	d->as.struct_.identifier =
+		parseStringFromToken(consume(token_identifier, "identifier"));
 
 	consume(token_lbrace, "'{'");
 	while (!match(token_rbrace)) {
 		vectorBuilder_append(builder, getLocal());
 	}
 
-	struct ast_declaration *declaration =
-		createDeclaration(ast_declarationStruct);
-	declaration->as.struct_.identifier = identifier;
-	declaration->as.struct_.members = (struct ast_local **)
-		vectorBuilder_freeze
-			(builder, arena, &declaration->as.struct_.memberc);
+	d->as.struct_.members = (struct ast_local **)vectorBuilder_freeze
+		(builder, arena, &d->as.struct_.memberc);
+
 	vectorBuilder_destroy(builder);
-	return declaration;
+	return d;
 }
 
 static struct ast_declaration *getDeclaration (void)
@@ -576,21 +581,26 @@ static struct ast_declaration *getDeclaration (void)
 
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 {
+	struct ast_ast *ast;
+
+	VectorBuilder builder;
+	int declarationc;
+	void **declarations;
+
 	arena = astArena;
 	current = tokens;
 
-	VectorBuilder builder = vectorBuilder_create();
+	builder = vectorBuilder_create();
 
 	while (!match(token_eof)) {
 		vectorBuilder_append(builder, getDeclaration());
 	}
 
-	int c;
-	void **d = vectorBuilder_freeze(builder, arena, &c);
+	declarations = vectorBuilder_freeze(builder, arena, &declarationc);
 	vectorBuilder_destroy(builder);
 
-	struct ast_ast *ast = arena_allocate(arena, sizeof(*ast));
-	ast->declarations = (struct ast_declaration **)d;
-	ast->declarationc = c;
+	ast = arena_allocate(arena, sizeof(*ast));
+	ast->declarations = (struct ast_declaration **)declarations;
+	ast->declarationc = declarationc;
 	return ast;
 }

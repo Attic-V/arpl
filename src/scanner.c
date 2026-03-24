@@ -41,12 +41,11 @@ static void addToken (enum token_type type)
 		tokens = realloc(tokens, sizeof(*tokens) * (capacity *= 2));
 	}
 
-	tokens[count++] = (struct token_token){
-		.type = type,
-		.lexeme = start,
-		.length = current - start,
-		.line = line,
-	};
+	tokens[count].type = type;
+	tokens[count].lexeme = start;
+	tokens[count].length = current - start;
+	tokens[count].line = line;
+	count++;
 }
 
 static bool check (char ch)

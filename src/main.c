@@ -11,18 +11,26 @@
 
 int main (int argc, char **argv)
 {
+	char *path;
+
+	Arena astArena;
+
+	char *source;
+	struct token_token *tokens;
+	struct ast_ast *ast;
+
 	if (argc != 2) {
 		printf("usage: %s <path>\n", argv[0]);
 		return 1;
 	}
 
-	char *path = argv[1];
+	path = argv[1];
 
-	Arena astArena = arena_create();
+	astArena = arena_create();
 
-	char *source = file_getContents(path);
-	struct token_token *tokens = scanner_scan(source);
-	struct ast_ast *ast = parser_parse(tokens, astArena);
+	source = file_getContents(path);
+	tokens = scanner_scan(source);
+	ast = parser_parse(tokens, astArena);
 
 	ast_display(ast);
 

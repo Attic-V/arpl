@@ -32,7 +32,7 @@ enum token_type {
 	token_struct,
 	token_true,
 	token_ulong,
-	token_while,
+	token_while
 };
 
 struct token_token {
