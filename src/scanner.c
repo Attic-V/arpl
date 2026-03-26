@@ -67,6 +67,52 @@ static bool peek (char ch)
 	return *current != '\0' && current[1] == ch;
 }
 
+static void consumeCharacterValueOrEscapeSequence (void)
+{
+	if (!match('\\')) {
+		switch (*current) {
+		case '\n':
+			fprintf(stderr,
+				"%d: line breaks are not allowed "
+				"in character literals\n", line);
+			current++;
+			line++;
+			break;
+		case '\t':
+			fprintf(stderr,
+				"%d: tabs are not allowed "
+				"in character literals\n", line);
+			current++;
+			break;
+		default: current++;
+		}
+		return;
+	}
+
+	switch (*current) {
+	case '0':
+	case 'n': case 't':
+	case '\\': case '\'': case '"':
+		current++;
+		break;
+	case '\n':
+		fprintf(stderr,
+			"%d: line breaks are not allowed as escape sequences\n",
+			line);
+		current++;
+		line++;
+		break;
+	case '\t':
+		fprintf(stderr,
+			"%d: tabs are not allowed as escape sequences\n", line);
+		current++;
+		break;
+	default:
+		fprintf(stderr, "%d: unknown escape sequence '\\%c'\n",
+			line, *current++);
+	}
+}
+
 struct token_token *scanner_scan (char *source)
 {
 	current = source;
@@ -136,6 +182,32 @@ struct token_token *scanner_scan (char *source)
 		if (isalpha(*current)) {
 			while (isalpha(*current)) current++;
 			addToken(getKeywordType());
+			continue;
+		}
+
+		if (check('\'')) {
+			int count = 0;
+
+			current++;
+
+			while (!match('\'')) {
+				consumeCharacterValueOrEscapeSequence();
+				count++;
+			}
+			if (count > 1) {
+				fprintf(stderr,
+					"%d: character literal contains "
+					"more than one character value "
+					"or escape sequence\n",
+					line);
+			}
+			if (count == 0) {
+				fprintf(stderr,
+					"%d: character literal is empty\n",
+					line);
+			}
+
+			addToken(token_character);
 			continue;
 		}
 

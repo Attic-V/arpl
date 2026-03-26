@@ -104,6 +104,26 @@ static char *parseStringFromToken (struct token_token token)
 	return buf;
 }
 
+static char parseCharFromToken(struct token_token token)
+{
+	if (token.lexeme[1] != '\\') {
+		return token.lexeme[1];
+	}
+
+	switch (token.lexeme[2]) {
+	case '0': return '\0';
+	case 'n': return '\n';
+	case 't': return '\t';
+	case '\\': return '\\';
+	case '\'': return '\'';
+	case '"': return '"';
+	default:
+		fprintf(stderr, "dev: UNIMPLEMENTED ESCAPE SEQUENCE '\\%c'\n",
+			token.lexeme[2]);
+		abort();
+	}
+}
+
 static char *getIdentifier (void)
 {
 	return parseStringFromToken(consume(token_identifier, "identifier"));
@@ -242,6 +262,14 @@ static struct ast_expression *getGroup (void)
 	return group;
 }
 
+static struct ast_expression *getCharacter (void)
+{
+	struct ast_expression *e = createExpression(ast_character);
+	e->as.character.value =
+		parseCharFromToken(consume(token_character, "character"));
+	return e;
+}
+
 static struct ast_expression *getPrimary (void)
 {
 	switch (current->type) {
@@ -250,6 +278,7 @@ static struct ast_expression *getPrimary (void)
 	case token_false: return getBoolean();
 	case token_identifier: return getVar();
 	case token_lparen: return getGroup();
+	case token_character: return getCharacter();
 	default:
 		expect("expression");
 		exit(1);

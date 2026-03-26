@@ -194,6 +194,20 @@ static void displayIndex (struct ast_index index)
 	printf("]");
 }
 
+static void displayCharacter (struct ast_character character)
+{
+	printf("'");
+	switch (character.value) {
+	case '\0': printf("\\0"); break;
+	case '\n': printf("\\n"); break;
+	case '\t': printf("\\t"); break;
+	case '\\': printf("\\\\"); break;
+	case '\'': printf("\\'"); break;
+	default: printf("%c", character.value);
+	}
+	printf("'");
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -216,6 +230,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_ref: displayRef(expression->as.ref); break;
 	case ast_deref: displayDeref(expression->as.deref); break;
 	case ast_index: displayIndex(expression->as.index); break;
+	case ast_character: displayCharacter(expression->as.character); break;
 	}
 }
 
