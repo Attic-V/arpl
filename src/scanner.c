@@ -107,6 +107,7 @@ struct token_token *scanner_scan (char *source)
 		case '!': current++; addToken(token_bang); continue;
 		case '<': current++; addToken(token_less); continue;
 		case '.': current++; addToken(token_dot); continue;
+		case '>': current++; addToken(token_greater); continue;
 
 		case '=':
 			current++;

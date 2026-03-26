@@ -5,17 +5,25 @@
 
 struct ast_typeStruct {
 	char *identifier;
+
+	struct ast_type **gparams;
+	int gparamc;
 };
 
 struct ast_typePointer {
 	struct ast_type *pointee;
 };
 
+struct ast_typeParam {
+	char *identifier;
+};
+
 enum ast_typeType {
 	ast_bool,
 	ast_ulong,
 	ast_typeStruct,
-	ast_typePointer
+	ast_typePointer,
+	ast_typeParam
 };
 
 struct ast_type {
@@ -23,6 +31,7 @@ struct ast_type {
 	union {
 		struct ast_typeStruct struct_;
 		struct ast_typePointer pointer;
+		struct ast_typeParam param;
 	} as;
 };
 
@@ -51,6 +60,9 @@ struct ast_call {
 	struct ast_expression *callee;
 	struct ast_expression **args;
 	int argc;
+
+	struct ast_type **gparams;
+	int gparamc;
 };
 
 struct ast_not {
@@ -205,9 +217,11 @@ struct ast_fn {
 	char *identifier;
 	struct ast_type *returnType;
 
+	char **gparams;
 	struct ast_local **params;
 	struct ast_local **locals;
 
+	int gparamc;
 	int paramc;
 	int localc;
 
@@ -218,6 +232,8 @@ struct ast_declarationStruct {
 	char *identifier;
 	struct ast_local **members;
 	int memberc;
+	char **gparams;
+	int gparamc;
 };
 
 enum ast_declarationType {

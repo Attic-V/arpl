@@ -16,6 +16,7 @@ enum token_type {
 	token_equalEqual,
 	token_false,
 	token_fn,
+	token_greater,
 	token_identifier,
 	token_if,
 	token_lbrace,

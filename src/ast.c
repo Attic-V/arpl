@@ -16,13 +16,25 @@ static void indent (void)
 
 static void displayTypeStruct (struct ast_typeStruct struct_)
 {
-	printf("struct %s", struct_.identifier);
+	int i;
+
+	printf("struct %s<", struct_.identifier);
+	for (i = 0; i < struct_.gparamc; i++) {
+		displayType(struct_.gparams[i]);
+		if (i < struct_.gparamc - 1) printf(", ");
+	}
+	printf(">");
 }
 
 static void displayTypePointer (struct ast_typePointer pointer)
 {
 	printf("*");
 	displayType(pointer.pointee);
+}
+
+static void displayTypeParam (struct ast_typeParam param)
+{
+	printf("%s", param.identifier);
 }
 
 static void displayType (struct ast_type *type)
@@ -32,6 +44,7 @@ static void displayType (struct ast_type *type)
 	case ast_ulong: printf("ulong"); break;
 	case ast_typeStruct: displayTypeStruct(type->as.struct_); break;
 	case ast_typePointer: displayTypePointer(type->as.pointer); break;
+	case ast_typeParam: displayTypeParam(type->as.param); break;
 	}
 }
 
@@ -71,17 +84,20 @@ static void displayCall (struct ast_call call)
 	int i;
 
 	displayExpression(call.callee);
-	printf("(");
 
+	printf("(");
 	for (i = 0; i < call.argc; i++) {
 		displayExpression(call.args[i]);
-
-		if (i < call.argc - 1) {
-			printf(", ");
-		}
+		if (i < call.argc - 1) printf(", ");
 	}
-
 	printf(")");
+
+	printf("<");
+	for (i = 0; i < call.gparamc; i++) {
+		displayType(call.gparams[i]);
+		if (i < call.gparamc - 1) printf(", ");
+	}
+	printf(">");
 }
 
 static void displayNot (struct ast_not not)
@@ -261,14 +277,23 @@ static void displayFn (struct ast_fn fn)
 {
 	int i;
 
-	printf("fn %s (", fn.identifier);
+	printf("fn %s ", fn.identifier);
+
+	printf("(");
 	for (i = 0; i < fn.paramc; i++) {
 		displayLocal(fn.params[i]);
 
 		if (i < fn.paramc - 1) printf(", ");
 	}
-
 	printf(") ");
+
+	printf("<");
+	for (i = 0; i < fn.gparamc; i++) {
+		printf("%s", fn.gparams[i]);
+		if (i < fn.gparamc - 1) printf(", ");
+	}
+	printf("> ");
+
 	displayType(fn.returnType);
 
 	printf(" {\n");
@@ -287,7 +312,12 @@ static void displayDeclarationStruct (struct ast_declarationStruct struct_)
 {
 	int i;
 
-	printf("struct %s {\n", struct_.identifier);
+	printf("struct %s <", struct_.identifier);
+	for (i = 0; i < struct_.gparamc; i++) {
+		printf("%s", struct_.gparams[i]);
+		if (i < struct_.gparamc - 1) printf(", ");
+	}
+	printf("> {\n");
 	for (i = 0; i < struct_.memberc; i++) {
 		printf("\t");
 		displayLocal(struct_.members[i]);
