@@ -75,11 +75,50 @@ static bool check (enum token_type type)
 	return current->type == type;
 }
 
-static struct token_token consume (enum token_type type, char *expected)
+static struct token_token consume (enum token_type type)
 {
 	if (current->type == type) return *current++;
 
-	expect(expected);
+	switch (type) {
+	case token_and: expect("'&'"); break;
+	case token_andAnd: expect("'&&'"); break;
+	case token_bang: expect("'!'"); break;
+	case token_bool: expect("'bool'"); break;
+	case token_char: expect("'char'"); break;
+	case token_character: expect("character"); break;
+	case token_comma: expect("','"); break;
+	case token_dot: expect("'.'"); break;
+	case token_else: expect("'else'"); break;
+	case token_enum: expect("'enum'"); break;
+	case token_eof: expect("end of file"); break;
+	case token_equal: expect("'='"); break;
+	case token_equalEqual: expect("'=='"); break;
+	case token_false: expect("'false'"); break;
+	case token_fn: expect("'fn'"); break;
+	case token_greater: expect("'>'"); break;
+	case token_identifier: expect("identifier"); break;
+	case token_if: expect("'if'"); break;
+	case token_lbrace: expect("'{'"); break;
+	case token_lbracket: expect("'['"); break;
+	case token_less: expect("'<'"); break;
+	case token_lparen: expect("'('"); break;
+	case token_minus: expect("'-'"); break;
+	case token_number: expect("number"); break;
+	case token_pipePipe: expect("'||'"); break;
+	case token_plus: expect("'+'"); break;
+	case token_rbrace: expect("'}'"); break;
+	case token_rbracket: expect("']'"); break;
+	case token_return: expect("'return'"); break;
+	case token_rparen: expect("')'"); break;
+	case token_semicolon: expect("';'"); break;
+	case token_star: expect("'*'"); break;
+	case token_string: expect("string"); break;
+	case token_struct: expect("'struct'"); break;
+	case token_true: expect("'true'"); break;
+	case token_ulong: expect("'ulong'"); break;
+	case token_while: expect("'while'"); break;
+	}
+
 	exit(1);
 }
 
@@ -187,18 +226,18 @@ static char parseCharFromToken(struct token_token token)
 
 static char *getIdentifier (void)
 {
-	return parseStringFromToken(consume(token_identifier, "identifier"));
+	return parseStringFromToken(consume(token_identifier));
 }
 
 static struct ast_type *getTypeBool (void)
 {
-	consume(token_bool, "'bool'");
+	consume(token_bool);
 	return createType(ast_bool);
 }
 
 static struct ast_type *getTypeUlong (void)
 {
-	consume(token_ulong, "'ulong'");
+	consume(token_ulong);
 	return createType(ast_ulong);
 }
 
@@ -208,14 +247,14 @@ static struct ast_type *getTypeStruct (void)
 
 	VectorBuilder gparamBuilder = vectorBuilder_create();
 
-	consume(token_struct, "'struct'");
+	consume(token_struct);
 	type->as.struct_.identifier = getIdentifier();
 
-	consume(token_less, "'<'");
+	consume(token_less);
 	if (!check(token_greater)) do {
 		vectorBuilder_append(gparamBuilder, getType());
 	} while (match(token_comma));
-	consume(token_greater, "'>'");
+	consume(token_greater);
 
 	type->as.struct_.gparams = (struct ast_type **)vectorBuilder_freeze
 		(gparamBuilder, arena, &type->as.struct_.gparamc);
@@ -229,7 +268,7 @@ static struct ast_type *getTypePointer (void)
 {
 	struct ast_type *type = createType(ast_typePointer);
 
-	consume(token_star, "'*'");
+	consume(token_star);
 	type->as.pointer.pointee = getType();
 
 	return type;
@@ -244,14 +283,14 @@ static struct ast_type *getTypeParam (void)
 
 static struct ast_type *getTypeChar(void)
 {
-	consume(token_char, "'char'");
+	consume(token_char);
 	return createType(ast_typeChar);
 }
 
 static struct ast_type *getTypeEnum(void)
 {
 	struct ast_type *type = createType(ast_typeEnum);
-	consume(token_enum, "'enum'");
+	consume(token_enum);
 	type->as.enum_.identifier = getIdentifier();
 	return type;
 }
@@ -281,7 +320,7 @@ static struct ast_local *getLocal (void)
 	char *identifier;
 	struct ast_type *type;
 
-	identifierToken = consume(token_identifier, "identifier");
+	identifierToken = consume(token_identifier);
 	identifier = parseStringFromToken(identifierToken);
 	type = getType();
 
@@ -293,7 +332,7 @@ static struct ast_local *getLocal (void)
 
 static struct ast_expression *getNumber (void)
 {
-	struct token_token token = consume(token_number, "number");
+	struct token_token token = consume(token_number);
 
 	struct ast_expression *expression = createExpression(ast_number);
 	expression->as.number.value = parseIntFromToken(token);
@@ -321,7 +360,7 @@ static struct ast_expression *getBoolean (void)
 
 static struct ast_expression *getVar (void)
 {
-	struct token_token token = consume(token_identifier, "identifier");
+	struct token_token token = consume(token_identifier);
 
 	struct ast_expression *expression = createExpression(ast_var);
 	expression->as.var.identifier = parseStringFromToken(token);
@@ -332,9 +371,9 @@ static struct ast_expression *getGroup (void)
 {
 	struct ast_expression *group = createExpression(ast_group);
 
-	consume(token_lparen, "'('");
+	consume(token_lparen);
 	group->as.group.expression = getExpression();
-	consume(token_rparen, "')'");
+	consume(token_rparen);
 
 	return group;
 }
@@ -343,7 +382,7 @@ static struct ast_expression *getCharacter (void)
 {
 	struct ast_expression *e = createExpression(ast_character);
 	e->as.character.value =
-		parseCharFromToken(consume(token_character, "character"));
+		parseCharFromToken(consume(token_character));
 	return e;
 }
 
@@ -353,15 +392,15 @@ static struct ast_expression *getArray (void)
 
 	VectorBuilder builder = vectorBuilder_create();
 
-	consume(token_lbrace, "'{'");
+	consume(token_lbrace);
 	do {
 		vectorBuilder_append(builder, getExpression());
 	} while (match(token_comma));
-	consume(token_rbrace, "'}'");
+	consume(token_rbrace);
 
-	consume(token_less, "'<'");
+	consume(token_less);
 	e->as.array.elementType = getType();
-	consume(token_greater, "'>'");
+	consume(token_greater);
 
 	e->as.array.elements = (struct ast_expression **)vectorBuilder_freeze
 		(builder, arena, &e->as.array.elementc);
@@ -375,7 +414,7 @@ static struct ast_expression *getString(void)
 {
 	struct ast_expression *e = createExpression(ast_string);
 	e->as.string.value =
-		parseStringLiteralFromToken(consume(token_string, "string"));
+		parseStringLiteralFromToken(consume(token_string));
 	return e;
 }
 
@@ -417,17 +456,17 @@ static struct ast_expression *getCallOrAccessOrIndex (void)
 			int gparamc;
 			void **gparams;
 
-			consume(token_lparen, "'('");
+			consume(token_lparen);
 			if (!check(token_rparen)) do {
 				vectorBuilder_append(builder, getExpression());
 			} while (match(token_comma));
-			consume(token_rparen, "')'");
+			consume(token_rparen);
 
-			consume(token_less, "'<'");
+			consume(token_less);
 			if (!check(token_greater)) do {
 				vectorBuilder_append(gb, getType());
 			} while (match(token_comma));
-			consume(token_greater, "'>'");
+			consume(token_greater);
 
 			args = vectorBuilder_freeze(builder, arena, &argc);
 			gparams = vectorBuilder_freeze(gb, arena, &gparamc);
@@ -448,7 +487,7 @@ static struct ast_expression *getCallOrAccessOrIndex (void)
 				createExpression(ast_access);
 			access->as.access.member =
 				parseStringFromToken(
-					consume(token_identifier, "identifier")
+					consume(token_identifier)
 				);
 			access->as.access.expression = expression;
 			expression = access;
@@ -456,9 +495,9 @@ static struct ast_expression *getCallOrAccessOrIndex (void)
 		if (check(token_lbracket)) {
 			struct ast_expression *e = createExpression(ast_index);
 			e->as.index.left = expression;
-			consume(token_lbracket, "'['");
+			consume(token_lbracket);
 			e->as.index.right = getExpression();
-			consume(token_rbracket, "']'");
+			consume(token_rbracket);
 			expression = e;
 		}
 	}
@@ -627,7 +666,7 @@ static struct ast_statement *getExpstm (void)
 {
 	struct ast_statement *statement = createStatement(ast_expstm);
 	statement->as.expstm.expression = getExpression();
-	consume(token_semicolon, "';'");
+	consume(token_semicolon);
 	return statement;
 }
 
@@ -635,9 +674,9 @@ static struct ast_statement *getReturn (void)
 {
 	struct ast_statement *statement = createStatement(ast_return);
 
-	consume(token_return, "'return'");
+	consume(token_return);
 	statement->as.return_.expression = getExpression();
-	consume(token_semicolon, "';'");
+	consume(token_semicolon);
 
 	return statement;
 }
@@ -650,7 +689,7 @@ static struct ast_statement *getBlock (void)
 	void **stmts;
 	int stmtc;
 
-	consume(token_lbrace, "'{'");
+	consume(token_lbrace);
 	while (!match(token_rbrace)) {
 		vectorBuilder_append(builder, getStatement());
 	}
@@ -669,10 +708,10 @@ static struct ast_statement *getWhile (void)
 	struct ast_expression *condition;
 	struct ast_statement *body;
 
-	consume(token_while, "'while'");
-	consume(token_lparen, "'('");
+	consume(token_while);
+	consume(token_lparen);
 	condition = getExpression();
-	consume(token_rparen, "')'");
+	consume(token_rparen);
 	body = getStatement();
 
 	statement = createStatement(ast_while);
@@ -687,10 +726,10 @@ static struct ast_statement *getIf (void)
 	struct ast_statement *ifbody, *elsebody;
 	struct ast_expression *condition;
 
-	consume(token_if, "'if'");
-	consume(token_lparen, "'('");
+	consume(token_if);
+	consume(token_lparen);
 	condition = getExpression();
-	consume(token_rparen, "')'");
+	consume(token_rparen);
 	ifbody = getStatement();
 	elsebody = match(token_else) ? getStatement() : NULL;
 
@@ -725,25 +764,25 @@ static struct ast_declaration *getFunction (void)
 	VectorBuilder paramBuilder = vectorBuilder_create();
 	VectorBuilder localBuilder = vectorBuilder_create();
 
-	consume(token_fn, "'fn'");
-	identifierToken = consume(token_identifier, "identifier");
+	consume(token_fn);
+	identifierToken = consume(token_identifier);
 	identifier = parseStringFromToken(identifierToken);
 
-	consume(token_lparen, "'('");
+	consume(token_lparen);
 	if (!check(token_rparen)) do {
 		vectorBuilder_append(paramBuilder, getLocal());
 	} while (match(token_comma));
-	consume(token_rparen, "')'");
+	consume(token_rparen);
 
-	consume(token_less, "'<'");
+	consume(token_less);
 	if (!check(token_greater)) do {
 		vectorBuilder_append(gparamBuilder, getIdentifier());
 	} while (match(token_comma));
-	consume(token_greater, "'>'");
+	consume(token_greater);
 
 	returnType = getType();
 
-	consume(token_lbrace, "'{'");
+	consume(token_lbrace);
 	while (!match(token_rbrace)) {
 		vectorBuilder_append(localBuilder, getLocal());
 	}
@@ -777,17 +816,17 @@ static struct ast_declaration *getDeclarationStruct (void)
 	VectorBuilder gBuilder = vectorBuilder_create();
 	VectorBuilder builder = vectorBuilder_create();
 
-	consume(token_struct, "'struct'");
+	consume(token_struct);
 	d->as.struct_.identifier =
-		parseStringFromToken(consume(token_identifier, "identifier"));
+		parseStringFromToken(consume(token_identifier));
 
-	consume(token_less, "'<'");
+	consume(token_less);
 	if (!check(token_greater)) do {
 		vectorBuilder_append(gBuilder, getIdentifier());
 	} while (match(token_comma));
-	consume(token_greater, "'>'");
+	consume(token_greater);
 
-	consume(token_lbrace, "'{'");
+	consume(token_lbrace);
 	while (!match(token_rbrace)) {
 		vectorBuilder_append(builder, getLocal());
 	}
@@ -808,10 +847,10 @@ static struct ast_declaration *getDeclarationEnum(void)
 
 	VectorBuilder builder = vectorBuilder_create();
 
-	consume(token_enum, "'enum'");
+	consume(token_enum);
 	d->as.enum_.identifier = getIdentifier();
 
-	consume(token_lbrace, "'{'");
+	consume(token_lbrace);
 	do {
 		vectorBuilder_append(builder, getIdentifier());
 	} while (!match(token_rbrace));
