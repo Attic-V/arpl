@@ -74,15 +74,15 @@ static void consumeCharacterValueOrEscapeSequence (void)
 		switch (*current) {
 		case '\n':
 			fprintf(stderr,
-				"%d: line breaks are not allowed "
-				"in character literals\n", line);
+				"%d: line breaks are not valid "
+				"character values\n", line);
 			current++;
 			line++;
 			break;
 		case '\t':
 			fprintf(stderr,
-				"%d: tabs are not allowed "
-				"in character literals\n", line);
+				"%d: tabs are not valid character literals\n",
+				line);
 			current++;
 			break;
 		default: current++;
@@ -209,6 +209,15 @@ struct token_token *scanner_scan (char *source)
 			}
 
 			addToken(token_character);
+			continue;
+		}
+
+		if (check('"')) {
+			current++;
+			while (!match('"')) {
+				consumeCharacterValueOrEscapeSequence();
+			}
+			addToken(token_string);
 			continue;
 		}
 

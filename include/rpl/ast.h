@@ -142,6 +142,10 @@ struct ast_array {
 	int elementc;
 };
 
+struct ast_string {
+	char *value;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -163,7 +167,8 @@ enum ast_expressionType {
 	ast_deref,
 	ast_index,
 	ast_character,
-	ast_array
+	ast_array,
+	ast_string
 };
 
 struct ast_expression {
@@ -190,6 +195,7 @@ struct ast_expression {
 		struct ast_index index;
 		struct ast_character character;
 		struct ast_array array;
+		struct ast_string string;
 	} as;
 };
 

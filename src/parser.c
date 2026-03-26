@@ -104,6 +104,51 @@ static char *parseStringFromToken (struct token_token token)
 	return buf;
 }
 
+static char *parseStringLiteralFromToken(struct token_token token)
+{
+	int i;
+
+	int count = 0;
+	int cap;
+	char *string = malloc(cap = 1);
+
+	char *s;
+
+	for (i = 1; i < token.length - 1; i++) {
+		if (count == cap) {
+			string = realloc(string, cap *= 2);
+		}
+
+		if (token.lexeme[i] != '\\') {
+			string[count++] = token.lexeme[i];
+		} else {
+			char c;
+
+			switch (token.lexeme[++i]) {
+			case '0': c = '\0'; break;
+			case 'n': c = '\n'; break;
+			case 't': c = '\t'; break;
+			case '\\': c = '\\'; break;
+			case '\'': c = '\''; break;
+			case '"': c = '"'; break;
+			default: fprintf(stderr,
+				"dev: UNIMPLEMENTED ESCAPE SEQUENCE '\\%c'\n",
+				token.lexeme[i]);
+				 abort();
+			}
+
+			string[count++] = c;
+		}
+	}
+	string[count++] = '\0';
+
+	s = arena_allocate(arena, count);
+	memcpy(s, string, count);
+	free(string);
+
+	return s;
+}
+
 static char parseCharFromToken(struct token_token token)
 {
 	if (token.lexeme[1] != '\\') {
@@ -301,6 +346,14 @@ static struct ast_expression *getArray (void)
 	return e;
 }
 
+static struct ast_expression *getString(void)
+{
+	struct ast_expression *e = createExpression(ast_string);
+	e->as.string.value =
+		parseStringLiteralFromToken(consume(token_string, "string"));
+	return e;
+}
+
 static struct ast_expression *getPrimary (void)
 {
 	switch (current->type) {
@@ -311,6 +364,7 @@ static struct ast_expression *getPrimary (void)
 	case token_lparen: return getGroup();
 	case token_character: return getCharacter();
 	case token_lbrace: return getArray();
+	case token_string: return getString();
 	default:
 		expect("expression");
 		exit(1);

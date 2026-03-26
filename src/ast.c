@@ -224,6 +224,23 @@ static void displayArray (struct ast_array array)
 	printf(">");
 }
 
+static void displayString(struct ast_string string)
+{
+	char *c;
+
+	printf("\"");
+	for (c = string.value; *c != '\0'; c++) {
+		switch (*c) {
+		case '\n': printf("\\n"); break;
+		case '\t': printf("\\t"); break;
+		case '\\': printf("\\\\"); break;
+		case '"': printf("\\\""); break;
+		default: printf("%c", *c);
+		}
+	}
+	printf("\"");
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -248,6 +265,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_index: displayIndex(expression->as.index); break;
 	case ast_character: displayCharacter(expression->as.character); break;
 	case ast_array: displayArray(expression->as.array); break;
+	case ast_string: displayString(expression->as.string); break;
 	}
 }
 
