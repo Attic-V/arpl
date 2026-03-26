@@ -256,11 +256,15 @@ static struct ast_expression *getPrimary (void)
 	}
 }
 
-static struct ast_expression *getCallOrAccess (void)
+static struct ast_expression *getCallOrAccessOrIndex (void)
 {
 	struct ast_expression *expression = getPrimary();
 
-	while (check(token_lparen) || check(token_dot)) {
+	while (
+		check(token_lparen) ||
+		check(token_dot) ||
+		check(token_lbracket)
+	) {
 		if (check(token_lparen)) {
 			struct ast_expression *e = createExpression(ast_call);
 
@@ -309,6 +313,14 @@ static struct ast_expression *getCallOrAccess (void)
 			access->as.access.expression = expression;
 			expression = access;
 		}
+		if (check(token_lbracket)) {
+			struct ast_expression *e = createExpression(ast_index);
+			e->as.index.left = expression;
+			consume(token_lbracket, "'['");
+			e->as.index.right = getExpression();
+			consume(token_rbracket, "']'");
+			expression = e;
+		}
 	}
 
 	return expression;
@@ -338,7 +350,7 @@ static struct ast_expression *getUnary (void)
 		deref->as.deref.expression = getUnary();
 		return deref;
 	}
-	return getCallOrAccess();
+	return getCallOrAccessOrIndex();
 }
 
 static struct ast_expression *getProduct (void)

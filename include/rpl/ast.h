@@ -126,6 +126,11 @@ struct ast_deref {
 	struct ast_expression *expression;
 };
 
+struct ast_index {
+	struct ast_expression *left;
+	struct ast_expression *right;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -144,7 +149,8 @@ enum ast_expressionType {
 	ast_assign,
 	ast_access,
 	ast_ref,
-	ast_deref
+	ast_deref,
+	ast_index
 };
 
 struct ast_expression {
@@ -168,6 +174,7 @@ struct ast_expression {
 		struct ast_access access;
 		struct ast_ref ref;
 		struct ast_deref deref;
+		struct ast_index index;
 	} as;
 };
 

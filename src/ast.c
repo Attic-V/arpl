@@ -186,6 +186,14 @@ static void displayDeref (struct ast_deref deref)
 	displayExpression(deref.expression);
 }
 
+static void displayIndex (struct ast_index index)
+{
+	displayExpression(index.left);
+	printf("[");
+	displayExpression(index.right);
+	printf("]");
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -207,6 +215,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_access: displayAccess(expression->as.access); break;
 	case ast_ref: displayRef(expression->as.ref); break;
 	case ast_deref: displayDeref(expression->as.deref); break;
+	case ast_index: displayIndex(expression->as.index); break;
 	}
 }
 
