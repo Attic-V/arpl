@@ -8,6 +8,7 @@
 static struct ast_type *getType (void);
 static struct ast_expression *getExpression (void);
 static struct ast_statement *getStatement (void);
+static void* getStatement_void (void);
 
 static Arena arena;
 static struct token_token *current;
@@ -145,6 +146,29 @@ static void **manyUntil(enum token_type type, void *(*get)(void), int *count)
 	return s;
 }
 
+static void **someBefore(enum token_type type, void *(*get)(void), int *count)
+{
+	void **s;
+
+	VectorBuilder builder = vectorBuilder_create();
+
+	do {
+		vectorBuilder_append(builder, get());
+	} while (!check(type));
+
+	s = vectorBuilder_freeze(builder, arena, count);
+	vectorBuilder_destroy(builder);
+
+	return s;
+}
+
+static void **someUntil(enum token_type type, void *(*get)(void), int *count)
+{
+	void **s = someBefore(type, get, count);
+	consume(type);
+	return s;
+}
+
 static int parseIntFromToken (struct token_token token)
 {
 	int value = 0;
@@ -234,6 +258,11 @@ static char parseCharFromToken(struct token_token token)
 static char *getIdentifier (void)
 {
 	return parseStringFromToken(consume(token_identifier));
+}
+
+static void *getIdentifier_void (void)
+{
+	return getIdentifier();
 }
 
 static struct ast_type *getTypeBool (void)
@@ -335,6 +364,11 @@ static struct ast_local *getLocal (void)
 	local->identifier = identifier;
 	local->type = type;
 	return local;
+}
+
+static void *getLocal_void(void)
+{
+	return getLocal();
 }
 
 static struct ast_expression *getNumber (void)
@@ -692,17 +726,11 @@ static struct ast_statement *getBlock (void)
 {
 	struct ast_statement *block = createStatement(ast_block);
 
-	VectorBuilder builder = vectorBuilder_create();
 	void **stmts;
 	int stmtc;
 
 	consume(token_lbrace);
-	while (!match(token_rbrace)) {
-		vectorBuilder_append(builder, getStatement());
-	}
-
-	stmts = vectorBuilder_freeze(builder, arena, &stmtc);
-	vectorBuilder_destroy(builder);
+	stmts = manyUntil(token_rbrace, getStatement_void, &stmtc);
 
 	block->as.block.stmts = (struct ast_statement **)stmts;
 	block->as.block.stmtc = stmtc;
@@ -758,9 +786,14 @@ static struct ast_statement *getStatement (void)
 	}
 }
 
+static void* getStatement_void (void)
+{
+	return getStatement();
+}
+
 static struct ast_declaration *getFunction (void)
 {
-	struct ast_declaration *declaration;
+	struct ast_declaration *declaration = createDeclaration(ast_fn);
 
 	struct token_token identifierToken;
 	char *identifier;
@@ -769,7 +802,6 @@ static struct ast_declaration *getFunction (void)
 
 	VectorBuilder gparamBuilder = vectorBuilder_create();
 	VectorBuilder paramBuilder = vectorBuilder_create();
-	VectorBuilder localBuilder = vectorBuilder_create();
 
 	consume(token_fn);
 	identifierToken = consume(token_identifier);
@@ -790,13 +822,10 @@ static struct ast_declaration *getFunction (void)
 	returnType = getType();
 
 	consume(token_lbrace);
-	while (!match(token_rbrace)) {
-		vectorBuilder_append(localBuilder, getLocal());
-	}
+	declaration->as.fn.locals = (struct ast_local **)manyUntil
+		(token_rbrace, getLocal_void, &declaration->as.fn.localc);
 
 	body = getBlock()->as.block;
-
-	declaration = createDeclaration(ast_fn);
 
 	declaration->as.fn.identifier = identifier;
 	declaration->as.fn.returnType = returnType;
@@ -806,12 +835,9 @@ static struct ast_declaration *getFunction (void)
 		(gparamBuilder, arena, &declaration->as.fn.gparamc);
 	declaration->as.fn.params = (struct ast_local **)vectorBuilder_freeze
 		(paramBuilder, arena, &declaration->as.fn.paramc);
-	declaration->as.fn.locals = (struct ast_local **)vectorBuilder_freeze
-		(localBuilder, arena, &declaration->as.fn.localc);
 
 	vectorBuilder_destroy(gparamBuilder);
 	vectorBuilder_destroy(paramBuilder);
-	vectorBuilder_destroy(localBuilder);
 
 	return declaration;
 }
@@ -821,7 +847,6 @@ static struct ast_declaration *getDeclarationStruct (void)
 	struct ast_declaration *d = createDeclaration(ast_declarationStruct);
 
 	VectorBuilder gBuilder = vectorBuilder_create();
-	VectorBuilder builder = vectorBuilder_create();
 
 	consume(token_struct);
 	d->as.struct_.identifier =
@@ -833,18 +858,14 @@ static struct ast_declaration *getDeclarationStruct (void)
 	} while (match(token_comma));
 	consume(token_greater);
 
-	consume(token_lbrace);
-	while (!match(token_rbrace)) {
-		vectorBuilder_append(builder, getLocal());
-	}
-
-	d->as.struct_.members = (struct ast_local **)vectorBuilder_freeze
-		(builder, arena, &d->as.struct_.memberc);
 	d->as.struct_.gparams = (char **)vectorBuilder_freeze
 		(gBuilder, arena, &d->as.struct_.gparamc);
 
+	consume(token_lbrace);
+	d->as.struct_.members = (struct ast_local **)manyUntil
+		(token_rbrace, getLocal_void, &d->as.struct_.memberc);
+
 	vectorBuilder_destroy(gBuilder);
-	vectorBuilder_destroy(builder);
 	return d;
 }
 
@@ -852,20 +873,12 @@ static struct ast_declaration *getDeclarationEnum(void)
 {
 	struct ast_declaration *d = createDeclaration(ast_declarationEnum);
 
-	VectorBuilder builder = vectorBuilder_create();
-
 	consume(token_enum);
 	d->as.enum_.identifier = getIdentifier();
 
 	consume(token_lbrace);
-	do {
-		vectorBuilder_append(builder, getIdentifier());
-	} while (!match(token_rbrace));
-
-	d->as.enum_.members = (char **)vectorBuilder_freeze
-		(builder, arena, &d->as.enum_.memberc);
-
-	vectorBuilder_destroy(builder);
+	d->as.enum_.members = (char **)someUntil
+		(token_rbrace, getIdentifier_void, &d->as.enum_.memberc);
 
 	return d;
 }
