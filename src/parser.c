@@ -138,6 +138,13 @@ static void **manyBefore(enum token_type type, void *(*get)(void), int *count)
 	return s;
 }
 
+static void **manyUntil(enum token_type type, void *(*get)(void), int *count)
+{
+	void **s = manyBefore(type, get, count);
+	consume(type);
+	return s;
+}
+
 static int parseIntFromToken (struct token_token token)
 {
 	int value = 0;
@@ -890,7 +897,7 @@ struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 	arena = astArena;
 	current = tokens;
 
-	decs = manyBefore(token_eof, getDeclaration_void, &decc);
+	decs = manyUntil(token_eof, getDeclaration_void, &decc);
 
 	ast = arena_allocate(arena, sizeof(*ast));
 	ast->declarations = (struct ast_declaration **)decs;
