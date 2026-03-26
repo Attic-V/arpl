@@ -8,6 +8,8 @@
 static struct ast_type *getType (void);
 static struct ast_expression *getExpression (void);
 static struct ast_statement *getStatement (void);
+static void *getType_void(void);
+static void *getExpression_void (void);
 static void* getStatement_void (void);
 
 static Arena arena;
@@ -169,6 +171,38 @@ static void **someUntil(enum token_type type, void *(*get)(void), int *count)
 	return s;
 }
 
+static void **someSepBy(enum token_type delim, void *(*get)(void), int *count)
+{
+	void **s;
+	VectorBuilder builder = vectorBuilder_create();
+
+	do {
+		vectorBuilder_append(builder, get());
+	} while (match(delim));
+
+	s = vectorBuilder_freeze(builder, arena, count);
+	vectorBuilder_destroy(builder);
+	return s;
+}
+
+static void **manyUntilSepBy(
+	enum token_type sentinel, enum token_type delim,
+	void *(*get)(void), int *count
+)
+{
+	void **s;
+	VectorBuilder builder = vectorBuilder_create();
+
+	if (!check(sentinel)) do {
+		vectorBuilder_append(builder, get());
+	} while (match(delim));
+	consume(sentinel);
+
+	s = vectorBuilder_freeze(builder, arena, count);
+	vectorBuilder_destroy(builder);
+	return s;
+}
+
 static int parseIntFromToken (struct token_token token)
 {
 	int value = 0;
@@ -281,21 +315,14 @@ static struct ast_type *getTypeStruct (void)
 {
 	struct ast_type *type = createType(ast_typeStruct);
 
-	VectorBuilder gparamBuilder = vectorBuilder_create();
-
 	consume(token_struct);
 	type->as.struct_.identifier = getIdentifier();
 
 	consume(token_less);
-	if (!check(token_greater)) do {
-		vectorBuilder_append(gparamBuilder, getType());
-	} while (match(token_comma));
-	consume(token_greater);
-
-	type->as.struct_.gparams = (struct ast_type **)vectorBuilder_freeze
-		(gparamBuilder, arena, &type->as.struct_.gparamc);
-
-	vectorBuilder_destroy(gparamBuilder);
+	type->as.struct_.gparams = (struct ast_type **)manyUntilSepBy(
+		token_greater, token_comma,
+		getType_void, &type->as.struct_.gparamc
+	);
 
 	return type;
 }
@@ -345,6 +372,11 @@ static struct ast_type *getType (void)
 		expect("type");
 		exit(1);
 	}
+}
+
+static void *getType_void(void)
+{
+	return getType();
 }
 
 static struct ast_local *getLocal (void)
@@ -431,22 +463,14 @@ static struct ast_expression *getArray (void)
 {
 	struct ast_expression *e = createExpression(ast_array);
 
-	VectorBuilder builder = vectorBuilder_create();
-
 	consume(token_lbrace);
-	do {
-		vectorBuilder_append(builder, getExpression());
-	} while (match(token_comma));
+	e->as.array.elements = (struct ast_expression **)someSepBy
+		(token_comma, getExpression_void, &e->as.array.elementc);
 	consume(token_rbrace);
 
 	consume(token_less);
 	e->as.array.elementType = getType();
 	consume(token_greater);
-
-	e->as.array.elements = (struct ast_expression **)vectorBuilder_freeze
-		(builder, arena, &e->as.array.elementc);
-
-	vectorBuilder_destroy(builder);
 
 	return e;
 }
@@ -488,9 +512,6 @@ static struct ast_expression *getCallOrAccessOrIndex (void)
 		if (check(token_lparen)) {
 			struct ast_expression *e = createExpression(ast_call);
 
-			VectorBuilder builder = vectorBuilder_create();
-			VectorBuilder gb = vectorBuilder_create();
-
 			int argc;
 			void **args;
 
@@ -498,22 +519,16 @@ static struct ast_expression *getCallOrAccessOrIndex (void)
 			void **gparams;
 
 			consume(token_lparen);
-			if (!check(token_rparen)) do {
-				vectorBuilder_append(builder, getExpression());
-			} while (match(token_comma));
-			consume(token_rparen);
+			args = manyUntilSepBy(
+				token_rparen, token_comma,
+				getExpression_void, &argc
+			);
 
 			consume(token_less);
-			if (!check(token_greater)) do {
-				vectorBuilder_append(gb, getType());
-			} while (match(token_comma));
-			consume(token_greater);
-
-			args = vectorBuilder_freeze(builder, arena, &argc);
-			gparams = vectorBuilder_freeze(gb, arena, &gparamc);
-
-			vectorBuilder_destroy(builder);
-			vectorBuilder_destroy(gb);
+			gparams = manyUntilSepBy(
+				token_greater, token_comma,
+				getType_void, &gparamc
+			);
 
 			e = createExpression(ast_call);
 			e->as.call.callee = expression;
@@ -703,6 +718,11 @@ static struct ast_expression *getExpression (void)
 	return getAssign();
 }
 
+static void *getExpression_void (void)
+{
+	return getExpression();
+}
+
 static struct ast_statement *getExpstm (void)
 {
 	struct ast_statement *statement = createStatement(ast_expstm);
@@ -800,24 +820,21 @@ static struct ast_declaration *getFunction (void)
 	struct ast_type *returnType;
 	struct ast_block body;
 
-	VectorBuilder gparamBuilder = vectorBuilder_create();
-	VectorBuilder paramBuilder = vectorBuilder_create();
-
 	consume(token_fn);
 	identifierToken = consume(token_identifier);
 	identifier = parseStringFromToken(identifierToken);
 
 	consume(token_lparen);
-	if (!check(token_rparen)) do {
-		vectorBuilder_append(paramBuilder, getLocal());
-	} while (match(token_comma));
-	consume(token_rparen);
+	declaration->as.fn.params = (struct ast_local **)manyUntilSepBy(
+		token_rparen, token_comma,
+		getLocal_void, &declaration->as.fn.paramc
+	);
 
 	consume(token_less);
-	if (!check(token_greater)) do {
-		vectorBuilder_append(gparamBuilder, getIdentifier());
-	} while (match(token_comma));
-	consume(token_greater);
+	declaration->as.fn.gparams = (char **)manyUntilSepBy(
+		token_greater, token_comma,
+		getIdentifier_void, &declaration->as.fn.gparamc
+	);
 
 	returnType = getType();
 
@@ -831,14 +848,6 @@ static struct ast_declaration *getFunction (void)
 	declaration->as.fn.returnType = returnType;
 	declaration->as.fn.body = body;
 
-	declaration->as.fn.gparams = (char **)vectorBuilder_freeze
-		(gparamBuilder, arena, &declaration->as.fn.gparamc);
-	declaration->as.fn.params = (struct ast_local **)vectorBuilder_freeze
-		(paramBuilder, arena, &declaration->as.fn.paramc);
-
-	vectorBuilder_destroy(gparamBuilder);
-	vectorBuilder_destroy(paramBuilder);
-
 	return declaration;
 }
 
@@ -846,26 +855,20 @@ static struct ast_declaration *getDeclarationStruct (void)
 {
 	struct ast_declaration *d = createDeclaration(ast_declarationStruct);
 
-	VectorBuilder gBuilder = vectorBuilder_create();
-
 	consume(token_struct);
 	d->as.struct_.identifier =
 		parseStringFromToken(consume(token_identifier));
 
 	consume(token_less);
-	if (!check(token_greater)) do {
-		vectorBuilder_append(gBuilder, getIdentifier());
-	} while (match(token_comma));
-	consume(token_greater);
-
-	d->as.struct_.gparams = (char **)vectorBuilder_freeze
-		(gBuilder, arena, &d->as.struct_.gparamc);
+	d->as.struct_.gparams = (char **)manyUntilSepBy(
+		token_greater, token_comma,
+		getIdentifier_void, &d->as.struct_.gparamc
+	);
 
 	consume(token_lbrace);
 	d->as.struct_.members = (struct ast_local **)manyUntil
 		(token_rbrace, getLocal_void, &d->as.struct_.memberc);
 
-	vectorBuilder_destroy(gBuilder);
 	return d;
 }
 
