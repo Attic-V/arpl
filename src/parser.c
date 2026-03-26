@@ -122,7 +122,7 @@ static struct ast_type *getTypeStruct (void)
 
 	consume(token_struct, "'struct'");
 	type->as.struct_.identifier =
-		parseStringFromToken(consume(token_identifier, "'identifier'"));
+		parseStringFromToken(consume(token_identifier, "identifier"));
 
 	return type;
 }
