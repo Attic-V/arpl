@@ -112,17 +112,15 @@ struct token_token *scanner_scan (char *source)
 			current++;
 			addToken(match('=') ? token_equalEqual : token_equal);
 			continue;
+		case '&':
+			current++;
+			addToken(match('&') ? token_andAnd : token_and);
+			continue;
 		}
 
 		if (check('|') && peek('|')) {
 			current += 2;
 			addToken(token_pipePipe);
-			continue;
-		}
-
-		if (check('&') && peek('&')) {
-			current += 2;
-			addToken(token_andAnd);
 			continue;
 		}
 

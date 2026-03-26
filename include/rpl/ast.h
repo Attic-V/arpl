@@ -7,16 +7,22 @@ struct ast_typeStruct {
 	char *identifier;
 };
 
+struct ast_typePointer {
+	struct ast_type *pointee;
+};
+
 enum ast_typeType {
 	ast_bool,
 	ast_ulong,
-	ast_typeStruct
+	ast_typeStruct,
+	ast_typePointer
 };
 
 struct ast_type {
 	enum ast_typeType type;
 	union {
 		struct ast_typeStruct struct_;
+		struct ast_typePointer pointer;
 	} as;
 };
 
@@ -100,6 +106,14 @@ struct ast_access {
 	char *member;
 };
 
+struct ast_ref {
+	struct ast_expression *expression;
+};
+
+struct ast_deref {
+	struct ast_expression *expression;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -116,7 +130,9 @@ enum ast_expressionType {
 	ast_and,
 	ast_or,
 	ast_assign,
-	ast_access
+	ast_access,
+	ast_ref,
+	ast_deref
 };
 
 struct ast_expression {
@@ -138,6 +154,8 @@ struct ast_expression {
 		struct ast_or or;
 		struct ast_assign assign;
 		struct ast_access access;
+		struct ast_ref ref;
+		struct ast_deref deref;
 	} as;
 };
 

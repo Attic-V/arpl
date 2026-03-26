@@ -5,6 +5,7 @@
 #include "rpl/parser.h"
 #include "rpl/vector_builder.h"
 
+static struct ast_type *getType (void);
 static struct ast_expression *getExpression (void);
 static struct ast_statement *getStatement (void);
 
@@ -126,12 +127,23 @@ static struct ast_type *getTypeStruct (void)
 	return type;
 }
 
+static struct ast_type *getTypePointer (void)
+{
+	struct ast_type *type = createType(ast_typePointer);
+
+	consume(token_star, "'*'");
+	type->as.pointer.pointee = getType();
+
+	return type;
+}
+
 static struct ast_type *getType (void)
 {
 	switch (current->type) {
 	case token_bool: return getTypeBool();
 	case token_ulong: return getTypeUlong();
 	case token_struct: return getTypeStruct();
+	case token_star: return getTypePointer();
 	default:
 		expect("type");
 		exit(1);
@@ -275,6 +287,16 @@ static struct ast_expression *getUnary (void)
 		struct ast_expression *negate = createExpression(ast_negate);
 		negate->as.negate.expression = expression;
 		return negate;
+	}
+	if (match(token_and)) {
+		struct ast_expression *ref = createExpression(ast_ref);
+		ref->as.ref.expression = getUnary();
+		return ref;
+	}
+	if (match(token_star)) {
+		struct ast_expression *deref = createExpression(ast_deref);
+		deref->as.deref.expression = getUnary();
+		return deref;
 	}
 	return getCallOrAccess();
 }

@@ -2,6 +2,7 @@
 
 #include "rpl/ast.h"
 
+static void displayType (struct ast_type *type);
 static void displayExpression (struct ast_expression *expression);
 static void displayStatement (struct ast_statement *statement);
 
@@ -18,12 +19,19 @@ static void displayTypeStruct (struct ast_typeStruct struct_)
 	printf("struct %s", struct_.identifier);
 }
 
+static void displayTypePointer (struct ast_typePointer pointer)
+{
+	printf("*");
+	displayType(pointer.pointee);
+}
+
 static void displayType (struct ast_type *type)
 {
 	switch (type->type) {
 	case ast_bool: printf("bool"); break;
 	case ast_ulong: printf("ulong"); break;
 	case ast_typeStruct: displayTypeStruct(type->as.struct_); break;
+	case ast_typePointer: displayTypePointer(type->as.pointer); break;
 	}
 }
 
@@ -150,6 +158,18 @@ static void displayAccess (struct ast_access access)
 	printf(".%s", access.member);
 }
 
+static void displayRef (struct ast_ref ref)
+{
+	printf("&");
+	displayExpression(ref.expression);
+}
+
+static void displayDeref (struct ast_deref deref)
+{
+	printf("*");
+	displayExpression(deref.expression);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -169,6 +189,8 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_or: displayOr(expression->as.or); break;
 	case ast_assign: displayAssign(expression->as.assign); break;
 	case ast_access: displayAccess(expression->as.access); break;
+	case ast_ref: displayRef(expression->as.ref); break;
+	case ast_deref: displayDeref(expression->as.deref); break;
 	}
 }
 
