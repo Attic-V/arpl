@@ -277,7 +277,7 @@ static void displayFn (struct ast_fn fn)
 {
 	int i;
 
-	printf("fn %s ", fn.identifier);
+	printf("fn %s", fn.identifier);
 
 	printf("(");
 	for (i = 0; i < fn.paramc; i++) {
@@ -285,7 +285,7 @@ static void displayFn (struct ast_fn fn)
 
 		if (i < fn.paramc - 1) printf(", ");
 	}
-	printf(") ");
+	printf(")");
 
 	printf("<");
 	for (i = 0; i < fn.gparamc; i++) {
@@ -312,7 +312,7 @@ static void displayDeclarationStruct (struct ast_declarationStruct struct_)
 {
 	int i;
 
-	printf("struct %s <", struct_.identifier);
+	printf("struct %s<", struct_.identifier);
 	for (i = 0; i < struct_.gparamc; i++) {
 		printf("%s", struct_.gparams[i]);
 		if (i < struct_.gparamc - 1) printf(", ");
