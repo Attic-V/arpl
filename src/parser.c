@@ -277,6 +277,30 @@ static struct ast_expression *getCharacter (void)
 	return e;
 }
 
+static struct ast_expression *getArray (void)
+{
+	struct ast_expression *e = createExpression(ast_array);
+
+	VectorBuilder builder = vectorBuilder_create();
+
+	consume(token_lbrace, "'{'");
+	do {
+		vectorBuilder_append(builder, getExpression());
+	} while (match(token_comma));
+	consume(token_rbrace, "'}'");
+
+	consume(token_less, "'<'");
+	e->as.array.elementType = getType();
+	consume(token_greater, "'>'");
+
+	e->as.array.elements = (struct ast_expression **)vectorBuilder_freeze
+		(builder, arena, &e->as.array.elementc);
+
+	vectorBuilder_destroy(builder);
+
+	return e;
+}
+
 static struct ast_expression *getPrimary (void)
 {
 	switch (current->type) {
@@ -286,6 +310,7 @@ static struct ast_expression *getPrimary (void)
 	case token_identifier: return getVar();
 	case token_lparen: return getGroup();
 	case token_character: return getCharacter();
+	case token_lbrace: return getArray();
 	default:
 		expect("expression");
 		exit(1);

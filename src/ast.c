@@ -209,6 +209,21 @@ static void displayCharacter (struct ast_character character)
 	printf("'");
 }
 
+static void displayArray (struct ast_array array)
+{
+	int i;
+
+	printf("{");
+	for (i = 0; i < array.elementc; i++) {
+		printf(" ");
+		displayExpression(array.elements[i]);
+		if (i < array.elementc - 1) printf(",");
+	}
+	printf(" }<");
+	displayType(array.elementType);
+	printf(">");
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -232,6 +247,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_deref: displayDeref(expression->as.deref); break;
 	case ast_index: displayIndex(expression->as.index); break;
 	case ast_character: displayCharacter(expression->as.character); break;
+	case ast_array: displayArray(expression->as.array); break;
 	}
 }
 
