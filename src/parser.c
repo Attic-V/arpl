@@ -83,6 +83,22 @@ static struct token_token consume (enum token_type type, char *expected)
 	exit(1);
 }
 
+static void **manyBefore(enum token_type type, void *(*get)(void), int *count)
+{
+	void **s;
+
+	VectorBuilder builder = vectorBuilder_create();
+
+	while (!check(type)) {
+		vectorBuilder_append(builder, get());
+	}
+
+	s = vectorBuilder_freeze(builder, arena, count);
+	vectorBuilder_destroy(builder);
+
+	return s;
+}
+
 static int parseIntFromToken (struct token_token token)
 {
 	int value = 0;
@@ -820,28 +836,25 @@ static struct ast_declaration *getDeclaration (void)
 	}
 }
 
+static void *getDeclaration_void (void)
+{
+	return getDeclaration();
+}
+
 struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 {
 	struct ast_ast *ast;
 
-	VectorBuilder builder;
-	int declarationc;
-	void **declarations;
+	int decc;
+	void **decs;
 
 	arena = astArena;
 	current = tokens;
 
-	builder = vectorBuilder_create();
-
-	while (!match(token_eof)) {
-		vectorBuilder_append(builder, getDeclaration());
-	}
-
-	declarations = vectorBuilder_freeze(builder, arena, &declarationc);
-	vectorBuilder_destroy(builder);
+	decs = manyBefore(token_eof, getDeclaration_void, &decc);
 
 	ast = arena_allocate(arena, sizeof(*ast));
-	ast->declarations = (struct ast_declaration **)declarations;
-	ast->declarationc = declarationc;
+	ast->declarations = (struct ast_declaration **)decs;
+	ast->declarationc = decc;
 	return ast;
 }
