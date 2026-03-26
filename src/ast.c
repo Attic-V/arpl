@@ -45,6 +45,7 @@ static void displayType (struct ast_type *type)
 	case ast_typeStruct: displayTypeStruct(type->as.struct_); break;
 	case ast_typePointer: displayTypePointer(type->as.pointer); break;
 	case ast_typeParam: displayTypeParam(type->as.param); break;
+	case ast_typeChar: printf("char"); break;
 	}
 }
 

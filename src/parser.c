@@ -181,6 +181,12 @@ static struct ast_type *getTypeParam (void)
 	return type;
 }
 
+static struct ast_type *getTypeChar(void)
+{
+	consume(token_char, "'char'");
+	return createType(ast_typeChar);
+}
+
 static struct ast_type *getType (void)
 {
 	switch (current->type) {
@@ -189,6 +195,7 @@ static struct ast_type *getType (void)
 	case token_struct: return getTypeStruct();
 	case token_star: return getTypePointer();
 	case token_identifier: return getTypeParam();
+	case token_char: return getTypeChar();
 	default:
 		expect("type");
 		exit(1);

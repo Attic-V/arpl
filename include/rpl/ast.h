@@ -23,7 +23,8 @@ enum ast_typeType {
 	ast_ulong,
 	ast_typeStruct,
 	ast_typePointer,
-	ast_typeParam
+	ast_typeParam,
+	ast_typeChar
 };
 
 struct ast_type {
