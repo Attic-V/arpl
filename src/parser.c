@@ -232,6 +232,14 @@ static struct ast_type *getTypeChar(void)
 	return createType(ast_typeChar);
 }
 
+static struct ast_type *getTypeEnum(void)
+{
+	struct ast_type *type = createType(ast_typeEnum);
+	consume(token_enum, "'enum'");
+	type->as.enum_.identifier = getIdentifier();
+	return type;
+}
+
 static struct ast_type *getType (void)
 {
 	switch (current->type) {
@@ -241,6 +249,7 @@ static struct ast_type *getType (void)
 	case token_star: return getTypePointer();
 	case token_identifier: return getTypeParam();
 	case token_char: return getTypeChar();
+	case token_enum: return getTypeEnum();
 	default:
 		expect("type");
 		exit(1);
@@ -777,11 +786,34 @@ static struct ast_declaration *getDeclarationStruct (void)
 	return d;
 }
 
+static struct ast_declaration *getDeclarationEnum(void)
+{
+	struct ast_declaration *d = createDeclaration(ast_declarationEnum);
+
+	VectorBuilder builder = vectorBuilder_create();
+
+	consume(token_enum, "'enum'");
+	d->as.enum_.identifier = getIdentifier();
+
+	consume(token_lbrace, "'{'");
+	do {
+		vectorBuilder_append(builder, getIdentifier());
+	} while (!match(token_rbrace));
+
+	d->as.enum_.members = (char **)vectorBuilder_freeze
+		(builder, arena, &d->as.enum_.memberc);
+
+	vectorBuilder_destroy(builder);
+
+	return d;
+}
+
 static struct ast_declaration *getDeclaration (void)
 {
 	switch (current->type) {
 	case token_fn: return getFunction();
 	case token_struct: return getDeclarationStruct();
+	case token_enum: return getDeclarationEnum();
 	default:
 		expect("declaration");
 		exit(1);

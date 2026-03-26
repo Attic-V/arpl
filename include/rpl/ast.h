@@ -18,13 +18,18 @@ struct ast_typeParam {
 	char *identifier;
 };
 
+struct ast_typeEnum {
+	char *identifier;
+};
+
 enum ast_typeType {
 	ast_bool,
 	ast_ulong,
 	ast_typeStruct,
 	ast_typePointer,
 	ast_typeParam,
-	ast_typeChar
+	ast_typeChar,
+	ast_typeEnum
 };
 
 struct ast_type {
@@ -33,6 +38,7 @@ struct ast_type {
 		struct ast_typeStruct struct_;
 		struct ast_typePointer pointer;
 		struct ast_typeParam param;
+		struct ast_typeEnum enum_;
 	} as;
 };
 
@@ -264,9 +270,16 @@ struct ast_declarationStruct {
 	int gparamc;
 };
 
+struct ast_declarationEnum {
+	char *identifier;
+	char **members;
+	int memberc;
+};
+
 enum ast_declarationType {
 	ast_fn,
-	ast_declarationStruct
+	ast_declarationStruct,
+	ast_declarationEnum
 };
 
 struct ast_declaration {
@@ -274,6 +287,7 @@ struct ast_declaration {
 	union {
 		struct ast_fn fn;
 		struct ast_declarationStruct struct_;
+		struct ast_declarationEnum enum_;
 	} as;
 };
 

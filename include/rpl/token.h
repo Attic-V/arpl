@@ -13,6 +13,7 @@ enum token_type {
 	token_comma,
 	token_dot,
 	token_else,
+	token_enum,
 	token_eof,
 	token_equal,
 	token_equalEqual,

@@ -37,6 +37,11 @@ static void displayTypeParam (struct ast_typeParam param)
 	printf("%s", param.identifier);
 }
 
+static void displayTypeEnum (struct ast_typeEnum enum_)
+{
+	printf("enum %s", enum_.identifier);
+}
+
 static void displayType (struct ast_type *type)
 {
 	switch (type->type) {
@@ -46,6 +51,7 @@ static void displayType (struct ast_type *type)
 	case ast_typePointer: displayTypePointer(type->as.pointer); break;
 	case ast_typeParam: displayTypeParam(type->as.param); break;
 	case ast_typeChar: printf("char"); break;
+	case ast_typeEnum: displayTypeEnum(type->as.enum_); break;
 	}
 }
 
@@ -385,12 +391,26 @@ static void displayDeclarationStruct (struct ast_declarationStruct struct_)
 	printf("}");
 }
 
+static void displayDeclarationEnum(struct ast_declarationEnum enum_)
+{
+	int i;
+
+	printf("enum %s {", enum_.identifier);
+	for (i = 0; i < enum_.memberc; i++) {
+		printf("\n\t%s", enum_.members[i]);
+	}
+	printf("\n}");
+}
+
 static void displayDeclaration (struct ast_declaration *declaration)
 {
 	switch (declaration->type) {
 	case ast_fn: displayFn(declaration->as.fn); break;
 	case ast_declarationStruct:
 		displayDeclarationStruct(declaration->as.struct_);
+		break;
+	case ast_declarationEnum:
+		displayDeclarationEnum(declaration->as.enum_);
 		break;
 	}
 }
