@@ -37,7 +37,8 @@ enum ast_typeType {
 	ast_typePointer,
 	ast_typeParam,
 	ast_typeChar,
-	ast_typeEnum
+	ast_typeEnum,
+	ast_typeUnit
 };
 
 struct ast_type {
@@ -183,7 +184,8 @@ enum ast_expressionType {
 	ast_index,
 	ast_character,
 	ast_array,
-	ast_string
+	ast_string,
+	ast_unit
 };
 
 struct ast_expression {

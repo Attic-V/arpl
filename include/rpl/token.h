@@ -20,6 +20,7 @@ enum token_type {
 	token_false,
 	token_fn,
 	token_greater,
+	token_hash,
 	token_identifier,
 	token_if,
 	token_lbrace,
@@ -42,6 +43,7 @@ enum token_type {
 	token_struct,
 	token_true,
 	token_ulong,
+	token_unit,
 	token_while
 };
 

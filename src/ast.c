@@ -65,6 +65,7 @@ static void displayType (struct ast_type *type)
 	case ast_typeParam: displayTypeParam(type->as.param); break;
 	case ast_typeChar: printf("char"); break;
 	case ast_typeEnum: displayTypeEnum(type->as.enum_); break;
+	case ast_typeUnit: printf("unit"); break;
 	}
 }
 
@@ -285,6 +286,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_character: displayCharacter(expression->as.character); break;
 	case ast_array: displayArray(expression->as.array); break;
 	case ast_string: displayString(expression->as.string); break;
+	case ast_unit: printf("#"); break;
 	}
 }
 

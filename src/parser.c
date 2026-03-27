@@ -99,6 +99,7 @@ static struct token_token consume (enum token_type type)
 	case token_false: expect("'false'"); break;
 	case token_fn: expect("'fn'"); break;
 	case token_greater: expect("'>'"); break;
+	case token_hash: expect("'#'"); break;
 	case token_identifier: expect("identifier"); break;
 	case token_if: expect("'if'"); break;
 	case token_lbrace: expect("'{'"); break;
@@ -121,6 +122,7 @@ static struct token_token consume (enum token_type type)
 	case token_struct: expect("'struct'"); break;
 	case token_true: expect("'true'"); break;
 	case token_ulong: expect("'ulong'"); break;
+	case token_unit: expect("'unit'"); break;
 	case token_while: expect("'while'"); break;
 	}
 
@@ -376,6 +378,12 @@ static struct ast_type *getTypeEnum(void)
 	return type;
 }
 
+static struct ast_type *getTypeUnit(void)
+{
+	consume(token_unit);
+	return createType(ast_typeUnit);
+}
+
 static struct ast_type *getType (void)
 {
 	switch (current->type) {
@@ -387,6 +395,7 @@ static struct ast_type *getType (void)
 	case token_identifier: return getTypeParam();
 	case token_char: return getTypeChar();
 	case token_enum: return getTypeEnum();
+	case token_unit: return getTypeUnit();
 	default:
 		expect("type");
 		exit(1);
@@ -502,6 +511,12 @@ static struct ast_expression *getString(void)
 	return e;
 }
 
+static struct ast_expression *getUnit(void)
+{
+	consume(token_hash);
+	return createExpression(ast_unit);
+}
+
 static struct ast_expression *getPrimary (void)
 {
 	switch (current->type) {
@@ -513,6 +528,7 @@ static struct ast_expression *getPrimary (void)
 	case token_character: return getCharacter();
 	case token_lbrace: return getArray();
 	case token_string: return getString();
+	case token_hash: return getUnit();
 	default:
 		expect("expression");
 		exit(1);
