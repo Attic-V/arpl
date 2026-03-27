@@ -455,10 +455,11 @@ void ast_display (struct ast_ast *ast)
 
 	depth = 0;
 
+	printf("package %s\n", ast->package);
+
 	for (i = 0; i < ast->declarationc; i++) {
+		printf("\n");
 		displayDeclaration(ast->declarations[i]);
 		printf("\n");
-
-		if (i < ast->declarationc - 1) printf("\n");
 	}
 }

@@ -107,6 +107,7 @@ static struct token_token consume (enum token_type type)
 	case token_lparen: expect("'('"); break;
 	case token_minus: expect("'-'"); break;
 	case token_number: expect("number"); break;
+	case token_package: expect("'package'"); break;
 	case token_pipePipe: expect("'||'"); break;
 	case token_plus: expect("'+'"); break;
 	case token_rbrace: expect("'}'"); break;
@@ -947,16 +948,16 @@ struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 {
 	struct ast_ast *ast;
 
-	int decc;
-	void **decs;
-
 	arena = astArena;
 	current = tokens;
 
-	decs = manyUntil(token_eof, getDeclaration_void, &decc);
-
 	ast = arena_allocate(arena, sizeof(*ast));
-	ast->declarations = (struct ast_declaration **)decs;
-	ast->declarationc = decc;
+
+	consume(token_package);
+	ast->package = getIdentifier();
+
+	ast->declarations = (struct ast_declaration **)manyUntil
+		(token_eof, getDeclaration_void, &ast->declarationc);
+
 	return ast;
 }

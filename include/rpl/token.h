@@ -28,6 +28,7 @@ enum token_type {
 	token_lparen,
 	token_minus,
 	token_number,
+	token_package,
 	token_pipePipe,
 	token_plus,
 	token_rbrace,
