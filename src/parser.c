@@ -111,6 +111,7 @@ static struct token_token consume (enum token_type type)
 	case token_plus: expect("'+'"); break;
 	case token_rbrace: expect("'}'"); break;
 	case token_rbracket: expect("']'"); break;
+	case token_record: expect("'record'"); break;
 	case token_return: expect("'return'"); break;
 	case token_rparen: expect("')'"); break;
 	case token_semicolon: expect("';'"); break;
@@ -327,6 +328,22 @@ static struct ast_type *getTypeStruct (void)
 	return type;
 }
 
+static struct ast_type *getTypeRecord (void)
+{
+	struct ast_type *type = createType(ast_typeRecord);
+
+	consume(token_record);
+	type->as.record.identifier = getIdentifier();
+
+	consume(token_less);
+	type->as.record.gparams = (struct ast_type **)manyUntilSepBy(
+		token_greater, token_comma,
+		getType_void, &type->as.record.gparamc
+	);
+
+	return type;
+}
+
 static struct ast_type *getTypePointer (void)
 {
 	struct ast_type *type = createType(ast_typePointer);
@@ -364,6 +381,7 @@ static struct ast_type *getType (void)
 	case token_bool: return getTypeBool();
 	case token_ulong: return getTypeUlong();
 	case token_struct: return getTypeStruct();
+	case token_record: return getTypeRecord();
 	case token_star: return getTypePointer();
 	case token_identifier: return getTypeParam();
 	case token_char: return getTypeChar();
@@ -872,6 +890,27 @@ static struct ast_declaration *getDeclarationStruct (void)
 	return d;
 }
 
+static struct ast_declaration *getDeclarationRecord (void)
+{
+	struct ast_declaration *d = createDeclaration(ast_declarationRecord);
+
+	consume(token_record);
+	d->as.record.identifier =
+		parseStringFromToken(consume(token_identifier));
+
+	consume(token_less);
+	d->as.record.gparams = (char **)manyUntilSepBy(
+		token_greater, token_comma,
+		getIdentifier_void, &d->as.record.gparamc
+	);
+
+	consume(token_lbrace);
+	d->as.record.members = (struct ast_local **)manyUntil
+		(token_rbrace, getLocal_void, &d->as.record.memberc);
+
+	return d;
+}
+
 static struct ast_declaration *getDeclarationEnum(void)
 {
 	struct ast_declaration *d = createDeclaration(ast_declarationEnum);
@@ -891,6 +930,7 @@ static struct ast_declaration *getDeclaration (void)
 	switch (current->type) {
 	case token_fn: return getFunction();
 	case token_struct: return getDeclarationStruct();
+	case token_record: return getDeclarationRecord();
 	case token_enum: return getDeclarationEnum();
 	default:
 		expect("declaration");

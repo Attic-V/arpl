@@ -29,6 +29,7 @@ static enum token_type getKeywordType (void)
 	if (doesLexemeMatchLiteral("false")) return token_false;
 	if (doesLexemeMatchLiteral("fn")) return token_fn;
 	if (doesLexemeMatchLiteral("if")) return token_if;
+	if (doesLexemeMatchLiteral("record")) return token_record;
 	if (doesLexemeMatchLiteral("return")) return token_return;
 	if (doesLexemeMatchLiteral("struct")) return token_struct;
 	if (doesLexemeMatchLiteral("true")) return token_true;

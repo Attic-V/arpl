@@ -32,6 +32,7 @@ enum token_type {
 	token_plus,
 	token_rbrace,
 	token_rbracket,
+	token_record,
 	token_return,
 	token_rparen,
 	token_semicolon,

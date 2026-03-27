@@ -26,6 +26,18 @@ static void displayTypeStruct (struct ast_typeStruct struct_)
 	printf(">");
 }
 
+static void displayTypeRecord (struct ast_typeRecord record)
+{
+	int i;
+
+	printf("record %s<", record.identifier);
+	for (i = 0; i < record.gparamc; i++) {
+		displayType(record.gparams[i]);
+		if (i < record.gparamc - 1) printf(", ");
+	}
+	printf(">");
+}
+
 static void displayTypePointer (struct ast_typePointer pointer)
 {
 	printf("*");
@@ -48,6 +60,7 @@ static void displayType (struct ast_type *type)
 	case ast_bool: printf("bool"); break;
 	case ast_ulong: printf("ulong"); break;
 	case ast_typeStruct: displayTypeStruct(type->as.struct_); break;
+	case ast_typeRecord: displayTypeRecord(type->as.record); break;
 	case ast_typePointer: displayTypePointer(type->as.pointer); break;
 	case ast_typeParam: displayTypeParam(type->as.param); break;
 	case ast_typeChar: printf("char"); break;
@@ -391,6 +404,24 @@ static void displayDeclarationStruct (struct ast_declarationStruct struct_)
 	printf("}");
 }
 
+static void displayDeclarationRecord (struct ast_declarationRecord record)
+{
+	int i;
+
+	printf("record %s<", record.identifier);
+	for (i = 0; i < record.gparamc; i++) {
+		printf("%s", record.gparams[i]);
+		if (i < record.gparamc - 1) printf(", ");
+	}
+	printf("> {\n");
+	for (i = 0; i < record.memberc; i++) {
+		printf("\t");
+		displayLocal(record.members[i]);
+		printf("\n");
+	}
+	printf("}");
+}
+
 static void displayDeclarationEnum(struct ast_declarationEnum enum_)
 {
 	int i;
@@ -408,6 +439,9 @@ static void displayDeclaration (struct ast_declaration *declaration)
 	case ast_fn: displayFn(declaration->as.fn); break;
 	case ast_declarationStruct:
 		displayDeclarationStruct(declaration->as.struct_);
+		break;
+	case ast_declarationRecord:
+		displayDeclarationRecord(declaration->as.record);
 		break;
 	case ast_declarationEnum:
 		displayDeclarationEnum(declaration->as.enum_);
