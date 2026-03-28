@@ -411,20 +411,9 @@ static void *getType_void(void)
 
 static struct ast_local *getLocal (void)
 {
-	struct ast_local *local;
-
-	struct token_token identifierToken;
-
-	char *identifier;
-	struct ast_type *type;
-
-	identifierToken = consume(token_identifier);
-	identifier = parseStringFromToken(identifierToken);
-	type = getType();
-
-	local = createLocal();
-	local->identifier = identifier;
-	local->type = type;
+	struct ast_local *local = createLocal();
+	local->identifier = getIdentifier();
+	local->type = getType();
 	return local;
 }
 
