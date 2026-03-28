@@ -10,6 +10,7 @@ enum token_type {
 	token_bool,
 	token_char,
 	token_character,
+	token_colon,
 	token_colonColon,
 	token_comma,
 	token_dot,

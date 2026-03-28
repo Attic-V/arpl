@@ -3,15 +3,39 @@
 
 #include <stdbool.h>
 
-struct ast_typeStruct {
+struct ast_nameSimple {
 	char *identifier;
+};
+
+struct ast_nameCompound {
+	char *package;
+	char **namespaces;
+	int namespacec;
+	char *identifier;
+};
+
+enum ast_nameType {
+	ast_nameSimple,
+	ast_nameCompound
+};
+
+struct ast_name {
+	enum ast_nameType type;
+	union {
+		struct ast_nameSimple simple;
+		struct ast_nameCompound compound;
+	} as;
+};
+
+struct ast_typeStruct {
+	struct ast_name *name;
 
 	struct ast_type **gparams;
 	int gparamc;
 };
 
 struct ast_typeRecord {
-	char *identifier;
+	struct ast_name *name;
 
 	struct ast_type **gparams;
 	int gparamc;
@@ -26,7 +50,7 @@ struct ast_typeParam {
 };
 
 struct ast_typeEnum {
-	char *identifier;
+	struct ast_name *name;
 };
 
 enum ast_typeType {
@@ -66,7 +90,7 @@ struct ast_boolean {
 };
 
 struct ast_var {
-	char *identifier;
+	struct ast_name *name;
 };
 
 struct ast_group {

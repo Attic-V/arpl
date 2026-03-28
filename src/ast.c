@@ -14,11 +14,40 @@ static void indent (void)
 	for (i = 0; i < depth; i++) printf("\t");
 }
 
+static void displayNameSimple(struct ast_nameSimple simple)
+{
+	printf("%s", simple.identifier);
+}
+
+static void displayNameCompound(struct ast_nameCompound compound)
+{
+	int i;
+
+	printf("%s:", compound.package);
+
+	for (i = 0; i < compound.namespacec; i++) {
+		printf("%s::", compound.namespaces[i]);
+	}
+
+	printf("%s", compound.identifier);
+}
+
+static void displayName(struct ast_name *name)
+{
+	switch (name->type) {
+	case ast_nameSimple: displayNameSimple(name->as.simple); break;
+	case ast_nameCompound: displayNameCompound(name->as.compound); break;
+	}
+}
+
 static void displayTypeStruct (struct ast_typeStruct struct_)
 {
 	int i;
 
-	printf("struct %s<", struct_.identifier);
+	printf("struct ");
+	displayName(struct_.name);
+
+	printf("<");
 	for (i = 0; i < struct_.gparamc; i++) {
 		displayType(struct_.gparams[i]);
 		if (i < struct_.gparamc - 1) printf(", ");
@@ -30,7 +59,10 @@ static void displayTypeRecord (struct ast_typeRecord record)
 {
 	int i;
 
-	printf("record %s<", record.identifier);
+	printf("record ");
+	displayName(record.name);
+
+	printf("<");
 	for (i = 0; i < record.gparamc; i++) {
 		displayType(record.gparams[i]);
 		if (i < record.gparamc - 1) printf(", ");
@@ -51,7 +83,8 @@ static void displayTypeParam (struct ast_typeParam param)
 
 static void displayTypeEnum (struct ast_typeEnum enum_)
 {
-	printf("enum %s", enum_.identifier);
+	printf("enum ");
+	displayName(enum_.name);
 }
 
 static void displayType (struct ast_type *type)
@@ -90,7 +123,7 @@ static void displayBoolean (struct ast_boolean boolean)
 
 static void displayVar (struct ast_var var)
 {
-	printf("%s", var.identifier);
+	displayName(var.name);
 }
 
 static void displayGroup (struct ast_group group)

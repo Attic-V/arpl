@@ -15,6 +15,13 @@ static void* getStatement_void (void);
 static Arena arena;
 static struct token_token *current;
 
+static struct ast_name *createName(enum ast_nameType type)
+{
+	struct ast_name *n = arena_allocate(arena, sizeof(*n));
+	n->type = type;
+	return n;
+}
+
 static struct ast_expression *createExpression (enum ast_expressionType type)
 {
 	struct ast_expression *e = arena_allocate(arena, sizeof(*e));
@@ -78,6 +85,11 @@ static bool check (enum token_type type)
 	return current->type == type;
 }
 
+static bool peek (enum token_type type)
+{
+	return current[1].type == type;
+}
+
 static struct token_token consume (enum token_type type)
 {
 	if (current->type == type) return *current++;
@@ -89,6 +101,7 @@ static struct token_token consume (enum token_type type)
 	case token_bool: expect("'bool'"); break;
 	case token_char: expect("'char'"); break;
 	case token_character: expect("character"); break;
+	case token_colon: expect("':'"); break;
 	case token_colonColon: expect("'::'"); break;
 	case token_comma: expect("','"); break;
 	case token_dot: expect("'.'"); break;
@@ -305,6 +318,39 @@ static void *getIdentifier_void (void)
 	return getIdentifier();
 }
 
+static struct ast_name *getNameSimple(void)
+{
+	struct ast_name *name = createName(ast_nameSimple);
+	name->as.simple.identifier = getIdentifier();
+	return name;
+}
+
+static struct ast_name *getNameCompound(void)
+{
+	struct ast_name *name = createName(ast_nameCompound);
+
+	char **namespaces;
+	int namespacec;
+
+	name->as.compound.package = getIdentifier();
+	consume(token_colon);
+
+	namespaces = (char **)someSepBy
+		(token_colonColon, getIdentifier_void, &namespacec);
+
+	name->as.compound.namespaces = namespaces;
+	name->as.compound.namespacec = namespacec - 1;
+
+	name->as.compound.identifier = namespaces[namespacec - 1];
+
+	return name;
+}
+
+static struct ast_name *getName(void)
+{
+	return peek(token_colon) ? getNameCompound() : getNameSimple();
+}
+
 static struct ast_type *getTypeBool (void)
 {
 	consume(token_bool);
@@ -322,7 +368,7 @@ static struct ast_type *getTypeStruct (void)
 	struct ast_type *type = createType(ast_typeStruct);
 
 	consume(token_struct);
-	type->as.struct_.identifier = getIdentifier();
+	type->as.struct_.name = getName();
 
 	consume(token_less);
 	type->as.struct_.gparams = (struct ast_type **)manyUntilSepBy(
@@ -338,7 +384,7 @@ static struct ast_type *getTypeRecord (void)
 	struct ast_type *type = createType(ast_typeRecord);
 
 	consume(token_record);
-	type->as.record.identifier = getIdentifier();
+	type->as.record.name = getName();
 
 	consume(token_less);
 	type->as.record.gparams = (struct ast_type **)manyUntilSepBy(
@@ -376,7 +422,7 @@ static struct ast_type *getTypeEnum(void)
 {
 	struct ast_type *type = createType(ast_typeEnum);
 	consume(token_enum);
-	type->as.enum_.identifier = getIdentifier();
+	type->as.enum_.name = getName();
 	return type;
 }
 
@@ -452,10 +498,8 @@ static struct ast_expression *getBoolean (void)
 
 static struct ast_expression *getVar (void)
 {
-	struct token_token token = consume(token_identifier);
-
 	struct ast_expression *expression = createExpression(ast_var);
-	expression->as.var.identifier = parseStringFromToken(token);
+	expression->as.var.name = getName();
 	return expression;
 }
 
