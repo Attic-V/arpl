@@ -346,6 +346,20 @@ static struct ast_name *getNameUnqual(void)
 	return name;
 }
 
+static struct ast_name *getNameRel(void)
+{
+	struct ast_name *name = createName(ast_nameRel);
+
+	name->as.rel.namespaces = (char**)someSingleFollowedBy(
+		token_colonColon,
+		getIdentifier_void, &name->as.rel.namespacec
+	);
+
+	name->as.rel.identifier = getIdentifier();
+
+	return name;
+}
+
 static struct ast_name *getNameQual(void)
 {
 	struct ast_name *name = createName(ast_nameQual);
@@ -365,7 +379,10 @@ static struct ast_name *getNameQual(void)
 
 static struct ast_name *getName(void)
 {
-	return peek(token_colon) ? getNameQual() : getNameUnqual();
+	return
+		peek(token_colon) ? getNameQual() :
+		peek(token_colonColon) ? getNameRel() :
+		getNameUnqual();
 }
 
 static struct ast_type *getTypeBool (void)

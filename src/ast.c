@@ -19,6 +19,17 @@ static void displayNameUnqual(struct ast_nameUnqual unqual)
 	printf("%s", unqual.identifier);
 }
 
+static void displayNameRel(struct ast_nameRel rel)
+{
+	int i;
+
+	for (i = 0; i < rel.namespacec; i++) {
+		printf("%s::", rel.namespaces[i]);
+	}
+
+	printf("%s", rel.identifier);
+}
+
 static void displayNameQual(struct ast_nameQual qual)
 {
 	int i;
@@ -36,6 +47,7 @@ static void displayName(struct ast_name *name)
 {
 	switch (name->type) {
 	case ast_nameUnqual: displayNameUnqual(name->as.unqual); break;
+	case ast_nameRel: displayNameRel(name->as.rel); break;
 	case ast_nameQual: displayNameQual(name->as.qual); break;
 	}
 }

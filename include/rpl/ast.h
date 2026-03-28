@@ -7,6 +7,12 @@ struct ast_nameUnqual {
 	char *identifier;
 };
 
+struct ast_nameRel {
+	char **namespaces;
+	int namespacec;
+	char *identifier;
+};
+
 struct ast_nameQual {
 	char *package;
 	char **namespaces;
@@ -16,6 +22,7 @@ struct ast_nameQual {
 
 enum ast_nameType {
 	ast_nameUnqual,
+	ast_nameRel,
 	ast_nameQual
 };
 
@@ -23,6 +30,7 @@ struct ast_name {
 	enum ast_nameType type;
 	union {
 		struct ast_nameUnqual unqual;
+		struct ast_nameRel rel;
 		struct ast_nameQual qual;
 	} as;
 };
