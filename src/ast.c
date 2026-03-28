@@ -497,7 +497,19 @@ void ast_display (struct ast_ast *ast)
 		printf("%s", ast->namespaces[i]);
 		if (i < ast->namespacec - 1) printf("::");
 	}
-	printf("\n");
+	printf("\n\n");
+
+	printf("import {\n");
+	for (i = 0; i < ast->importc; i++) {
+		printf("\t%s\n", ast->imports[i]);
+	}
+	printf("}\n");
+
+	printf("export {\n");
+	for (i = 0; i < ast->exportc; i++) {
+		printf("\t%s\n", ast->exports[i]);
+	}
+	printf("}\n");
 
 	for (i = 0; i < ast->declarationc; i++) {
 		printf("\n");

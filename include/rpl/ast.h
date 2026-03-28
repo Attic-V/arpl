@@ -341,6 +341,11 @@ struct ast_ast {
 	char **namespaces;
 	int namespacec;
 
+	char **imports;
+	char **exports;
+	int importc;
+	int exportc;
+
 	struct ast_declaration **declarations;
 	int declarationc;
 };

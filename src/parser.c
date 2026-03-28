@@ -110,12 +110,14 @@ static struct token_token consume (enum token_type type)
 	case token_eof: expect("end of file"); break;
 	case token_equal: expect("'='"); break;
 	case token_equalEqual: expect("'=='"); break;
+	case token_export: expect("'export'"); break;
 	case token_false: expect("'false'"); break;
 	case token_fn: expect("'fn'"); break;
 	case token_greater: expect("'>'"); break;
 	case token_hash: expect("'#'"); break;
 	case token_identifier: expect("identifier"); break;
 	case token_if: expect("'if'"); break;
+	case token_import: expect("'import'"); break;
 	case token_lbrace: expect("'{'"); break;
 	case token_lbracket: expect("'['"); break;
 	case token_less: expect("'<'"); break;
@@ -1010,6 +1012,16 @@ struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 	consume(token_namespace);
 	ast->namespaces = (char **)someSepBy
 		(token_colonColon, getIdentifier_void, &ast->namespacec);
+
+	consume(token_import);
+	consume(token_lbrace);
+	ast->imports = (char **)manyUntil
+		(token_rbrace, getIdentifier_void, &ast->importc);
+
+	consume(token_export);
+	consume(token_lbrace);
+	ast->exports = (char **)manyUntil
+		(token_rbrace, getIdentifier_void, &ast->exportc);
 
 	ast->declarations = (struct ast_declaration **)manyUntil
 		(token_eof, getDeclaration_void, &ast->declarationc);
