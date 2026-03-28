@@ -14,29 +14,29 @@ static void indent (void)
 	for (i = 0; i < depth; i++) printf("\t");
 }
 
-static void displayNameSimple(struct ast_nameSimple simple)
+static void displayNameUnqual(struct ast_nameUnqual unqual)
 {
-	printf("%s", simple.identifier);
+	printf("%s", unqual.identifier);
 }
 
-static void displayNameCompound(struct ast_nameCompound compound)
+static void displayNameQual(struct ast_nameQual qual)
 {
 	int i;
 
-	printf("%s:", compound.package);
+	printf("%s:", qual.package);
 
-	for (i = 0; i < compound.namespacec; i++) {
-		printf("%s::", compound.namespaces[i]);
+	for (i = 0; i < qual.namespacec; i++) {
+		printf("%s::", qual.namespaces[i]);
 	}
 
-	printf("%s", compound.identifier);
+	printf("%s", qual.identifier);
 }
 
 static void displayName(struct ast_name *name)
 {
 	switch (name->type) {
-	case ast_nameSimple: displayNameSimple(name->as.simple); break;
-	case ast_nameCompound: displayNameCompound(name->as.compound); break;
+	case ast_nameUnqual: displayNameUnqual(name->as.unqual); break;
+	case ast_nameQual: displayNameQual(name->as.qual); break;
 	}
 }
 

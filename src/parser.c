@@ -318,37 +318,37 @@ static void *getIdentifier_void (void)
 	return getIdentifier();
 }
 
-static struct ast_name *getNameSimple(void)
+static struct ast_name *getNameUnqual(void)
 {
-	struct ast_name *name = createName(ast_nameSimple);
-	name->as.simple.identifier = getIdentifier();
+	struct ast_name *name = createName(ast_nameUnqual);
+	name->as.unqual.identifier = getIdentifier();
 	return name;
 }
 
-static struct ast_name *getNameCompound(void)
+static struct ast_name *getNameQual(void)
 {
-	struct ast_name *name = createName(ast_nameCompound);
+	struct ast_name *name = createName(ast_nameQual);
 
 	char **namespaces;
 	int namespacec;
 
-	name->as.compound.package = getIdentifier();
+	name->as.qual.package = getIdentifier();
 	consume(token_colon);
 
 	namespaces = (char **)someSepBy
 		(token_colonColon, getIdentifier_void, &namespacec);
 
-	name->as.compound.namespaces = namespaces;
-	name->as.compound.namespacec = namespacec - 1;
+	name->as.qual.namespaces = namespaces;
+	name->as.qual.namespacec = namespacec - 1;
 
-	name->as.compound.identifier = namespaces[namespacec - 1];
+	name->as.qual.identifier = namespaces[namespacec - 1];
 
 	return name;
 }
 
 static struct ast_name *getName(void)
 {
-	return peek(token_colon) ? getNameCompound() : getNameSimple();
+	return peek(token_colon) ? getNameQual() : getNameUnqual();
 }
 
 static struct ast_type *getTypeBool (void)
