@@ -224,6 +224,25 @@ static void **manyUntilSepBy(
 	return s;
 }
 
+static void **someSingleFollowedBy(
+	enum token_type tail,
+	void *(*get)(void),
+	int *count
+)
+{
+	void **s;
+	VectorBuilder builder = vectorBuilder_create();
+
+	do {
+		vectorBuilder_append(builder, get());
+		consume(tail);
+	} while (peek(tail));
+
+	s = vectorBuilder_freeze(builder, arena, count);
+	vectorBuilder_destroy(builder);
+	return s;
+}
+
 static int parseIntFromToken (struct token_token token)
 {
 	int value = 0;
@@ -331,19 +350,15 @@ static struct ast_name *getNameQual(void)
 {
 	struct ast_name *name = createName(ast_nameQual);
 
-	char **namespaces;
-	int namespacec;
-
 	name->as.qual.package = getIdentifier();
 	consume(token_colon);
 
-	namespaces = (char **)someSepBy
-		(token_colonColon, getIdentifier_void, &namespacec);
+	name->as.qual.namespaces = (char **)someSingleFollowedBy(
+		token_colonColon,
+		getIdentifier_void, &name->as.qual.namespacec
+	);
 
-	name->as.qual.namespaces = namespaces;
-	name->as.qual.namespacec = namespacec - 1;
-
-	name->as.qual.identifier = namespaces[namespacec - 1];
+	name->as.qual.identifier = getIdentifier();
 
 	return name;
 }
