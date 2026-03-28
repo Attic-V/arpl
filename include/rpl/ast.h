@@ -314,6 +314,8 @@ struct ast_declaration {
 
 struct ast_ast {
 	char *package;
+	char **namespaces;
+	int namespacec;
 
 	struct ast_declaration **declarations;
 	int declarationc;

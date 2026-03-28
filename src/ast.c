@@ -459,6 +459,13 @@ void ast_display (struct ast_ast *ast)
 
 	printf("package %s\n", ast->package);
 
+	printf("namespace ");
+	for (i = 0; i < ast->namespacec; i++) {
+		printf("%s", ast->namespaces[i]);
+		if (i < ast->namespacec - 1) printf("::");
+	}
+	printf("\n");
+
 	for (i = 0; i < ast->declarationc; i++) {
 		printf("\n");
 		displayDeclaration(ast->declarations[i]);

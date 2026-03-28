@@ -89,6 +89,7 @@ static struct token_token consume (enum token_type type)
 	case token_bool: expect("'bool'"); break;
 	case token_char: expect("'char'"); break;
 	case token_character: expect("character"); break;
+	case token_colonColon: expect("'::'"); break;
 	case token_comma: expect("','"); break;
 	case token_dot: expect("'.'"); break;
 	case token_else: expect("'else'"); break;
@@ -107,6 +108,7 @@ static struct token_token consume (enum token_type type)
 	case token_less: expect("'<'"); break;
 	case token_lparen: expect("'('"); break;
 	case token_minus: expect("'-'"); break;
+	case token_namespace: expect("'namespace'"); break;
 	case token_number: expect("number"); break;
 	case token_package: expect("'package'"); break;
 	case token_pipePipe: expect("'||'"); break;
@@ -971,6 +973,10 @@ struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 
 	consume(token_package);
 	ast->package = getIdentifier();
+
+	consume(token_namespace);
+	ast->namespaces = (char **)someSepBy
+		(token_colonColon, getIdentifier_void, &ast->namespacec);
 
 	ast->declarations = (struct ast_declaration **)manyUntil
 		(token_eof, getDeclaration_void, &ast->declarationc);

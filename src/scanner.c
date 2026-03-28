@@ -29,6 +29,7 @@ static enum token_type getKeywordType (void)
 	if (doesLexemeMatchLiteral("false")) return token_false;
 	if (doesLexemeMatchLiteral("fn")) return token_fn;
 	if (doesLexemeMatchLiteral("if")) return token_if;
+	if (doesLexemeMatchLiteral("namespace")) return token_namespace;
 	if (doesLexemeMatchLiteral("package")) return token_package;
 	if (doesLexemeMatchLiteral("record")) return token_record;
 	if (doesLexemeMatchLiteral("return")) return token_return;
@@ -176,6 +177,12 @@ struct token_token *scanner_scan (char *source)
 		if (check('|') && peek('|')) {
 			current += 2;
 			addToken(token_pipePipe);
+			continue;
+		}
+
+		if (check(':') && peek(':')) {
+			current += 2;
+			addToken(token_colonColon);
 			continue;
 		}
 
