@@ -1,0 +1,98 @@
+#include <stdlib.h>
+#include <string.h>
+
+#include "rpl/pass.h"
+
+char *package;
+char **namespaces;
+int namespacec;
+
+static Arena arena;
+
+static struct l1_name *prependQualifier(char *identifier)
+{
+	struct l1_name *n = arena_allocate(arena, sizeof(*n));
+	n->package = package;
+	n->namespaces = namespaces;
+	n->namespacec = namespacec;
+
+	n->identifier = arena_allocate(arena, strlen(identifier) + 1);
+	strcpy(n->identifier, identifier);
+
+	return n;
+}
+
+static struct l1_declaration *tfmDeclFn(struct ast_fn fn)
+{
+	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
+	d->name = prependQualifier(fn.identifier);
+	return d;
+}
+
+static struct l1_declaration *tfmDeclStruct(struct ast_declarationStruct s)
+{
+	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
+	d->name = prependQualifier(s.identifier);
+	return d;
+}
+
+static struct l1_declaration *tfmDeclRecord(struct ast_declarationRecord r)
+{
+	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
+	d->name = prependQualifier(r.identifier);
+	return d;
+}
+
+static struct l1_declaration *tfmDeclEnum(struct ast_declarationEnum e)
+{
+	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
+	d->name = prependQualifier(e.identifier);
+	return d;
+}
+
+static struct l1_declaration *tfmDeclaration(struct ast_declaration *ast)
+{
+	switch (ast->type) {
+	case ast_fn: return tfmDeclFn(ast->as.fn);
+	case ast_declarationStruct: return tfmDeclStruct(ast->as.struct_);
+	case ast_declarationRecord: return tfmDeclRecord(ast->as.record);
+	case ast_declarationEnum: return tfmDeclEnum(ast->as.enum_);
+	}
+	abort();
+}
+
+static struct l1_root *tfmAst(struct ast_ast *ast)
+{
+	int i;
+
+	struct l1_root *l1 = arena_allocate(arena, sizeof(*l1));
+
+	package = arena_allocate(arena, strlen(ast->package) + 1);
+	strcpy(package, ast->package);
+
+	namespacec = ast->namespacec;
+	namespaces = arena_allocate(arena, sizeof(*namespaces) * namespacec);
+	for (i = 0; i < namespacec; i++) {
+		namespaces[i] =
+			arena_allocate(arena, strlen(ast->namespaces[i]) + 1);
+		strcpy(namespaces[i], ast->namespaces[i]);
+	}
+
+	l1->declarationc = ast->declarationc;
+	l1->declarations = arena_allocate
+		(arena, sizeof(*l1->declarations) * l1->declarationc);
+
+	for (i = 0; i < ast->declarationc; i++) {
+		l1->declarations[i] =
+			tfmDeclaration(ast->declarations[i]);
+	}
+
+	return l1;
+}
+
+struct l1_root *pass_resolveModules(struct ast_ast *ast, Arena l1Arena)
+{
+	arena = l1Arena;
+
+	return tfmAst(ast);
+}
