@@ -8,12 +8,41 @@ struct l1_name {
 	char *identifier;
 };
 
-struct l1_declaration {
+struct l1_declFn {
 	struct l1_name *name;
 };
 
+struct l1_declStruct {
+	struct l1_name *name;
+};
+
+struct l1_declRecord {
+	struct l1_name *name;
+};
+
+struct l1_declEnum {
+	struct l1_name *name;
+};
+
+enum l1_declType {
+	l1_declFn,
+	l1_declStruct,
+	l1_declRecord,
+	l1_declEnum
+};
+
+struct l1_decl {
+	enum l1_declType type;
+	union {
+		struct l1_declFn fn;
+		struct l1_declStruct struct_;
+		struct l1_declRecord record_;
+		struct l1_declEnum enum_;
+	} as;
+};
+
 struct l1_root {
-	struct l1_declaration **declarations;
+	struct l1_decl **declarations;
 	int declarationc;
 };
 

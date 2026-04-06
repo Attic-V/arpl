@@ -22,35 +22,35 @@ static struct l1_name *prependQualifier(char *identifier)
 	return n;
 }
 
-static struct l1_declaration *tfmDeclFn(struct ast_fn fn)
+static struct l1_decl *tfmDeclFn(struct ast_fn fn)
 {
-	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
-	d->name = prependQualifier(fn.identifier);
+	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	d->as.fn.name = prependQualifier(fn.identifier);
 	return d;
 }
 
-static struct l1_declaration *tfmDeclStruct(struct ast_declarationStruct s)
+static struct l1_decl *tfmDeclStruct(struct ast_declarationStruct s)
 {
-	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
-	d->name = prependQualifier(s.identifier);
+	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	d->as.struct_.name = prependQualifier(s.identifier);
 	return d;
 }
 
-static struct l1_declaration *tfmDeclRecord(struct ast_declarationRecord r)
+static struct l1_decl *tfmDeclRecord(struct ast_declarationRecord r)
 {
-	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
-	d->name = prependQualifier(r.identifier);
+	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	d->as.record_.name = prependQualifier(r.identifier);
 	return d;
 }
 
-static struct l1_declaration *tfmDeclEnum(struct ast_declarationEnum e)
+static struct l1_decl *tfmDeclEnum(struct ast_declarationEnum e)
 {
-	struct l1_declaration *d = arena_allocate(arena, sizeof(*d));
-	d->name = prependQualifier(e.identifier);
+	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	d->as.enum_.name = prependQualifier(e.identifier);
 	return d;
 }
 
-static struct l1_declaration *tfmDeclaration(struct ast_declaration *ast)
+static struct l1_decl *tfmDeclaration(struct ast_declaration *ast)
 {
 	switch (ast->type) {
 	case ast_fn: return tfmDeclFn(ast->as.fn);
