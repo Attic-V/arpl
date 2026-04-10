@@ -69,21 +69,10 @@ static struct l1_decl *tfmDeclRecord(struct ast_declarationRecord r)
 
 static struct l1_decl *tfmDeclEnum(struct ast_declarationEnum e)
 {
-	int i;
-	int count;
-
 	struct l1_decl *d = createDecl(l1_declEnum);
 	d->as.enum_.name = prependQualifier(e.identifier);
-
-	d->as.enum_.memberc = count = e.memberc;
-	d->as.enum_.members = arena_allocate(arena, count * sizeof(*e.members));
-
-	for (i = 0; i < count; i++) {
-		d->as.enum_.members[i] =
-			arena_allocate(arena, 1 + strlen(e.members[i]));
-		strcpy(d->as.enum_.members[i], e.members[i]);
-	}
-
+	d->as.enum_.members =
+		copyStringArray(e.members, e.memberc, &d->as.enum_.memberc);
 	return d;
 }
 
