@@ -62,7 +62,8 @@ static struct l1_decl *tfmDeclEnum(struct ast_declarationEnum e)
 	d->as.enum_.members = arena_allocate(arena, count * sizeof(*e.members));
 
 	for (i = 0; i < count; i++) {
-		d->as.enum_.members[i] = arena_allocate(arena, 1 + strlen(e.members[i]));
+		d->as.enum_.members[i] =
+			arena_allocate(arena, 1 + strlen(e.members[i]));
 		strcpy(d->as.enum_.members[i], e.members[i]);
 	}
 
