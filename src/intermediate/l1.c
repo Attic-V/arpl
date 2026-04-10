@@ -18,25 +18,29 @@ static void displayName(struct l1_name *n)
 static void displayDeclFn(struct l1_declFn fn)
 {
 	displayName(fn.name);
-	printf("\n");
 }
 
 static void displayDeclStruct(struct l1_declStruct struct_)
 {
 	displayName(struct_.name);
-	printf("\n");
 }
 
 static void displayDeclRecord(struct l1_declRecord record_)
 {
 	displayName(record_.name);
-	printf("\n");
 }
 
 static void displayDeclEnum(struct l1_declEnum enum_)
 {
+	int i;
+
+	printf("enum ");
 	displayName(enum_.name);
-	printf("\n");
+	printf(" {\n");
+	for (i = 0; i < enum_.memberc; i++) {
+		printf("\t%s\n", enum_.members[i]);
+	}
+	printf("}");
 }
 
 static void displayDecl(struct l1_decl *d)
@@ -55,5 +59,8 @@ void l1_display(struct l1_root *l1)
 
 	for (i = 0; i < l1->declarationc; i++) {
 		displayDecl(l1->declarations[i]);
+
+		printf("\n");
+		if (i < l1->declarationc - 1) printf("\n");
 	}
 }

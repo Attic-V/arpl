@@ -22,6 +22,9 @@ struct l1_declRecord {
 
 struct l1_declEnum {
 	struct l1_name *name;
+
+	char **members;
+	int memberc;
 };
 
 enum l1_declType {

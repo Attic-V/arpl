@@ -9,6 +9,13 @@ int namespacec;
 
 static Arena arena;
 
+static struct l1_decl *createDecl(enum l1_declType type)
+{
+	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	d->type = type;
+	return d;
+}
+
 static struct l1_name *prependQualifier(char *identifier)
 {
 	struct l1_name *n = arena_allocate(arena, sizeof(*n));
@@ -24,29 +31,41 @@ static struct l1_name *prependQualifier(char *identifier)
 
 static struct l1_decl *tfmDeclFn(struct ast_fn fn)
 {
-	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	struct l1_decl *d = createDecl(l1_declFn);
 	d->as.fn.name = prependQualifier(fn.identifier);
 	return d;
 }
 
 static struct l1_decl *tfmDeclStruct(struct ast_declarationStruct s)
 {
-	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	struct l1_decl *d = createDecl(l1_declStruct);
 	d->as.struct_.name = prependQualifier(s.identifier);
 	return d;
 }
 
 static struct l1_decl *tfmDeclRecord(struct ast_declarationRecord r)
 {
-	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	struct l1_decl *d = createDecl(l1_declRecord);
 	d->as.record_.name = prependQualifier(r.identifier);
 	return d;
 }
 
 static struct l1_decl *tfmDeclEnum(struct ast_declarationEnum e)
 {
-	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
+	int i;
+	int count;
+
+	struct l1_decl *d = createDecl(l1_declEnum);
 	d->as.enum_.name = prependQualifier(e.identifier);
+
+	d->as.enum_.memberc = count = e.memberc;
+	d->as.enum_.members = arena_allocate(arena, count * sizeof(*e.members));
+
+	for (i = 0; i < count; i++) {
+		d->as.enum_.members[i] = arena_allocate(arena, 1 + strlen(e.members[i]));
+		strcpy(d->as.enum_.members[i], e.members[i]);
+	}
+
 	return d;
 }
 
