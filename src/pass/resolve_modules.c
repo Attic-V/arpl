@@ -9,6 +9,21 @@ int namespacec;
 
 static Arena arena;
 
+static char **copyStringArray(char **src, int count, int *out)
+{
+	int i;
+
+	char **dest = arena_allocate(arena, sizeof(*dest) * count);
+	*out = count;
+
+	for (i = 0; i < count; i++) {
+		dest[i] = arena_allocate(arena, strlen(src[i]) + 1);
+		strcpy(dest[i], src[i]);
+	}
+
+	return dest;
+}
+
 static struct l1_decl *createDecl(enum l1_declType type)
 {
 	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
@@ -47,6 +62,8 @@ static struct l1_decl *tfmDeclRecord(struct ast_declarationRecord r)
 {
 	struct l1_decl *d = createDecl(l1_declRecord);
 	d->as.record_.name = prependQualifier(r.identifier);
+	d->as.record_.gparams =
+		copyStringArray(r.gparams, r.gparamc, &d->as.record_.gparamc);
 	return d;
 }
 

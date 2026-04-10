@@ -27,7 +27,17 @@ static void displayDeclStruct(struct l1_declStruct struct_)
 
 static void displayDeclRecord(struct l1_declRecord record_)
 {
+	int i;
+
+	printf("record ");
 	displayName(record_.name);
+
+	printf("<");
+	for (i = 0; i < record_.gparamc; i++) {
+		printf("%s", record_.gparams[i]);
+		if (i < record_.gparamc - 1) printf(", ");
+	}
+	printf(">");
 }
 
 static void displayDeclEnum(struct l1_declEnum enum_)

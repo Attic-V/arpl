@@ -18,6 +18,9 @@ struct l1_declStruct {
 
 struct l1_declRecord {
 	struct l1_name *name;
+
+	char **gparams;
+	int gparamc;
 };
 
 struct l1_declEnum {
