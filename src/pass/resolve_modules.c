@@ -90,6 +90,10 @@ static struct l1_decl *tfmDeclStruct(struct ast_declarationStruct s)
 {
 	struct l1_decl *d = createDecl(l1_declStruct);
 	d->as.struct_.name = prependQualifier(s.identifier);
+	d->as.struct_.gparams = copyStringArray
+		(s.gparams, s.gparamc, &d->as.struct_.gparamc);
+	d->as.struct_.members = tfmLocalArray
+		(s.members, s.memberc, &d->as.struct_.memberc);
 	return d;
 }
 

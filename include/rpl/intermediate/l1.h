@@ -19,6 +19,12 @@ struct l1_declFn {
 
 struct l1_declStruct {
 	struct l1_name *name;
+
+	char **gparams;
+	int gparamc;
+
+	struct l1_local **members;
+	int memberc;
 };
 
 struct l1_declRecord {

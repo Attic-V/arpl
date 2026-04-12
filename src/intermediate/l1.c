@@ -33,7 +33,22 @@ static void displayDeclFn(struct l1_declFn fn)
 
 static void displayDeclStruct(struct l1_declStruct struct_)
 {
+	int i;
+
+	printf("struct ");
 	displayName(struct_.name);
+
+	printf("<");
+	for (i = 0; i < struct_.gparamc; i++) {
+		printf("%s", struct_.gparams[i]);
+		if (i < struct_.gparamc - 1) printf(", ");
+	}
+	printf("> {");
+	for (i = 0; i < struct_.memberc; i++) {
+		printf("\n\t");
+		displayLocal(struct_.members[i]);
+	}
+	printf("\n}");
 }
 
 static void displayDeclRecord(struct l1_declRecord record_)
