@@ -2,6 +2,8 @@
 
 #include "rpl/intermediate/l1.h"
 
+static void displayType(struct l1_type *type);
+
 static void displayName(struct l1_name *n)
 {
 	int i;
@@ -15,9 +17,66 @@ static void displayName(struct l1_name *n)
 	printf("%s", n->identifier);
 }
 
+static void displayTypeStruct(struct l1_typeStruct struct_)
+{
+	int i;
+
+	printf("struct ");
+	displayName(struct_.name);
+
+	printf("<");
+	for (i = 0; i < struct_.gparamc; i++) {
+		displayType(struct_.gparams[i]);
+		if (i < struct_.gparamc - 1) printf(", ");
+	}
+	printf(">");
+}
+
+static void displayTypeRecord(struct l1_typeRecord record_)
+{
+	int i;
+
+	printf("record ");
+	displayName(record_.name);
+
+	printf("<");
+	for (i = 0; i < record_.gparamc; i++) {
+		displayType(record_.gparams[i]);
+		if (i < record_.gparamc - 1) printf(", ");
+	}
+	printf(">");
+}
+
+static void displayTypeEnum(struct l1_typeEnum enum_)
+{
+	printf("enum ");
+	displayName(enum_.name);
+}
+
+static void displayTypePointer(struct l1_typePointer pointer)
+{
+	printf("*");
+	displayType(pointer.pointee);
+}
+
+static void displayTypeParam(struct l1_typeParam param)
+{
+	printf("%s", param.identifier);
+}
+
 static void displayType(struct l1_type *type)
 {
-	printf("%%TYPE%%");
+	switch (type->type) {
+	case l1_typeBool: printf("bool"); break;
+	case l1_typeUlong: printf("ulong"); break;
+	case l1_typeChar: printf("char"); break;
+	case l1_typeUnit: printf("unit"); break;
+	case l1_typeStruct: displayTypeStruct(type->as.struct_); break;
+	case l1_typeRecord: displayTypeRecord(type->as.record_); break;
+	case l1_typeEnum: displayTypeEnum(type->as.enum_); break;
+	case l1_typePointer: displayTypePointer(type->as.pointer); break;
+	case l1_typeParam: displayTypeParam(type->as.param); break;
+	}
 }
 
 static void displayLocal(struct l1_local *local)

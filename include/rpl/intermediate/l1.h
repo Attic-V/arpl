@@ -8,6 +8,55 @@ struct l1_name {
 	char *identifier;
 };
 
+struct l1_typeStruct {
+	struct l1_name *name;
+
+	struct l1_type **gparams;
+	int gparamc;
+};
+
+struct l1_typeRecord {
+	struct l1_name *name;
+
+	struct l1_type **gparams;
+	int gparamc;
+};
+
+struct l1_typeEnum {
+	struct l1_name *name;
+};
+
+struct l1_typePointer {
+	struct l1_type *pointee;
+};
+
+struct l1_typeParam {
+	char *identifier;
+};
+
+enum l1_typeType {
+	l1_typeBool,
+	l1_typeUlong,
+	l1_typeChar,
+	l1_typeUnit,
+	l1_typeStruct,
+	l1_typeRecord,
+	l1_typeEnum,
+	l1_typePointer,
+	l1_typeParam
+};
+
+struct l1_type {
+	enum l1_typeType type;
+	union {
+		struct l1_typeStruct struct_;
+		struct l1_typeRecord record_;
+		struct l1_typeEnum enum_;
+		struct l1_typePointer pointer;
+		struct l1_typeParam param;
+	} as;
+};
+
 struct l1_local {
 	char *identifier;
 	struct l1_type *type;

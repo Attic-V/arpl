@@ -9,6 +9,8 @@ int namespacec;
 
 static Arena arena;
 
+static struct l1_type *tfmType(struct ast_type *type);
+
 static char *tfmString(char *src)
 {
 	char *dest = arena_allocate(arena, strlen(src) + 1);
@@ -36,6 +38,13 @@ static struct l1_decl *createDecl(enum l1_declType type)
 	return d;
 }
 
+static struct l1_type *createType(enum l1_typeType type)
+{
+	struct l1_type *t = arena_allocate(arena, sizeof(*t));
+	t->type = type;
+	return t;
+}
+
 static struct l1_name *prependQualifier(char *identifier)
 {
 	struct l1_name *n = arena_allocate(arena, sizeof(*n));
@@ -49,10 +58,108 @@ static struct l1_name *prependQualifier(char *identifier)
 	return n;
 }
 
+static struct l1_name *tfmNameUnqual(struct ast_nameUnqual unqual)
+{
+	return prependQualifier(unqual.identifier);
+}
+
+static struct l1_name *tfmNameQual(struct ast_nameQual qual)
+{
+	struct l1_name *n = arena_allocate(arena, sizeof(*n));
+	n->package = tfmString(qual.package);
+	n->namespaces = tfmStringArray
+		(qual.namespaces, qual.namespacec, &n->namespacec);
+	n->identifier = tfmString(qual.identifier);
+	return n;
+}
+
+static struct l1_name *tfmNameRel(struct ast_nameRel rel)
+{
+	struct l1_name *n = arena_allocate(arena, sizeof(*n));
+	n->package = package;
+	n->namespaces = tfmStringArray
+		(rel.namespaces, rel.namespacec, &n->namespacec);
+	n->identifier = tfmString(rel.identifier);
+	return n;
+}
+
+static struct l1_name *tfmName(struct ast_name *name)
+{
+	switch (name->type) {
+	case ast_nameUnqual: return tfmNameUnqual(name->as.unqual);
+	case ast_nameQual: return tfmNameQual(name->as.qual);
+	case ast_nameRel: return tfmNameRel(name->as.rel);
+	}
+	abort();
+}
+
+static struct l1_type **tfmTypeArray(struct ast_type **src, int count, int *out)
+{
+	int i;
+
+	struct l1_type **dest = arena_allocate(arena, sizeof(*dest) * count);
+	*out = count;
+
+	for (i = 0; i < count; i++) {
+		dest[i] = tfmType(src[i]);
+	}
+
+	return dest;
+}
+
+static struct l1_type *tfmTypeStruct(struct ast_typeStruct struct_)
+{
+	struct l1_type *t = createType(l1_typeStruct);
+	t->as.struct_.name = tfmName(struct_.name);
+	t->as.struct_.gparams = tfmTypeArray
+		(struct_.gparams, struct_.gparamc, &t->as.struct_.gparamc);
+	return t;
+}
+
+static struct l1_type *tfmTypeRecord(struct ast_typeRecord record_)
+{
+	struct l1_type *t = createType(l1_typeRecord);
+	t->as.record_.name = tfmName(record_.name);
+	t->as.record_.gparams = tfmTypeArray
+		(record_.gparams, record_.gparamc, &t->as.record_.gparamc);
+	return t;
+}
+
+static struct l1_type *tfmTypeEnum(struct ast_typeEnum enum_)
+{
+	struct l1_type *t = createType(l1_typeEnum);
+	t->as.enum_.name = tfmName(enum_.name);
+	return t;
+}
+
+static struct l1_type *tfmTypePointer(struct ast_typePointer pointer)
+{
+	struct l1_type *t = createType(l1_typePointer);
+	t->as.pointer.pointee = tfmType(pointer.pointee);
+	return t;
+}
+
+static struct l1_type *tfmTypeParam(struct ast_typeParam param)
+{
+	struct l1_type *t = createType(l1_typeParam);
+	t->as.param.identifier = tfmString(param.identifier);
+	return t;
+}
+
 static struct l1_type *tfmType(struct ast_type *type)
 {
-	(void)type;
-	return NULL;
+	switch (type->type) {
+	case ast_bool: return createType(l1_typeBool);
+	case ast_ulong: return createType(l1_typeUlong);
+	case ast_typeChar: return createType(l1_typeChar);
+	case ast_typeUnit: return createType(l1_typeUnit);
+	case ast_typeStruct: return tfmTypeStruct(type->as.struct_);
+	case ast_typeRecord: return tfmTypeRecord(type->as.record);
+	case ast_typeEnum: return tfmTypeEnum(type->as.enum_);
+	case ast_typePointer: return tfmTypePointer(type->as.pointer);
+	case ast_typeParam: return tfmTypeParam(type->as.param);
+	}
+	abort();
 }
 
 static struct l1_local *tfmLocal(struct ast_local *local)
