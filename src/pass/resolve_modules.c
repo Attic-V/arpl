@@ -23,8 +23,7 @@ static char **copyStringArray(char **src, int count, int *out)
 	*out = count;
 
 	for (i = 0; i < count; i++) {
-		dest[i] = arena_allocate(arena, strlen(src[i]) + 1);
-		strcpy(dest[i], src[i]);
+		dest[i] = tfmString(src[i]);
 	}
 
 	return dest;
