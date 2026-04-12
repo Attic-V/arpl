@@ -36,15 +36,15 @@ int main (int argc, char **argv)
 	source = file_getContents(path);
 	tokens = scanner_scan(source);
 	ast = parser_parse(tokens, astArena);
-	l1 = pass_resolveModules(ast, l1Arena);
-
-	ast_display(ast);
-	printf("================================\n");
-	l1_display(l1);
-
 	free(source);
 	free(tokens);
+
+	ast_display(ast);
+	l1 = pass_resolveModules(ast, l1Arena);
 	arena_destroy(astArena);
+	printf("================================\n");
+
+	l1_display(l1);
 	arena_destroy(l1Arena);
 
 	return 0;
