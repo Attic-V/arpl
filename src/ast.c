@@ -135,7 +135,7 @@ static void displayBoolean (struct ast_boolean boolean)
 
 static void displayVar (struct ast_var var)
 {
-	displayName(var.name);
+	printf("%s", var.identifier);
 }
 
 static void displayGroup (struct ast_group group)
@@ -306,6 +306,14 @@ static void displayString(struct ast_string string)
 	printf("\"");
 }
 
+static void displayEnum(struct ast_enumerable enumerable)
+{
+	printf("@");
+	displayName(enumerable.enum_);
+	printf(".");
+	printf("%s", enumerable.member);
+}
+
 static void displayExpression (struct ast_expression *expression)
 {
 	switch (expression->type) {
@@ -331,6 +339,7 @@ static void displayExpression (struct ast_expression *expression)
 	case ast_character: displayCharacter(expression->as.character); break;
 	case ast_array: displayArray(expression->as.array); break;
 	case ast_string: displayString(expression->as.string); break;
+	case ast_enumerable: displayEnum(expression->as.enumerable); break;
 	case ast_unit: printf("#"); break;
 	}
 }

@@ -6,6 +6,7 @@
 enum token_type {
 	token_and,
 	token_andAnd,
+	token_asperand,
 	token_bang,
 	token_bool,
 	token_char,

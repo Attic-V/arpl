@@ -165,6 +165,7 @@ struct token_token *scanner_scan (char *source)
 		case '[': current++; addToken(token_lbracket); continue;
 		case ']': current++; addToken(token_rbracket); continue;
 		case '#': current++; addToken(token_hash); continue;
+		case '@': current++; addToken(token_asperand); continue;
 
 		case '=':
 			current++;

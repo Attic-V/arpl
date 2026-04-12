@@ -98,7 +98,7 @@ struct ast_boolean {
 };
 
 struct ast_var {
-	struct ast_name *name;
+	char *identifier;
 };
 
 struct ast_group {
@@ -194,6 +194,11 @@ struct ast_string {
 	char *value;
 };
 
+struct ast_enumerable {
+	struct ast_name *enum_;
+	char *member;
+};
+
 enum ast_expressionType {
 	ast_number,
 	ast_boolean,
@@ -217,6 +222,7 @@ enum ast_expressionType {
 	ast_character,
 	ast_array,
 	ast_string,
+	ast_enumerable,
 	ast_unit
 };
 
@@ -245,6 +251,7 @@ struct ast_expression {
 		struct ast_character character;
 		struct ast_array array;
 		struct ast_string string;
+		struct ast_enumerable enumerable;
 	} as;
 };
 

@@ -97,6 +97,7 @@ static struct token_token consume (enum token_type type)
 	switch (type) {
 	case token_and: expect("'&'"); break;
 	case token_andAnd: expect("'&&'"); break;
+	case token_asperand: expect("'@'"); break;
 	case token_bang: expect("'!'"); break;
 	case token_bool: expect("'bool'"); break;
 	case token_char: expect("'char'"); break;
@@ -533,7 +534,7 @@ static struct ast_expression *getBoolean (void)
 static struct ast_expression *getVar (void)
 {
 	struct ast_expression *expression = createExpression(ast_var);
-	expression->as.var.name = getName();
+	expression->as.var.identifier = getIdentifier();
 	return expression;
 }
 
@@ -580,6 +581,16 @@ static struct ast_expression *getString(void)
 	return e;
 }
 
+static struct ast_expression *getEnumerable(void)
+{
+	struct ast_expression *e = createExpression(ast_enumerable);
+	consume(token_asperand);
+	e->as.enumerable.enum_ = getName();
+	consume(token_dot);
+	e->as.enumerable.member = getIdentifier();
+	return e;
+}
+
 static struct ast_expression *getUnit(void)
 {
 	consume(token_hash);
@@ -597,6 +608,7 @@ static struct ast_expression *getPrimary (void)
 	case token_character: return getCharacter();
 	case token_lbrace: return getArray();
 	case token_string: return getString();
+	case token_asperand: return getEnumerable();
 	case token_hash: return getUnit();
 	default:
 		expect("expression");
