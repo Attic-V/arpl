@@ -10,6 +10,7 @@ int namespacec;
 static Arena arena;
 
 static struct l1_type *tfmType(struct ast_type *type);
+static struct l1_stmt *tfmStmt(struct ast_statement *statement);
 
 static char *tfmString(char *src)
 {
@@ -194,8 +195,22 @@ static struct l1_local **tfmLocalArray
 
 static struct l1_stmt *tfmStmtBlock(struct ast_block block)
 {
+	int i;
+
 	struct l1_stmt *s = createStmt(l1_stmtBlock);
+	s->as.block.stmtc = block.stmtc;
+	s->as.block.stmts = arena_allocate
+		(arena, sizeof(*block.stmts) * block.stmtc);
+
+	for (i = 0; i < block.stmtc; i++) {
+		s->as.block.stmts[i] = tfmStmt(block.stmts[i]);
+	}
 	return s;
+}
+
+static struct l1_stmt *tfmStmt(struct ast_statement *statement)
+{
+	return NULL;
 }
 
 static struct l1_decl *tfmDeclFn(struct ast_fn fn)

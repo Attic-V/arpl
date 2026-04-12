@@ -3,6 +3,7 @@
 #include "rpl/intermediate/l1.h"
 
 static void displayType(struct l1_type *type);
+static void displayStmt(struct l1_stmt *stmt);
 
 static void displayName(struct l1_name *n)
 {
@@ -87,7 +88,19 @@ static void displayLocal(struct l1_local *local)
 
 static void displayStmtBlock(struct l1_stmtBlock block)
 {
-	printf("%%STMT_BLOCK%%");
+	int i;
+
+	printf("{");
+	for (i = 0; i < block.stmtc; i++) {
+		printf("\n\t");
+		displayStmt(block.stmts[i]);
+	}
+	printf("\n}");
+}
+
+static void displayStmt(struct l1_stmt *stmt)
+{
+	printf("%%STMT%%");
 }
 
 static void displayDeclFn(struct l1_declFn fn)

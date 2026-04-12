@@ -63,8 +63,8 @@ struct l1_local {
 };
 
 struct l1_stmtBlock {
-	struct l1_stmt **statements;
-	int statementc;
+	struct l1_stmt **stmts;
+	int stmtc;
 };
 
 enum l1_stmtType {
