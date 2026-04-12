@@ -62,8 +62,36 @@ struct l1_local {
 	struct l1_type *type;
 };
 
+struct l1_stmtBlock {
+	struct l1_stmt **statements;
+	int statementc;
+};
+
+enum l1_stmtType {
+	l1_stmtBlock
+};
+
+struct l1_stmt {
+	enum l1_stmtType type;
+	union {
+		struct l1_stmtBlock block;
+	} as;
+};
+
 struct l1_declFn {
 	struct l1_name *name;
+	struct l1_type *returnType;
+
+	char **gparams;
+	int gparamc;
+
+	struct l1_local **params;
+	int paramc;
+
+	struct l1_local **locals;
+	int localc;
+
+	struct l1_stmtBlock body;
 };
 
 struct l1_declStruct {

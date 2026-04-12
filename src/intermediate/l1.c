@@ -85,9 +85,42 @@ static void displayLocal(struct l1_local *local)
 	displayType(local->type);
 }
 
+static void displayStmtBlock(struct l1_stmtBlock block)
+{
+	printf("%%STMT_BLOCK%%");
+}
+
 static void displayDeclFn(struct l1_declFn fn)
 {
+	int i;
+
+	printf("fn ");
 	displayName(fn.name);
+
+	printf("(");
+	for (i = 0; i < fn.paramc; i++) {
+		displayLocal(fn.params[i]);
+		if (i < fn.paramc - 1) printf(", ");
+	}
+	printf(")");
+
+	printf("<");
+	for (i = 0; i < fn.gparamc; i++) {
+		printf("%s", fn.gparams[i]);
+		if (i < fn.gparamc - 1) printf(", ");
+	}
+	printf("> ");
+
+	displayType(fn.returnType);
+
+	printf(" {");
+	for (i = 0; i < fn.localc; i++) {
+		printf("\n\t");
+		displayLocal(fn.locals[i]);
+	}
+	printf("\n} ");
+
+	displayStmtBlock(fn.body);
 }
 
 static void displayDeclStruct(struct l1_declStruct struct_)

@@ -31,6 +31,13 @@ static char **tfmStringArray(char **src, int count, int *out)
 	return dest;
 }
 
+static struct l1_stmt *createStmt(enum l1_stmtType type)
+{
+	struct l1_stmt *s = arena_allocate(arena, sizeof(*s));
+	s->type = type;
+	return s;
+}
+
 static struct l1_decl *createDecl(enum l1_declType type)
 {
 	struct l1_decl *d = arena_allocate(arena, sizeof(*d));
@@ -185,10 +192,22 @@ static struct l1_local **tfmLocalArray
 	return dest;
 }
 
+static struct l1_stmt *tfmStmtBlock(struct ast_block block)
+{
+	struct l1_stmt *s = createStmt(l1_stmtBlock);
+	return s;
+}
+
 static struct l1_decl *tfmDeclFn(struct ast_fn fn)
 {
 	struct l1_decl *d = createDecl(l1_declFn);
 	d->as.fn.name = prependQualifier(fn.identifier);
+	d->as.fn.params = tfmLocalArray(fn.params, fn.paramc, &d->as.fn.paramc);
+	d->as.fn.gparams = tfmStringArray
+		(fn.gparams, fn.gparamc, &d->as.fn.gparamc);
+	d->as.fn.returnType = tfmType(fn.returnType);
+	d->as.fn.locals = tfmLocalArray(fn.locals, fn.localc, &d->as.fn.localc);
+	d->as.fn.body = tfmStmtBlock(fn.body)->as.block;
 	return d;
 }
 
