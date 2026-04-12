@@ -5,6 +5,14 @@
 static void displayType(struct l1_type *type);
 static void displayStmt(struct l1_stmt *stmt);
 
+static int depth;
+
+static void indent(void)
+{
+	int i;
+	for (i = 0; i < depth; i++) printf("\t");
+}
+
 static void displayName(struct l1_name *n)
 {
 	int i;
@@ -86,21 +94,72 @@ static void displayLocal(struct l1_local *local)
 	displayType(local->type);
 }
 
+static void displayExpr(struct l1_expr *expr)
+{
+	printf("%%EXPR%%");
+}
+
 static void displayStmtBlock(struct l1_stmtBlock block)
 {
 	int i;
 
-	printf("{");
+	printf("{\n");
+	depth++;
+
 	for (i = 0; i < block.stmtc; i++) {
-		printf("\n\t");
+		indent();
 		displayStmt(block.stmts[i]);
+		printf("\n");
 	}
-	printf("\n}");
+
+	depth--;
+	indent();
+	printf("}");
+}
+
+static void displayStmtIf(struct l1_stmtIf if_)
+{
+	printf("if (");
+	displayExpr(if_.condition);
+	printf(") ");
+	displayStmt(if_.thenbody);
+
+	if (if_.elsebody != NULL) {
+		printf(" else ");
+		displayStmt(if_.elsebody);
+	}
+}
+
+static void displayStmtWhile(struct l1_stmtWhile while_)
+{
+	printf("while (");
+	displayExpr(while_.condition);
+	printf(") ");
+	displayStmt(while_.body);
+}
+
+static void displayStmtReturn(struct l1_stmtReturn return_)
+{
+	printf("return ");
+	displayExpr(return_.expr);
+	printf(";");
+}
+
+static void displayStmtExpr(struct l1_stmtExpr expstm)
+{
+	displayExpr(expstm.expr);
+	printf(";");
 }
 
 static void displayStmt(struct l1_stmt *stmt)
 {
-	printf("%%STMT%%");
+	switch (stmt->type) {
+	case l1_stmtIf: displayStmtIf(stmt->as.if_); break;
+	case l1_stmtWhile: displayStmtWhile(stmt->as.while_); break;
+	case l1_stmtReturn: displayStmtReturn(stmt->as.return_); break;
+	case l1_stmtExpr: displayStmtExpr(stmt->as.expstm); break;
+	case l1_stmtBlock: displayStmtBlock(stmt->as.block); break;
+	}
 }
 
 static void displayDeclFn(struct l1_declFn fn)
@@ -206,6 +265,7 @@ static void displayDecl(struct l1_decl *d)
 void l1_display(struct l1_root *l1)
 {
 	int i;
+	depth = 0;
 
 	for (i = 0; i < l1->declarationc; i++) {
 		displayDecl(l1->declarations[i]);

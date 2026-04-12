@@ -62,18 +62,44 @@ struct l1_local {
 	struct l1_type *type;
 };
 
+struct l1_stmtIf {
+	struct l1_expr *condition;
+	struct l1_stmt *thenbody, *elsebody;
+};
+
+struct l1_stmtWhile {
+	struct l1_expr *condition;
+	struct l1_stmt *body;
+};
+
+struct l1_stmtReturn {
+	struct l1_expr *expr;
+};
+
+struct l1_stmtExpr {
+	struct l1_expr *expr;
+};
+
 struct l1_stmtBlock {
 	struct l1_stmt **stmts;
 	int stmtc;
 };
 
 enum l1_stmtType {
+	l1_stmtIf,
+	l1_stmtWhile,
+	l1_stmtReturn,
+	l1_stmtExpr,
 	l1_stmtBlock
 };
 
 struct l1_stmt {
 	enum l1_stmtType type;
 	union {
+		struct l1_stmtIf if_;
+		struct l1_stmtWhile while_;
+		struct l1_stmtReturn return_;
+		struct l1_stmtExpr expstm;
 		struct l1_stmtBlock block;
 	} as;
 };

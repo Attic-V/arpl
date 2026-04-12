@@ -193,6 +193,11 @@ static struct l1_local **tfmLocalArray
 	return dest;
 }
 
+static struct l1_expr *tfmExpr(struct ast_expression *expr)
+{
+	return NULL;
+}
+
 static struct l1_stmt *tfmStmtBlock(struct ast_block block)
 {
 	int i;
@@ -208,9 +213,48 @@ static struct l1_stmt *tfmStmtBlock(struct ast_block block)
 	return s;
 }
 
+static struct l1_stmt *tfmStmtExpr(struct ast_expstm expstm)
+{
+	struct l1_stmt *s = createStmt(l1_stmtExpr);
+	s->as.expstm.expr = tfmExpr(expstm.expression);
+	return s;
+}
+
+static struct l1_stmt *tfmStmtReturn(struct ast_return return_)
+{
+	struct l1_stmt *s = createStmt(l1_stmtReturn);
+	s->as.return_.expr = tfmExpr(return_.expression);
+	return s;
+}
+
+static struct l1_stmt *tfmStmtWhile(struct ast_while while_)
+{
+	struct l1_stmt *s = createStmt(l1_stmtWhile);
+	s->as.while_.condition = tfmExpr(while_.condition);
+	s->as.while_.body = tfmStmt(while_.body);
+	return s;
+}
+
+static struct l1_stmt *tfmStmtIf(struct ast_if if_)
+{
+	struct l1_stmt *s = createStmt(l1_stmtIf);
+	s->as.if_.condition = tfmExpr(if_.condition);
+	s->as.if_.thenbody = tfmStmt(if_.ifbody);
+	s->as.if_.elsebody = if_.elsebody == NULL ?
+		NULL : tfmStmt(if_.elsebody);
+	return s;
+}
+
 static struct l1_stmt *tfmStmt(struct ast_statement *statement)
 {
-	return NULL;
+	switch (statement->type) {
+	case ast_expstm: return tfmStmtExpr(statement->as.expstm);
+	case ast_return: return tfmStmtReturn(statement->as.return_);
+	case ast_block: return tfmStmtBlock(statement->as.block);
+	case ast_while: return tfmStmtWhile(statement->as.while_);
+	case ast_if: return tfmStmtIf(statement->as.if_);
+	}
+	abort();
 }
 
 static struct l1_decl *tfmDeclFn(struct ast_fn fn)
