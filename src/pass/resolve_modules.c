@@ -15,7 +15,7 @@ static char *tfmString(char *src)
 	return strcpy(dest, src);
 }
 
-static char **copyStringArray(char **src, int count, int *out)
+static char **tfmStringArray(char **src, int count, int *out)
 {
 	int i;
 
@@ -89,7 +89,7 @@ static struct l1_decl *tfmDeclStruct(struct ast_declarationStruct s)
 {
 	struct l1_decl *d = createDecl(l1_declStruct);
 	d->as.struct_.name = prependQualifier(s.identifier);
-	d->as.struct_.gparams = copyStringArray
+	d->as.struct_.gparams = tfmStringArray
 		(s.gparams, s.gparamc, &d->as.struct_.gparamc);
 	d->as.struct_.members = tfmLocalArray
 		(s.members, s.memberc, &d->as.struct_.memberc);
@@ -101,7 +101,7 @@ static struct l1_decl *tfmDeclRecord(struct ast_declarationRecord r)
 	struct l1_decl *d = createDecl(l1_declRecord);
 	d->as.record_.name = prependQualifier(r.identifier);
 	d->as.record_.gparams =
-		copyStringArray(r.gparams, r.gparamc, &d->as.record_.gparamc);
+		tfmStringArray(r.gparams, r.gparamc, &d->as.record_.gparamc);
 	d->as.record_.members =
 		tfmLocalArray(r.members, r.memberc, &d->as.record_.memberc);
 	return d;
@@ -112,7 +112,7 @@ static struct l1_decl *tfmDeclEnum(struct ast_declarationEnum e)
 	struct l1_decl *d = createDecl(l1_declEnum);
 	d->as.enum_.name = prependQualifier(e.identifier);
 	d->as.enum_.members =
-		copyStringArray(e.members, e.memberc, &d->as.enum_.memberc);
+		tfmStringArray(e.members, e.memberc, &d->as.enum_.memberc);
 	return d;
 }
 
