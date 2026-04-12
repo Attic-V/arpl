@@ -10,6 +10,7 @@ int namespacec;
 static Arena arena;
 
 static struct l1_type *tfmType(struct ast_type *type);
+static struct l1_expr *tfmExpr(struct ast_expression *expr);
 static struct l1_stmt *tfmStmt(struct ast_statement *statement);
 
 static char *tfmString(char *src)
@@ -30,6 +31,13 @@ static char **tfmStringArray(char **src, int count, int *out)
 	}
 
 	return dest;
+}
+
+static struct l1_expr *createExpr(enum l1_exprType type)
+{
+	struct l1_expr *e = arena_allocate(arena, sizeof(*e));
+	e->type = type;
+	return e;
 }
 
 static struct l1_stmt *createStmt(enum l1_stmtType type)
@@ -193,9 +201,227 @@ static struct l1_local **tfmLocalArray
 	return dest;
 }
 
+static struct l1_expr **tfmExpr_array
+(struct ast_expression **src, int count, int *out)
+{
+	int i;
+
+	struct l1_expr **dest = arena_allocate(arena, sizeof(*dest) * count);
+	*out = count;
+
+	for (i = 0; i < count; i++) {
+		dest[i] = tfmExpr(src[i]);
+	}
+
+	return dest;
+}
+
+static struct l1_expr *tfmExprNumber(struct ast_number number)
+{
+	struct l1_expr *e = createExpr(l1_exprNumber);
+	e->as.number.value = number.value;
+	return e;
+}
+
+static struct l1_expr *tfmExprBoolean(struct ast_boolean boolean)
+{
+	struct l1_expr *e = createExpr(l1_exprBoolean);
+	e->as.boolean.value = boolean.value;
+	return e;
+}
+
+static struct l1_expr *tfmExprVar(struct ast_var var)
+{
+	struct l1_expr *e = createExpr(l1_exprVar);
+	e->as.var.identifier = tfmString(var.identifier);
+	return e;
+}
+
+static struct l1_expr *tfmExprGroup(struct ast_group group)
+{
+	struct l1_expr *e = createExpr(l1_exprGroup);
+	e->as.group.expr = tfmExpr(group.expression);
+	return e;
+}
+
+static struct l1_expr *tfmExprCall(struct ast_call call)
+{
+	struct l1_expr *e = createExpr(l1_exprCall);
+	e->as.call.callee = tfmExpr(call.callee);
+	e->as.call.args = tfmExpr_array(call.args, call.argc, &e->as.call.argc);
+	e->as.call.gparams = tfmTypeArray
+		(call.gparams, call.gparamc, &e->as.call.gparamc);
+	return e;
+}
+
+static struct l1_expr *tfmExprNot(struct ast_not not)
+{
+	struct l1_expr *e = createExpr(l1_exprNot);
+	e->as.not.expr = tfmExpr(not.expression);
+	return e;
+}
+
+static struct l1_expr *tfmExprNegate(struct ast_negate negate)
+{
+	struct l1_expr *e = createExpr(l1_exprNegate);
+	e->as.negate.expr = tfmExpr(negate.expression);
+	return e;
+}
+
+static struct l1_expr *tfmExprProduct(struct ast_product product)
+{
+	struct l1_expr *e = createExpr(l1_exprProduct);
+	e->as.product.left = tfmExpr(product.left);
+	e->as.product.right = tfmExpr(product.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprSum(struct ast_sum sum)
+{
+	struct l1_expr *e = createExpr(l1_exprSum);
+	e->as.sum.left = tfmExpr(sum.left);
+	e->as.sum.right = tfmExpr(sum.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprDiff(struct ast_diff diff)
+{
+	struct l1_expr *e = createExpr(l1_exprDiff);
+	e->as.diff.left = tfmExpr(diff.left);
+	e->as.diff.right = tfmExpr(diff.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprLess(struct ast_less less)
+{
+	struct l1_expr *e = createExpr(l1_exprLess);
+	e->as.less.left = tfmExpr(less.left);
+	e->as.less.right = tfmExpr(less.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprEqual(struct ast_equal equal)
+{
+	struct l1_expr *e = createExpr(l1_exprEqual);
+	e->as.equal.left = tfmExpr(equal.left);
+	e->as.equal.right = tfmExpr(equal.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprAnd(struct ast_and and)
+{
+	struct l1_expr *e = createExpr(l1_exprAnd);
+	e->as.and.left = tfmExpr(and.left);
+	e->as.and.right = tfmExpr(and.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprOr(struct ast_or or)
+{
+	struct l1_expr *e = createExpr(l1_exprOr);
+	e->as.or.left = tfmExpr(or.left);
+	e->as.or.right = tfmExpr(or.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprAssign(struct ast_assign assign)
+{
+	struct l1_expr *e = createExpr(l1_exprAssign);
+	e->as.assign.left = tfmExpr(assign.left);
+	e->as.assign.right = tfmExpr(assign.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprAccess(struct ast_access access)
+{
+	struct l1_expr *e = createExpr(l1_exprAccess);
+	e->as.access.expr = tfmExpr(access.expression);
+	e->as.access.member = tfmString(access.member);
+	return e;
+}
+
+static struct l1_expr *tfmExprRef(struct ast_ref ref)
+{
+	struct l1_expr *e = createExpr(l1_exprRef);
+	e->as.ref.expr = tfmExpr(ref.expression);
+	return e;
+}
+
+static struct l1_expr *tfmExprDeref(struct ast_deref deref)
+{
+	struct l1_expr *e = createExpr(l1_exprDeref);
+	e->as.deref.expr = tfmExpr(deref.expression);
+	return e;
+}
+
+static struct l1_expr *tfmExprIndex(struct ast_index index)
+{
+	struct l1_expr *e = createExpr(l1_exprIndex);
+	e->as.index.left = tfmExpr(index.left);
+	e->as.index.right = tfmExpr(index.right);
+	return e;
+}
+
+static struct l1_expr *tfmExprChar(struct ast_character character)
+{
+	struct l1_expr *e = createExpr(l1_exprChar);
+	e->as.char_.value = character.value;
+	return e;
+}
+
+static struct l1_expr *tfmExprArray(struct ast_array array)
+{
+	struct l1_expr *e = createExpr(l1_exprArray);
+	e->as.array.elementType = tfmType(array.elementType);
+	e->as.array.elements = tfmExpr_array
+		(array.elements, array.elementc, &e->as.array.elementc);
+	return e;
+}
+
+static struct l1_expr *tfmExprString(struct ast_string string)
+{
+	struct l1_expr *e = createExpr(l1_exprString);
+	e->as.string.value = tfmString(string.value);
+	return e;
+}
+
+static struct l1_expr *tfmExprEnum(struct ast_enumerable enum_)
+{
+	struct l1_expr *e = createExpr(l1_exprEnum);
+	e->as.enum_.name = tfmName(enum_.enum_);
+	e->as.enum_.member = tfmString(enum_.member);
+	return e;
+}
+
 static struct l1_expr *tfmExpr(struct ast_expression *expr)
 {
-	return NULL;
+	switch (expr->type) {
+	case ast_number: return tfmExprNumber(expr->as.number);
+	case ast_boolean: return tfmExprBoolean(expr->as.boolean);
+	case ast_var: return tfmExprVar(expr->as.var);
+	case ast_group: return tfmExprGroup(expr->as.group);
+	case ast_call: return tfmExprCall(expr->as.call);
+	case ast_not: return tfmExprNot(expr->as.not);
+	case ast_negate: return tfmExprNegate(expr->as.negate);
+	case ast_product: return tfmExprProduct(expr->as.product);
+	case ast_sum: return tfmExprSum(expr->as.sum);
+	case ast_diff: return tfmExprDiff(expr->as.diff);
+	case ast_less: return tfmExprLess(expr->as.less);
+	case ast_equal: return tfmExprEqual(expr->as.equal);
+	case ast_and: return tfmExprAnd(expr->as.and);
+	case ast_or: return tfmExprOr(expr->as.or);
+	case ast_assign: return tfmExprAssign(expr->as.assign);
+	case ast_access: return tfmExprAccess(expr->as.access);
+	case ast_ref: return tfmExprRef(expr->as.ref);
+	case ast_deref: return tfmExprDeref(expr->as.deref);
+	case ast_index: return tfmExprIndex(expr->as.index);
+	case ast_character: return tfmExprChar(expr->as.character);
+	case ast_array: return tfmExprArray(expr->as.array);
+	case ast_string: return tfmExprString(expr->as.string);
+	case ast_enumerable: return tfmExprEnum(expr->as.enumerable);
+	case ast_unit: return createExpr(l1_exprUnit);
+	}
+	abort();
 }
 
 static struct l1_stmt *tfmStmtBlock(struct ast_block block)

@@ -62,6 +62,165 @@ struct l1_local {
 	struct l1_type *type;
 };
 
+struct l1_exprNumber {
+	int value;
+};
+
+struct l1_exprBoolean {
+	int value;
+};
+
+struct l1_exprVar {
+	char *identifier;
+};
+
+struct l1_exprGroup {
+	struct l1_expr *expr;
+};
+
+struct l1_exprCall {
+	struct l1_expr *callee;
+
+	struct l1_expr **args;
+	int argc;
+
+	struct l1_type **gparams;
+	int gparamc;
+};
+
+struct l1_exprNot {
+	struct l1_expr *expr;
+};
+
+struct l1_exprNegate {
+	struct l1_expr *expr;
+};
+
+struct l1_exprProduct {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprSum {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprDiff {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprLess {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprEqual {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprAnd {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprOr {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprAssign {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprAccess {
+	struct l1_expr *expr;
+	char *member;
+};
+
+struct l1_exprRef {
+	struct l1_expr *expr;
+};
+
+struct l1_exprDeref {
+	struct l1_expr *expr;
+};
+
+struct l1_exprIndex {
+	struct l1_expr *left, *right;
+};
+
+struct l1_exprChar {
+	char value;
+};
+
+struct l1_exprArray {
+	struct l1_type *elementType;
+
+	struct l1_expr **elements;
+	int elementc;
+};
+
+struct l1_exprString {
+	char *value;
+};
+
+struct l1_exprEnum {
+	struct l1_name *name;
+	char *member;
+};
+
+enum l1_exprType {
+	l1_exprNumber,
+	l1_exprBoolean,
+	l1_exprVar,
+	l1_exprGroup,
+	l1_exprCall,
+	l1_exprNot,
+	l1_exprNegate,
+	l1_exprProduct,
+	l1_exprSum,
+	l1_exprDiff,
+	l1_exprLess,
+	l1_exprEqual,
+	l1_exprAnd,
+	l1_exprOr,
+	l1_exprAssign,
+	l1_exprAccess,
+	l1_exprRef,
+	l1_exprDeref,
+	l1_exprIndex,
+	l1_exprChar,
+	l1_exprArray,
+	l1_exprString,
+	l1_exprEnum,
+	l1_exprUnit
+};
+
+struct l1_expr {
+	enum l1_exprType type;
+	union {
+		struct l1_exprNumber number;
+		struct l1_exprBoolean boolean;
+		struct l1_exprVar var;
+		struct l1_exprGroup group;
+		struct l1_exprCall call;
+		struct l1_exprNot not;
+		struct l1_exprNegate negate;
+		struct l1_exprProduct product;
+		struct l1_exprSum sum;
+		struct l1_exprDiff diff;
+		struct l1_exprLess less;
+		struct l1_exprEqual equal;
+		struct l1_exprAnd and;
+		struct l1_exprOr or;
+		struct l1_exprAssign assign;
+		struct l1_exprAccess access;
+		struct l1_exprRef ref;
+		struct l1_exprDeref deref;
+		struct l1_exprIndex index;
+		struct l1_exprChar char_;
+		struct l1_exprArray array;
+		struct l1_exprString string;
+		struct l1_exprEnum enum_;
+	} as;
+};
+
 struct l1_stmtIf {
 	struct l1_expr *condition;
 	struct l1_stmt *thenbody, *elsebody;

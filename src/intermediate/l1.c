@@ -3,6 +3,7 @@
 #include "rpl/intermediate/l1.h"
 
 static void displayType(struct l1_type *type);
+static void displayExpr(struct l1_expr *expr);
 static void displayStmt(struct l1_stmt *stmt);
 
 static int depth;
@@ -94,9 +95,225 @@ static void displayLocal(struct l1_local *local)
 	displayType(local->type);
 }
 
+static void displayExprNumber(struct l1_exprNumber number)
+{
+	printf("%d", number.value);
+}
+
+static void displayExprBoolean(struct l1_exprBoolean boolean)
+{
+	printf("%s", boolean.value ? "true" : "false");
+}
+
+static void displayExprVar(struct l1_exprVar var)
+{
+	printf("%s", var.identifier);
+}
+
+static void displayExprGroup(struct l1_exprGroup group)
+{
+	printf("(");
+	displayExpr(group.expr);
+	printf(")");
+}
+
+static void displayExprCall(struct l1_exprCall call)
+{
+	int i;
+
+	displayExpr(call.callee);
+
+	printf("(");
+	for (i = 0; i < call.argc; i++) {
+		displayExpr(call.args[i]);
+		if (i < call.argc - 1) printf(", ");
+	}
+	printf(")");
+
+	printf("<");
+	for (i = 0; i < call.gparamc; i++) {
+		displayType(call.gparams[i]);
+		if (i < call.gparamc - 1) printf(", ");
+	}
+	printf(">");
+}
+
+static void displayExprNot(struct l1_exprNot not)
+{
+	printf("!");
+	displayExpr(not.expr);
+}
+
+static void displayExprNegate(struct l1_exprNegate negate)
+{
+	printf("-");
+	displayExpr(negate.expr);
+}
+
+static void displayExprProduct(struct l1_exprProduct product)
+{
+	displayExpr(product.left);
+	printf(" * ");
+	displayExpr(product.right);
+}
+
+static void displayExprSum(struct l1_exprSum sum)
+{
+	displayExpr(sum.left);
+	printf(" + ");
+	displayExpr(sum.right);
+}
+
+static void displayExprDiff(struct l1_exprDiff diff)
+{
+	displayExpr(diff.left);
+	printf(" - ");
+	displayExpr(diff.right);
+}
+
+static void displayExprLess(struct l1_exprLess less)
+{
+	displayExpr(less.left);
+	printf(" < ");
+	displayExpr(less.right);
+}
+
+static void displayExprEqual(struct l1_exprEqual equal)
+{
+	displayExpr(equal.left);
+	printf(" == ");
+	displayExpr(equal.right);
+}
+
+static void displayExprAnd(struct l1_exprAnd and)
+{
+	displayExpr(and.left);
+	printf(" && ");
+	displayExpr(and.right);
+}
+
+static void displayExprOr(struct l1_exprOr or)
+{
+	displayExpr(or.left);
+	printf(" || ");
+	displayExpr(or.right);
+}
+
+static void displayExprAssign(struct l1_exprAssign assign)
+{
+	displayExpr(assign.left);
+	printf(" = ");
+	displayExpr(assign.right);
+}
+
+static void displayExprAccess(struct l1_exprAccess access)
+{
+	displayExpr(access.expr);
+	printf(".%s", access.member);
+}
+
+static void displayExprRef(struct l1_exprRef ref)
+{
+	printf("&");
+	displayExpr(ref.expr);
+}
+
+static void displayExprDeref(struct l1_exprDeref deref)
+{
+	printf("*");
+	displayExpr(deref.expr);
+}
+
+static void displayExprIndex(struct l1_exprIndex index)
+{
+	displayExpr(index.left);
+	printf("[");
+	displayExpr(index.right);
+	printf("]");
+}
+
+static void displayExprChar(struct l1_exprChar char_)
+{
+	printf("'");
+	switch (char_.value) {
+	case '\0': printf("\\0"); break;
+	case '\n': printf("\\n"); break;
+	case '\t': printf("\\t"); break;
+	case '\\': printf("\\\\"); break;
+	case '\'': printf("\\'"); break;
+	default: printf("%c", char_.value);
+	}
+	printf("'");
+}
+
+static void displayExprArray(struct l1_exprArray array)
+{
+	int i;
+
+	printf("{");
+	for (i = 0; i < array.elementc; i++) {
+		printf(" ");
+		displayExpr(array.elements[i]);
+		if (i < array.elementc - 1) printf(",");
+	}
+	printf(" }<");
+	displayType(array.elementType);
+	printf(">");
+}
+
+static void displayExprString(struct l1_exprString string)
+{
+	char *c;
+
+	printf("\"");
+	for (c = string.value; *c != '\0'; c++) {
+		switch (*c) {
+		case '\n': printf("\\n"); break;
+		case '\t': printf("\\t"); break;
+		case '\\': printf("\\\\"); break;
+		case '"': printf("\\\""); break;
+		default: printf("%c", *c);
+		}
+	}
+	printf("\"");
+}
+
+static void displayExprEnum(struct l1_exprEnum enum_)
+{
+	printf("@");
+	displayName(enum_.name);
+	printf(".");
+	printf("%s", enum_.member);
+}
+
 static void displayExpr(struct l1_expr *expr)
 {
-	printf("%%EXPR%%");
+	switch (expr->type) {
+	case l1_exprNumber: displayExprNumber(expr->as.number); break;
+	case l1_exprBoolean: displayExprBoolean(expr->as.boolean); break;
+	case l1_exprVar: displayExprVar(expr->as.var); break;
+	case l1_exprGroup: displayExprGroup(expr->as.group); break;
+	case l1_exprCall: displayExprCall(expr->as.call); break;
+	case l1_exprNot: displayExprNot(expr->as.not); break;
+	case l1_exprNegate: displayExprNegate(expr->as.negate); break;
+	case l1_exprProduct: displayExprProduct(expr->as.product); break;
+	case l1_exprSum: displayExprSum(expr->as.sum); break;
+	case l1_exprDiff: displayExprDiff(expr->as.diff); break;
+	case l1_exprLess: displayExprLess(expr->as.less); break;
+	case l1_exprEqual: displayExprEqual(expr->as.equal); break;
+	case l1_exprAnd: displayExprAnd(expr->as.and); break;
+	case l1_exprOr: displayExprOr(expr->as.or); break;
+	case l1_exprAssign: displayExprAssign(expr->as.assign); break;
+	case l1_exprAccess: displayExprAccess(expr->as.access); break;
+	case l1_exprRef: displayExprRef(expr->as.ref); break;
+	case l1_exprDeref: displayExprDeref(expr->as.deref); break;
+	case l1_exprIndex: displayExprIndex(expr->as.index); break;
+	case l1_exprChar: displayExprChar(expr->as.char_); break;
+	case l1_exprArray: displayExprArray(expr->as.array); break;
+	case l1_exprString: displayExprString(expr->as.string); break;
+	case l1_exprEnum: displayExprEnum(expr->as.enum_); break;
+	case l1_exprUnit: printf("#"); break;
+	}
 }
 
 static void displayStmtBlock(struct l1_stmtBlock block)
