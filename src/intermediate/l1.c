@@ -15,6 +15,17 @@ static void displayName(struct l1_name *n)
 	printf("%s", n->identifier);
 }
 
+static void displayType(struct l1_type *type)
+{
+	printf("%%TYPE%%");
+}
+
+static void displayLocal(struct l1_local *local)
+{
+	printf("%s ", local->identifier);
+	displayType(local->type);
+}
+
 static void displayDeclFn(struct l1_declFn fn)
 {
 	displayName(fn.name);
@@ -38,6 +49,15 @@ static void displayDeclRecord(struct l1_declRecord record_)
 		if (i < record_.gparamc - 1) printf(", ");
 	}
 	printf(">");
+
+	printf(" ");
+
+	printf("{");
+	for (i = 0; i < record_.memberc; i++) {
+		printf("\n\t");
+		displayLocal(record_.members[i]);
+	}
+	printf("\n}");
 }
 
 static void displayDeclEnum(struct l1_declEnum enum_)

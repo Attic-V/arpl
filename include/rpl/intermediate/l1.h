@@ -8,6 +8,11 @@ struct l1_name {
 	char *identifier;
 };
 
+struct l1_local {
+	char *identifier;
+	struct l1_type *type;
+};
+
 struct l1_declFn {
 	struct l1_name *name;
 };
@@ -21,6 +26,9 @@ struct l1_declRecord {
 
 	char **gparams;
 	int gparamc;
+
+	struct l1_local **members;
+	int memberc;
 };
 
 struct l1_declEnum {

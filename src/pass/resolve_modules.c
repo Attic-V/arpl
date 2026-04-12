@@ -9,6 +9,12 @@ int namespacec;
 
 static Arena arena;
 
+static char *tfmString(char *src)
+{
+	char *dest = arena_allocate(arena, strlen(src) + 1);
+	return strcpy(dest, src);
+}
+
 static char **copyStringArray(char **src, int count, int *out)
 {
 	int i;
@@ -44,6 +50,35 @@ static struct l1_name *prependQualifier(char *identifier)
 	return n;
 }
 
+static struct l1_type *tfmType(struct ast_type *type)
+{
+	(void)type;
+	return NULL;
+}
+
+static struct l1_local *tfmLocal(struct ast_local *local)
+{
+	struct l1_local *dest = arena_allocate(arena, sizeof(*dest));
+	dest->identifier = tfmString(local->identifier);
+	dest->type = tfmType(local->type);
+	return dest;
+}
+
+static struct l1_local **tfmLocalArray
+(struct ast_local **locals, int localc, int *out)
+{
+	int i;
+
+	struct l1_local **dest = arena_allocate(arena, localc * sizeof(*dest));
+	*out = localc;
+
+	for (i = 0; i < localc; i++) {
+		dest[i] = tfmLocal(locals[i]);
+	}
+
+	return dest;
+}
+
 static struct l1_decl *tfmDeclFn(struct ast_fn fn)
 {
 	struct l1_decl *d = createDecl(l1_declFn);
@@ -64,6 +99,8 @@ static struct l1_decl *tfmDeclRecord(struct ast_declarationRecord r)
 	d->as.record_.name = prependQualifier(r.identifier);
 	d->as.record_.gparams =
 		copyStringArray(r.gparams, r.gparamc, &d->as.record_.gparamc);
+	d->as.record_.members =
+		tfmLocalArray(r.members, r.memberc, &d->as.record_.memberc);
 	return d;
 }
 
