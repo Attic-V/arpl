@@ -3,9 +3,9 @@
 
 #include "rpl/pass.h"
 
-char *package;
-char **namespaces;
-int namespacec;
+static char *package;
+static char **namespaces;
+static int namespacec;
 
 static Arena arena;
 
