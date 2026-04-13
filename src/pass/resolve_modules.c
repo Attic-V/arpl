@@ -1,16 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <libgen.h>
-#include <limits.h>
-#include <unistd.h>
 
 #include "rpl/pass.h"
-#include "rpl/posix_compat.h"
-
-#ifndef PATH_MAX
-#define PATH_MAX 4096
-#endif
+#include "rpl/path.h"
 
 static char *package;
 static char **namespaces;
@@ -581,54 +574,12 @@ static char *getParent(void)
 	return buf;
 }
 
-static char *canonicalDir(char *path)
-{
-	char *tmp = malloc(strlen(path) + 1);
-	char *resolved = malloc(PATH_MAX);
-
-	strcpy(tmp, path);
-	realpath(dirname(tmp), resolved);
-
-	free(tmp);
-	return resolved;
-}
-
-static bool parentMatches(char *full, char *parent)
-{
-	char *f = full + strlen(full) - 1;
-	char *p = parent + strlen(parent) - 1;
-
-	for (;;) {
-		char *f_start, *p_start;
-
-		char *f_end = f;
-		char *p_end = p;
-
-		while (f >= full && *f != '/') f--;
-		f_start = f + 1;
-
-		while (p >= parent && *p != '/') p--;
-		p_start = p + 1;
-
-		if ((p_end - p_start) != (f_end - f_start)) return false;
-		if (strncmp(f_start, p_start, f_end - f_start + 1)) {
-			return false;
-		}
-		if (p < parent) return true;
-
-		f--;
-		p--;
-
-		if (f < full) return false;
-	}
-}
-
 static void verifyPath(void)
 {
 	char *parentPath = getParent();
-	char *canonDir = canonicalDir(sourcePath);
+	char *canonDir = path_canonicalDir(sourcePath);
 
-	if (!parentMatches(canonDir, parentPath)) {
+	if (!path_hasSuffix(canonDir, parentPath)) {
 		fprintf(stderr,
 			"file path does not match expacted parent '%s'\n",
 			parentPath

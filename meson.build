@@ -8,6 +8,7 @@ executable(
 	'src/main.c',
 	'src/parser.c',
 	'src/pass/resolve_modules.c',
+	'src/path.c',
 	'src/scanner.c',
 	'src/vector_builder.c',
 	include_directories: include_directories('include'),
