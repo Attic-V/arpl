@@ -544,16 +544,9 @@ static struct l1_root *tfmAst(struct ast_ast *ast)
 
 	struct l1_root *l1 = arena_allocate(arena, sizeof(*l1));
 
-	package = arena_allocate(arena, strlen(ast->package) + 1);
-	strcpy(package, ast->package);
-
-	namespacec = ast->namespacec;
-	namespaces = arena_allocate(arena, sizeof(*namespaces) * namespacec);
-	for (i = 0; i < namespacec; i++) {
-		namespaces[i] =
-			arena_allocate(arena, strlen(ast->namespaces[i]) + 1);
-		strcpy(namespaces[i], ast->namespaces[i]);
-	}
+	package = tfmString(ast->package);
+	namespaces =
+		tfmStringArray(ast->namespaces, ast->namespacec, &namespacec);
 
 	l1->declarationc = ast->declarationc;
 	l1->declarations = arena_allocate
