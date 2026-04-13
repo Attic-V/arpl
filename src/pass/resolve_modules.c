@@ -538,24 +538,31 @@ static struct l1_decl *tfmDeclaration(struct ast_declaration *ast)
 	abort();
 }
 
-static struct l1_root *tfmAst(struct ast_ast *ast)
+static struct l1_decl **tfmDecl_array
+(struct ast_declaration **src, int count, int *out)
 {
 	int i;
 
+	struct l1_decl **dest = arena_allocate(arena, sizeof(*dest) * count);
+	*out = count;
+
+	for (i = 0; i < count; i++) {
+		dest[i] = tfmDeclaration(src[i]);
+	}
+
+	return dest;
+}
+
+static struct l1_root *tfmAst(struct ast_ast *ast)
+{
 	struct l1_root *l1 = arena_allocate(arena, sizeof(*l1));
 
 	package = tfmString(ast->package);
 	namespaces =
 		tfmStringArray(ast->namespaces, ast->namespacec, &namespacec);
 
-	l1->declarationc = ast->declarationc;
-	l1->declarations = arena_allocate
-		(arena, sizeof(*l1->declarations) * l1->declarationc);
-
-	for (i = 0; i < ast->declarationc; i++) {
-		l1->declarations[i] =
-			tfmDeclaration(ast->declarations[i]);
-	}
+	l1->declarations = tfmDecl_array
+		(ast->declarations, ast->declarationc, &l1->declarationc);
 
 	return l1;
 }
