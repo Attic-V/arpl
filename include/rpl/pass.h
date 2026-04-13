@@ -6,6 +6,7 @@
 #include "rpl/ast.h"
 #include "rpl/intermediate/l1.h"
 
-struct l1_root *pass_resolveModules(struct ast_ast *ast, Arena l1Arena);
+struct l1_root *pass_resolveModules
+	(struct ast_ast *ast, Arena l1Arena, char *path);
 
 #endif

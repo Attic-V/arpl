@@ -40,7 +40,7 @@ int main (int argc, char **argv)
 	free(tokens);
 
 	ast_display(ast);
-	l1 = pass_resolveModules(ast, l1Arena);
+	l1 = pass_resolveModules(ast, l1Arena, path);
 	arena_destroy(astArena);
 	printf("================================\n");
 
