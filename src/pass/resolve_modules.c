@@ -3,7 +3,6 @@
 #include <string.h>
 
 #include "rpl/pass.h"
-#include "rpl/path.h"
 
 static char **namespaces;
 static int namespacec;
@@ -545,40 +544,6 @@ static struct l1_decl **tfmDecl_array
 	return dest;
 }
 
-static char *getParent(void)
-{
-	int i;
-
-	char *buf = malloc(1);
-	buf[0] = '\0';
-
-	for (i = 0; i < namespacec; i++) {
-		size_t req = strlen(buf) + 1 + strlen(namespaces[i]) + 1;
-		buf = realloc(buf, req);
-
-		strcat(buf, namespaces[i]);
-		if (i < namespacec - 1) strcat(buf, "/");
-	}
-
-	return buf;
-}
-
-static void verifyPath(void)
-{
-	char *parentPath = getParent();
-	char *canonDir = path_canonicalDir(sourcePath);
-
-	if (!path_hasSuffix(canonDir, parentPath)) {
-		fprintf(stderr,
-			"file path does not match expacted parent '%s'\n",
-			parentPath
-		);
-	}
-
-	free(parentPath);
-	free(canonDir);
-}
-
 static struct l1_root *tfmAst(struct ast_ast *ast)
 {
 	struct l1_root *l1 = arena_allocate(arena, sizeof(*l1));
@@ -590,8 +555,6 @@ static struct l1_root *tfmAst(struct ast_ast *ast)
 
 	l1->declarations = tfmDecl_array
 		(ast->declarations, ast->declarationc, &l1->declarationc);
-
-	verifyPath();
 
 	return l1;
 }
