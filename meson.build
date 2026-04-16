@@ -7,7 +7,7 @@ executable(
 	'src/intermediate/l1.c',
 	'src/main.c',
 	'src/parser.c',
-	'src/pass/resolve_modules.c',
+	'src/pass/qualify_names.c',
 	'src/scanner.c',
 	'src/vector_builder.c',
 	include_directories: include_directories('include'),

@@ -559,7 +559,7 @@ static struct l1_root *tfmAst(struct ast_ast *ast)
 	return l1;
 }
 
-struct l1_root *pass_resolveModules
+struct l1_root *pass_qualifyNames
 (struct ast_ast *ast, Arena l1Arena, char *path)
 {
 	arena = l1Arena;
