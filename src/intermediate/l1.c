@@ -19,10 +19,11 @@ static void displayName(struct l1_name *n)
 	int i;
 
 	for (i = 0; i < n->segmentc; i++) {
-		printf("%s::", n->segmentv[i]);
+		printf("%s", n->segmentv[i]);
+		if (i < n->segmentc - 1) printf("::");
 	}
 
-	printf("%s", n->identifier);
+	printf(":%s", n->identifier);
 }
 
 static void displayTypeStruct(struct l1_typeStruct struct_)
