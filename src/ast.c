@@ -14,40 +14,31 @@ static void indent (void)
 	for (i = 0; i < depth; i++) printf("\t");
 }
 
+static void displayNamespace (struct ast_namespace *namespace)
+{
+	int i;
+
+	for (i = 0; i < namespace->segmentc; i++) {
+		printf("%s", namespace->segmentv[i]);
+		if (i < namespace->segmentc - 1) printf("::");
+	}
+}
+
 static void displayNameUnqual(struct ast_nameUnqual unqual)
 {
 	printf("%s", unqual.identifier);
 }
 
-static void displayNameRel(struct ast_nameRel rel)
-{
-	int i;
-
-	for (i = 0; i < rel.namespacec; i++) {
-		printf("%s::", rel.namespaces[i]);
-	}
-
-	printf("%s", rel.identifier);
-}
-
 static void displayNameQual(struct ast_nameQual qual)
 {
-	int i;
-
-	printf("%s:", qual.package);
-
-	for (i = 0; i < qual.namespacec; i++) {
-		printf("%s::", qual.namespaces[i]);
-	}
-
-	printf("%s", qual.identifier);
+	displayNamespace(qual.namespace);
+	printf(":%s", qual.identifier);
 }
 
 static void displayName(struct ast_name *name)
 {
 	switch (name->type) {
 	case ast_nameUnqual: displayNameUnqual(name->as.unqual); break;
-	case ast_nameRel: displayNameRel(name->as.rel); break;
 	case ast_nameQual: displayNameQual(name->as.qual); break;
 	}
 }
@@ -135,7 +126,7 @@ static void displayBoolean (struct ast_boolean boolean)
 
 static void displayVar (struct ast_var var)
 {
-	printf("%s", var.identifier);
+	displayName(var.name);
 }
 
 static void displayGroup (struct ast_group group)
@@ -511,18 +502,15 @@ void ast_display (struct ast_ast *ast)
 
 	depth = 0;
 
-	printf("package %s\n", ast->package);
-
 	printf("namespace ");
-	for (i = 0; i < ast->namespacec; i++) {
-		printf("%s", ast->namespaces[i]);
-		if (i < ast->namespacec - 1) printf("::");
-	}
+	displayNamespace(ast->namespace);
 	printf("\n\n");
 
 	printf("import {\n");
 	for (i = 0; i < ast->importc; i++) {
-		printf("\t%s\n", ast->imports[i]);
+		printf("\t");
+		displayNamespace(ast->imports[i]);
+		printf("\n");
 	}
 	printf("}\n");
 

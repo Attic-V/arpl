@@ -3,26 +3,22 @@
 
 #include <stdbool.h>
 
+struct ast_namespace {
+	char **segmentv;
+	int segmentc;
+};
+
 struct ast_nameUnqual {
 	char *identifier;
 };
 
-struct ast_nameRel {
-	char **namespaces;
-	int namespacec;
-	char *identifier;
-};
-
 struct ast_nameQual {
-	char *package;
-	char **namespaces;
-	int namespacec;
+	struct ast_namespace *namespace;
 	char *identifier;
 };
 
 enum ast_nameType {
 	ast_nameUnqual,
-	ast_nameRel,
 	ast_nameQual
 };
 
@@ -30,7 +26,6 @@ struct ast_name {
 	enum ast_nameType type;
 	union {
 		struct ast_nameUnqual unqual;
-		struct ast_nameRel rel;
 		struct ast_nameQual qual;
 	} as;
 };
@@ -98,7 +93,7 @@ struct ast_boolean {
 };
 
 struct ast_var {
-	char *identifier;
+	struct ast_name *name;
 };
 
 struct ast_group {
@@ -352,11 +347,9 @@ struct ast_declaration {
 };
 
 struct ast_ast {
-	char *package;
-	char **namespaces;
-	int namespacec;
+	struct ast_namespace *namespace;
 
-	char **imports;
+	struct ast_namespace **imports;
 	char **exports;
 	int importc;
 	int exportc;

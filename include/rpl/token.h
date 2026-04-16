@@ -35,7 +35,6 @@ enum token_type {
 	token_minus,
 	token_namespace,
 	token_number,
-	token_package,
 	token_pipePipe,
 	token_plus,
 	token_rbrace,

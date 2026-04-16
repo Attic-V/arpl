@@ -5,7 +5,6 @@
 #include "rpl/pass.h"
 #include "rpl/path.h"
 
-static char *package;
 static char **namespaces;
 static int namespacec;
 
@@ -68,9 +67,8 @@ static struct l1_type *createType(enum l1_typeType type)
 static struct l1_name *prependQualifier(char *identifier)
 {
 	struct l1_name *n = arena_allocate(arena, sizeof(*n));
-	n->package = package;
-	n->namespaces = namespaces;
-	n->namespacec = namespacec;
+	n->segmentv = namespaces;
+	n->segmentc = namespacec;
 
 	n->identifier = arena_allocate(arena, strlen(identifier) + 1);
 	strcpy(n->identifier, identifier);
@@ -86,20 +84,11 @@ static struct l1_name *tfmNameUnqual(struct ast_nameUnqual unqual)
 static struct l1_name *tfmNameQual(struct ast_nameQual qual)
 {
 	struct l1_name *n = arena_allocate(arena, sizeof(*n));
-	n->package = tfmString(qual.package);
-	n->namespaces = tfmStringArray
-		(qual.namespaces, qual.namespacec, &n->namespacec);
+	n->segmentv = tfmStringArray(
+		qual.namespace->segmentv, qual.namespace->segmentc,
+		&n->segmentc
+	);
 	n->identifier = tfmString(qual.identifier);
-	return n;
-}
-
-static struct l1_name *tfmNameRel(struct ast_nameRel rel)
-{
-	struct l1_name *n = arena_allocate(arena, sizeof(*n));
-	n->package = package;
-	n->namespaces = tfmStringArray
-		(rel.namespaces, rel.namespacec, &n->namespacec);
-	n->identifier = tfmString(rel.identifier);
 	return n;
 }
 
@@ -108,7 +97,6 @@ static struct l1_name *tfmName(struct ast_name *name)
 	switch (name->type) {
 	case ast_nameUnqual: return tfmNameUnqual(name->as.unqual);
 	case ast_nameQual: return tfmNameQual(name->as.qual);
-	case ast_nameRel: return tfmNameRel(name->as.rel);
 	}
 	abort();
 }
@@ -237,7 +225,7 @@ static struct l1_expr *tfmExprBoolean(struct ast_boolean boolean)
 static struct l1_expr *tfmExprVar(struct ast_var var)
 {
 	struct l1_expr *e = createExpr(l1_exprVar);
-	e->as.var.identifier = tfmString(var.identifier);
+	e->as.var.name = tfmName(var.name);
 	return e;
 }
 
@@ -561,14 +549,15 @@ static char *getParent(void)
 {
 	int i;
 
-	char *buf = strcpy(malloc(strlen(package) + 1), package);
+	char *buf = malloc(1);
+	buf[0] = '\0';
 
 	for (i = 0; i < namespacec; i++) {
 		size_t req = strlen(buf) + 1 + strlen(namespaces[i]) + 1;
 		buf = realloc(buf, req);
 
-		strcat(buf, "/");
 		strcat(buf, namespaces[i]);
+		if (i < namespacec - 1) strcat(buf, "/");
 	}
 
 	return buf;
@@ -594,9 +583,10 @@ static struct l1_root *tfmAst(struct ast_ast *ast)
 {
 	struct l1_root *l1 = arena_allocate(arena, sizeof(*l1));
 
-	package = tfmString(ast->package);
-	namespaces =
-		tfmStringArray(ast->namespaces, ast->namespacec, &namespacec);
+	namespaces = tfmStringArray(
+		ast->namespace->segmentv, ast->namespace->segmentc,
+		&namespacec
+	);
 
 	l1->declarations = tfmDecl_array
 		(ast->declarations, ast->declarationc, &l1->declarationc);

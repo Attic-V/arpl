@@ -2,9 +2,8 @@
 #define rpl_L1_H
 
 struct l1_name {
-	char *package;
-	char **namespaces;
-	int namespacec;
+	char **segmentv;
+	int segmentc;
 	char *identifier;
 };
 
@@ -71,7 +70,7 @@ struct l1_exprBoolean {
 };
 
 struct l1_exprVar {
-	char *identifier;
+	struct l1_name *name;
 };
 
 struct l1_exprGroup {

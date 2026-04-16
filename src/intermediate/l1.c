@@ -18,10 +18,8 @@ static void displayName(struct l1_name *n)
 {
 	int i;
 
-	printf("%s:", n->package);
-
-	for (i = 0; i < n->namespacec; i++) {
-		printf("%s::", n->namespaces[i]);
+	for (i = 0; i < n->segmentc; i++) {
+		printf("%s::", n->segmentv[i]);
 	}
 
 	printf("%s", n->identifier);
@@ -107,7 +105,7 @@ static void displayExprBoolean(struct l1_exprBoolean boolean)
 
 static void displayExprVar(struct l1_exprVar var)
 {
-	printf("%s", var.identifier);
+	displayName(var.name);
 }
 
 static void displayExprGroup(struct l1_exprGroup group)

@@ -126,7 +126,6 @@ static struct token_token consume (enum token_type type)
 	case token_minus: expect("'-'"); break;
 	case token_namespace: expect("'namespace'"); break;
 	case token_number: expect("number"); break;
-	case token_package: expect("'package'"); break;
 	case token_pipePipe: expect("'||'"); break;
 	case token_plus: expect("'+'"); break;
 	case token_rbrace: expect("'}'"); break;
@@ -219,25 +218,6 @@ static void **manyUntilSepBy(
 		vectorBuilder_append(builder, get());
 	} while (match(delim));
 	consume(sentinel);
-
-	s = vectorBuilder_freeze(builder, arena, count);
-	vectorBuilder_destroy(builder);
-	return s;
-}
-
-static void **someSingleFollowedBy(
-	enum token_type tail,
-	void *(*get)(void),
-	int *count
-)
-{
-	void **s;
-	VectorBuilder builder = vectorBuilder_create();
-
-	do {
-		vectorBuilder_append(builder, get());
-		consume(tail);
-	} while (peek(tail));
 
 	s = vectorBuilder_freeze(builder, arena, count);
 	vectorBuilder_destroy(builder);
@@ -340,6 +320,20 @@ static void *getIdentifier_void (void)
 	return getIdentifier();
 }
 
+static struct ast_namespace *getNamespace(void)
+{
+	struct ast_namespace *n = arena_allocate(arena, sizeof(*n));
+	n->segmentv = (char **)someSepBy(
+		token_colonColon, getIdentifier_void, &n->segmentc
+	);
+	return n;
+}
+
+static void *getNamespace_void(void)
+{
+	return getNamespace();
+}
+
 static struct ast_name *getNameUnqual(void)
 {
 	struct ast_name *name = createName(ast_nameUnqual);
@@ -347,43 +341,18 @@ static struct ast_name *getNameUnqual(void)
 	return name;
 }
 
-static struct ast_name *getNameRel(void)
-{
-	struct ast_name *name = createName(ast_nameRel);
-
-	name->as.rel.namespaces = (char**)someSingleFollowedBy(
-		token_colonColon,
-		getIdentifier_void, &name->as.rel.namespacec
-	);
-
-	name->as.rel.identifier = getIdentifier();
-
-	return name;
-}
-
 static struct ast_name *getNameQual(void)
 {
 	struct ast_name *name = createName(ast_nameQual);
-
-	name->as.qual.package = getIdentifier();
+	name->as.qual.namespace = getNamespace();
 	consume(token_colon);
-
-	name->as.qual.namespaces = (char **)someSingleFollowedBy(
-		token_colonColon,
-		getIdentifier_void, &name->as.qual.namespacec
-	);
-
 	name->as.qual.identifier = getIdentifier();
-
 	return name;
 }
 
 static struct ast_name *getName(void)
 {
-	return
-		peek(token_colon) ? getNameQual() :
-		peek(token_colonColon) ? getNameRel() :
-		getNameUnqual();
+	return peek(token_colonColon) ? getNameQual() : getNameUnqual();
 }
 
 static struct ast_type *getTypeBool (void)
@@ -534,7 +503,7 @@ static struct ast_expression *getBoolean (void)
 static struct ast_expression *getVar (void)
 {
 	struct ast_expression *expression = createExpression(ast_var);
-	expression->as.var.identifier = getIdentifier();
+	expression->as.var.name = getName();
 	return expression;
 }
 
@@ -1050,17 +1019,13 @@ struct ast_ast *parser_parse (struct token_token *tokens, Arena astArena)
 
 	ast = arena_allocate(arena, sizeof(*ast));
 
-	consume(token_package);
-	ast->package = getIdentifier();
-
 	consume(token_namespace);
-	ast->namespaces = (char **)someSepBy
-		(token_colonColon, getIdentifier_void, &ast->namespacec);
+	ast->namespace = getNamespace();
 
 	consume(token_import);
 	consume(token_lbrace);
-	ast->imports = (char **)manyUntil
-		(token_rbrace, getIdentifier_void, &ast->importc);
+	ast->imports = (struct ast_namespace **)manyUntil
+		(token_rbrace, getNamespace_void, &ast->importc);
 
 	consume(token_export);
 	consume(token_lbrace);
