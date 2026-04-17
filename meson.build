@@ -6,6 +6,8 @@ executable(
 	'src/file.c',
 	'src/main.c',
 	'src/parser.c',
+	'src/pass/verify_file_location.c',
+	'src/path.c',
 	'src/scanner.c',
 	'src/vector_builder.c',
 	include_directories: include_directories('include'),

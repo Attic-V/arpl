@@ -6,6 +6,7 @@
 #include "rpl/ast.h"
 #include "rpl/file.h"
 #include "rpl/parser.h"
+#include "rpl/pass.h"
 #include "rpl/scanner.h"
 #include "rpl/token.h"
 
@@ -35,6 +36,7 @@ int main (int argc, char **argv)
 	free(tokens);
 
 	ast_display(ast);
+	pass_verifyFileLocation(ast, path);
 	arena_destroy(astArena);
 
 	return 0;
