@@ -18,11 +18,8 @@ static char *getPathSuffix(struct ast_namespace *namespace)
 			strlen(suffix) + 1 + strlen(namespace->segmentv[i]) + 1
 		);
 
+		strcat(suffix, "/");
 		strcat(suffix, namespace->segmentv[i]);
-
-		if (i < namespace->segmentc - 1) {
-			strcat(suffix, "/");
-		}
 	}
 
 	return suffix;
