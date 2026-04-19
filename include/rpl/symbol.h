@@ -87,6 +87,9 @@ struct symbol_function {
 
 	struct symbol_local **paramv;
 	int paramc;
+
+	char **gparamv;
+	int gparamc;
 };
 
 enum symbol_symbolType {

@@ -112,7 +112,14 @@ static void displayFunction(struct symbol_function function)
 		displayLocal(function.paramv[i]);
 		if (i < function.paramc - 1) printf(", ");
 	}
-	printf(")\n");
+	printf(")");
+
+	printf("<");
+	for (i = 0; i < function.gparamc; i++) {
+		printf("%s", function.gparamv[i]);
+		if (i < function.gparamc - 1) printf(", ");
+	}
+	printf(">\n");
 }
 
 void symbol_display(struct symbol_symbol *symbol)

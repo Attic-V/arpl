@@ -199,6 +199,10 @@ static void visitDeclFn(struct ast_fn fn)
 		fn.params, fn.paramc,
 		&symbol->as.function.paramc
 	);
+	symbol->as.function.gparamv = ownString_array(
+		fn.gparams, fn.gparamc,
+		&symbol->as.function.gparamc
+	);
 
 	symbolTable_add(table, fn.identifier, symbol);
 }
