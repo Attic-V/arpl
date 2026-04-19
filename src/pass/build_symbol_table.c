@@ -54,13 +54,24 @@ static struct symbol_type *tfmTypeStruct(struct ast_typeStruct struct_)
 	return type;
 }
 
+static struct symbol_type *tfmTypeRecord(struct ast_typeRecord record_)
+{
+	struct symbol_type *type = createType(symbol_typeRecord);
+	type->as.record_.name = tfmName(record_.name);
+	type->as.record_.gparamv = tfmType_array(
+		record_.gparams, record_.gparamc,
+		&type->as.record_.gparamc
+	);
+	return type;
+}
+
 static struct symbol_type *tfmType(struct ast_type *type)
 {
 	switch (type->type) {
 	case ast_bool: return createType(symbol_typeBool);
 	case ast_ulong: return createType(symbol_typeUlong);
 	case ast_typeStruct: return tfmTypeStruct(type->as.struct_);
-	case ast_typeRecord: return createType(symbol_typeRecord);
+	case ast_typeRecord: return tfmTypeRecord(type->as.record);
 	case ast_typePointer: return createType(symbol_typePointer);
 	case ast_typeParam: return createType(symbol_typeParam);
 	case ast_typeChar: return createType(symbol_typeChar);

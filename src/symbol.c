@@ -24,13 +24,28 @@ static void displayTypeStruct(struct symbol_typeStruct struct_)
 	printf(">");
 }
 
+static void displayTypeRecord(struct symbol_typeRecord record_)
+{
+	int i;
+
+	printf("record ");
+	displayName(record_.name);
+
+	printf("<");
+	for (i = 0; i < record_.gparamc; i++) {
+		displayType(record_.gparamv[i]);
+		if (i < record_.gparamc - 1) printf(", ");
+	}
+	printf(">");
+}
+
 static void displayType(struct symbol_type *type)
 {
 	switch (type->type) {
 	case symbol_typeBool: printf("bool"); break;
 	case symbol_typeUlong: printf("ulong"); break;
 	case symbol_typeStruct: displayTypeStruct(type->as.struct_); break;
-	case symbol_typeRecord: printf("record"); break;
+	case symbol_typeRecord: displayTypeRecord(type->as.record_); break;
 	case symbol_typePointer: printf("pointer"); break;
 	case symbol_typeParam: printf("param"); break;
 	case symbol_typeChar: printf("char"); break;
