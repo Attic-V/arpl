@@ -3,6 +3,8 @@
 
 #include "rpl/pass.h"
 
+static struct symbol_type *tfmType(struct ast_type *type);
+
 static Arena arena;
 static SymbolTable table;
 
@@ -18,12 +20,46 @@ static struct symbol_type *createType(enum symbol_typeType type)
 	return t;
 }
 
+static struct symbol_name *tfmName(struct ast_name *name)
+{
+	struct symbol_name *n = arena_allocate(arena, sizeof(*n));
+	return n;
+}
+
+static struct symbol_type **tfmType_array(
+	struct ast_type **typev, int typec,
+	int *out
+)
+{
+	int i;
+
+	struct symbol_type **t = arena_allocate(arena, sizeof(*t) * typec);
+	*out = typec;
+
+	for (i = 0; i < typec; i++) {
+		t[i] = tfmType(typev[i]);
+	}
+
+	return t;
+}
+
+static struct symbol_type *tfmTypeStruct(struct ast_typeStruct struct_)
+{
+	struct symbol_type *type = createType(symbol_typeStruct);
+	type->as.struct_.name = tfmName(struct_.name);
+	type->as.struct_.gparamv = tfmType_array(
+		struct_.gparams, struct_.gparamc,
+		&type->as.struct_.gparamc
+	);
+	return type;
+}
+
 static struct symbol_type *tfmType(struct ast_type *type)
 {
 	switch (type->type) {
 	case ast_bool: return createType(symbol_typeBool);
 	case ast_ulong: return createType(symbol_typeUlong);
-	case ast_typeStruct: return createType(symbol_typeStruct);
+	case ast_typeStruct: return tfmTypeStruct(type->as.struct_);
 	case ast_typeRecord: return createType(symbol_typeRecord);
 	case ast_typePointer: return createType(symbol_typePointer);
 	case ast_typeParam: return createType(symbol_typeParam);

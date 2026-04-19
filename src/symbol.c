@@ -2,12 +2,34 @@
 
 #include "rpl/symbol.h"
 
+static void displayType(struct symbol_type *type);
+
+static void displayName(struct symbol_name *name)
+{
+	printf("%%NAME%%");
+}
+
+static void displayTypeStruct(struct symbol_typeStruct struct_)
+{
+	int i;
+
+	printf("struct ");
+	displayName(struct_.name);
+
+	printf("<");
+	for (i = 0; i < struct_.gparamc; i++) {
+		displayType(struct_.gparamv[i]);
+		if (i < struct_.gparamc - 1) printf(", ");
+	}
+	printf(">");
+}
+
 static void displayType(struct symbol_type *type)
 {
 	switch (type->type) {
 	case symbol_typeBool: printf("bool"); break;
 	case symbol_typeUlong: printf("ulong"); break;
-	case symbol_typeStruct: printf("struct"); break;
+	case symbol_typeStruct: displayTypeStruct(type->as.struct_); break;
 	case symbol_typeRecord: printf("record"); break;
 	case symbol_typePointer: printf("pointer"); break;
 	case symbol_typeParam: printf("param"); break;

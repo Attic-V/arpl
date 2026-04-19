@@ -1,6 +1,17 @@
 #ifndef rpl_SYMBOL_H
 #define rpl_SYMBOL_H
 
+struct symbol_name {
+	char _;
+};
+
+struct symbol_typeStruct {
+	struct symbol_name *name;
+
+	struct symbol_type **gparamv;
+	int gparamc;
+};
+
 enum symbol_typeType {
 	symbol_typeBool,
 	symbol_typeUlong,
@@ -15,6 +26,9 @@ enum symbol_typeType {
 
 struct symbol_type {
 	enum symbol_typeType type;
+	union {
+		struct symbol_typeStruct struct_;
+	} as;
 };
 
 struct symbol_local {
