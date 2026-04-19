@@ -72,6 +72,13 @@ static struct symbol_type *tfmTypePointer(struct ast_typePointer pointer)
 	return type;
 }
 
+static struct symbol_type *tfmTypeParam(struct ast_typeParam param)
+{
+	struct symbol_type *type = createType(symbol_typeParam);
+	type->as.param.identifier = ownString(param.identifier);
+	return type;
+}
+
 static struct symbol_type *tfmType(struct ast_type *type)
 {
 	switch (type->type) {
@@ -80,7 +87,7 @@ static struct symbol_type *tfmType(struct ast_type *type)
 	case ast_typeStruct: return tfmTypeStruct(type->as.struct_);
 	case ast_typeRecord: return tfmTypeRecord(type->as.record);
 	case ast_typePointer: return tfmTypePointer(type->as.pointer);
-	case ast_typeParam: return createType(symbol_typeParam);
+	case ast_typeParam: return tfmTypeParam(type->as.param);
 	case ast_typeChar: return createType(symbol_typeChar);
 	case ast_typeEnum: return createType(symbol_typeEnum);
 	case ast_typeUnit: return createType(symbol_typeUnit);
