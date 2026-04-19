@@ -2,7 +2,9 @@
 #define rpl_PASS_H
 
 #include "rpl/ast.h"
+#include "rpl/symbol_table.h"
 
 void pass_verifyFileLocation(struct ast_ast *ast, char *path);
+SymbolTable pass_buildSymbolTable(struct ast_ast *ast);
 
 #endif
