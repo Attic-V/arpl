@@ -169,24 +169,36 @@ static struct symbol_local *createLocal(
 	return local;
 }
 
-static void visitDeclFn(struct ast_fn fn)
+static struct symbol_local **tfmLocal_array(
+	struct ast_local **src,
+	int count,
+	int *out
+)
 {
 	int i;
 
+	struct symbol_local **dst = arena_allocate(arena, sizeof(*dst) * count);
+	*out = count;
+
+	for (i = 0; i < count; i++) {
+		dst[i] = createLocal(
+			src[i]->identifier,
+			src[i]->type
+		);
+	}
+
+	return dst;
+}
+
+static void visitDeclFn(struct ast_fn fn)
+{
 	struct symbol_symbol *symbol = createSymbol(symbol_function);
 
 	symbol->as.function.identifier = ownString(fn.identifier);
-
-	symbol->as.function.paramc = fn.paramc;
-	symbol->as.function.paramv = arena_allocate
-		(arena, sizeof(*symbol->as.function.paramv) * fn.paramc);
-
-	for (i = 0; i < fn.paramc; i++) {
-		symbol->as.function.paramv[i] = createLocal(
-			fn.params[i]->identifier,
-			fn.params[i]->type
-		);
-	}
+	symbol->as.function.paramv = tfmLocal_array(
+		fn.params, fn.paramc,
+		&symbol->as.function.paramc
+	);
 
 	symbolTable_add(table, fn.identifier, symbol);
 }
