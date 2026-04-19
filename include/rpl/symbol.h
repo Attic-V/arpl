@@ -19,6 +19,6 @@ struct symbol_symbol {
 	} as;
 };
 
-void symbol_display(struct symbol_symbol symbol);
+void symbol_display(struct symbol_symbol *symbol);
 
 #endif

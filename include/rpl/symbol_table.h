@@ -11,7 +11,7 @@ void symbolTable_destroy(SymbolTable table);
 void symbolTable_add(
 	SymbolTable table,
 	char *key,
-	struct symbol_symbol symbol
+	struct symbol_symbol *symbol
 );
 
 void symbolTable_display(SymbolTable table);

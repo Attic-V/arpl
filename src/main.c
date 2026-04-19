@@ -52,6 +52,7 @@ int main (int argc, char **argv)
 	struct cliArgs args;
 
 	Arena astArena;
+	Arena symbolArena;
 
 	char *source;
 	struct token_token *tokens;
@@ -71,6 +72,7 @@ int main (int argc, char **argv)
 	}
 
 	astArena = arena_create();
+	symbolArena = arena_create();
 
 	source = file_getContents(args.path);
 	tokens = scanner_scan(source);
@@ -80,12 +82,13 @@ int main (int argc, char **argv)
 
 	ast_display(ast);
 	pass_verifyFileLocation(ast, args.path);
-	symbolTable = pass_buildSymbolTable(ast);
+	symbolTable = pass_buildSymbolTable(ast, symbolArena);
 	arena_destroy(astArena);
 	printf("================================\n");
 
 	symbolTable_display(symbolTable);
 	symbolTable_destroy(symbolTable);
+	arena_destroy(symbolArena);
 
 	free(args.includev);
 

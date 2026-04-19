@@ -6,7 +6,7 @@
 
 struct entry {
 	char *key;
-	struct symbol_symbol symbol;
+	struct symbol_symbol *symbol;
 	struct entry *next;
 };
 
@@ -85,7 +85,7 @@ static void grow(SymbolTable table)
 void symbolTable_add(
 	SymbolTable table,
 	char *key,
-	struct symbol_symbol symbol
+	struct symbol_symbol *symbol
 )
 {
 	unsigned long h;

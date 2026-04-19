@@ -1,37 +1,38 @@
 #include "rpl/pass.h"
 #include "rpl/posix.h"
 
+static Arena arena;
 static SymbolTable table;
 
-static struct symbol_symbol createSymbol(enum symbol_type type)
+static struct symbol_symbol *createSymbol(enum symbol_type type)
 {
-	struct symbol_symbol symbol;
-	symbol.type = type;
+	struct symbol_symbol *symbol = arena_allocate(arena, sizeof(*symbol));
+	symbol->type = type;
 	return symbol;
 }
 
 static void visitDeclFn(struct ast_fn fn)
 {
-	struct symbol_symbol symbol = createSymbol(symbol_function);
-	symbol.as.function.identifier = strdup(fn.identifier);
+	struct symbol_symbol *symbol = createSymbol(symbol_function);
+	symbol->as.function.identifier = strdup(fn.identifier);
 	symbolTable_add(table, fn.identifier, symbol);
 }
 
 static void visitDeclStruct(struct ast_declarationStruct struct_)
 {
-	struct symbol_symbol symbol = createSymbol(symbol_struct);
+	struct symbol_symbol *symbol = createSymbol(symbol_struct);
 	symbolTable_add(table, struct_.identifier, symbol);
 }
 
 static void visitDeclRecord(struct ast_declarationRecord record_)
 {
-	struct symbol_symbol symbol = createSymbol(symbol_record);
+	struct symbol_symbol *symbol = createSymbol(symbol_record);
 	symbolTable_add(table, record_.identifier, symbol);
 }
 
 static void visitDeclEnum(struct ast_declarationEnum enum_)
 {
-	struct symbol_symbol symbol = createSymbol(symbol_enum);
+	struct symbol_symbol *symbol = createSymbol(symbol_enum);
 	symbolTable_add(table, enum_.identifier, symbol);
 }
 
@@ -54,8 +55,9 @@ static void visitAst(struct ast_ast *ast)
 	}
 }
 
-SymbolTable pass_buildSymbolTable(struct ast_ast *ast)
+SymbolTable pass_buildSymbolTable(struct ast_ast *ast, Arena symbolArena)
 {
+	arena = symbolArena;
 	table = symbolTable_create();
 
 	visitAst(ast);
