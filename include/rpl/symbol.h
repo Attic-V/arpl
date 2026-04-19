@@ -19,6 +19,10 @@ struct symbol_typeRecord {
 	int gparamc;
 };
 
+struct symbol_typePointer {
+	struct symbol_type *pointee;
+};
+
 enum symbol_typeType {
 	symbol_typeBool,
 	symbol_typeUlong,
@@ -36,6 +40,7 @@ struct symbol_type {
 	union {
 		struct symbol_typeStruct struct_;
 		struct symbol_typeRecord record_;
+		struct symbol_typePointer pointer;
 	} as;
 };
 

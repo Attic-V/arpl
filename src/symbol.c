@@ -39,6 +39,12 @@ static void displayTypeRecord(struct symbol_typeRecord record_)
 	printf(">");
 }
 
+static void displayTypePointer(struct symbol_typePointer pointer)
+{
+	printf("*");
+	displayType(pointer.pointee);
+}
+
 static void displayType(struct symbol_type *type)
 {
 	switch (type->type) {
@@ -46,7 +52,7 @@ static void displayType(struct symbol_type *type)
 	case symbol_typeUlong: printf("ulong"); break;
 	case symbol_typeStruct: displayTypeStruct(type->as.struct_); break;
 	case symbol_typeRecord: displayTypeRecord(type->as.record_); break;
-	case symbol_typePointer: printf("pointer"); break;
+	case symbol_typePointer: displayTypePointer(type->as.pointer); break;
 	case symbol_typeParam: printf("param"); break;
 	case symbol_typeChar: printf("char"); break;
 	case symbol_typeEnum: printf("enum"); break;
