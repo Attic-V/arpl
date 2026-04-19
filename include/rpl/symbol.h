@@ -27,6 +27,10 @@ struct symbol_typeParam {
 	char *identifier;
 };
 
+struct symbol_typeEnum {
+	struct symbol_name *name;
+};
+
 enum symbol_typeType {
 	symbol_typeBool,
 	symbol_typeUlong,
@@ -46,6 +50,7 @@ struct symbol_type {
 		struct symbol_typeRecord record_;
 		struct symbol_typePointer pointer;
 		struct symbol_typeParam param;
+		struct symbol_typeEnum enum_;
 	} as;
 };
 

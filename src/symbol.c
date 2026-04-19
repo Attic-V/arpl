@@ -50,6 +50,12 @@ static void displayTypeParam(struct symbol_typeParam param)
 	printf("%s", param.identifier);
 }
 
+static void displayTypeEnum(struct symbol_typeEnum enum_)
+{
+	printf("enum ");
+	displayName(enum_.name);
+}
+
 static void displayType(struct symbol_type *type)
 {
 	switch (type->type) {
@@ -60,7 +66,7 @@ static void displayType(struct symbol_type *type)
 	case symbol_typePointer: displayTypePointer(type->as.pointer); break;
 	case symbol_typeParam: displayTypeParam(type->as.param); break;
 	case symbol_typeChar: printf("char"); break;
-	case symbol_typeEnum: printf("enum"); break;
+	case symbol_typeEnum: displayTypeEnum(type->as.enum_); break;
 	case symbol_typeUnit: printf("unit"); break;
 	}
 }

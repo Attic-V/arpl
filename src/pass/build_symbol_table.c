@@ -79,6 +79,13 @@ static struct symbol_type *tfmTypeParam(struct ast_typeParam param)
 	return type;
 }
 
+static struct symbol_type *tfmTypeEnum(struct ast_typeEnum enum_)
+{
+	struct symbol_type *type = createType(symbol_typeEnum);
+	type->as.enum_.name = tfmName(enum_.name);
+	return type;
+}
+
 static struct symbol_type *tfmType(struct ast_type *type)
 {
 	switch (type->type) {
@@ -89,7 +96,7 @@ static struct symbol_type *tfmType(struct ast_type *type)
 	case ast_typePointer: return tfmTypePointer(type->as.pointer);
 	case ast_typeParam: return tfmTypeParam(type->as.param);
 	case ast_typeChar: return createType(symbol_typeChar);
-	case ast_typeEnum: return createType(symbol_typeEnum);
+	case ast_typeEnum: return tfmTypeEnum(type->as.enum_);
 	case ast_typeUnit: return createType(symbol_typeUnit);
 	}
 	abort();
