@@ -4,7 +4,17 @@
 
 static void displayType(struct symbol_type *type)
 {
-	printf("%%TYPE%%");
+	switch (type->type) {
+	case symbol_typeBool: printf("bool"); break;
+	case symbol_typeUlong: printf("ulong"); break;
+	case symbol_typeStruct: printf("struct"); break;
+	case symbol_typeRecord: printf("record"); break;
+	case symbol_typePointer: printf("pointer"); break;
+	case symbol_typeParam: printf("param"); break;
+	case symbol_typeChar: printf("char"); break;
+	case symbol_typeEnum: printf("enum"); break;
+	case symbol_typeUnit: printf("unit"); break;
+	}
 }
 
 static void displayLocal(struct symbol_local *local)

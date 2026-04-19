@@ -1,3 +1,4 @@
+#include <stdlib.h>
 #include <string.h>
 
 #include "rpl/pass.h"
@@ -10,16 +11,27 @@ static char *ownString(char *string)
 	return strcpy(arena_allocate(arena, strlen(string) + 1), string);
 }
 
-static struct symbol_type *createType(void)
+static struct symbol_type *createType(enum symbol_typeType type)
 {
-	struct symbol_type *type = arena_allocate(arena, sizeof(*type));
-	return type;
+	struct symbol_type *t = arena_allocate(arena, sizeof(*t));
+	t->type = type;
+	return t;
 }
 
 static struct symbol_type *tfmType(struct ast_type *type)
 {
-	struct symbol_type *t = createType();
-	return t;
+	switch (type->type) {
+	case ast_bool: return createType(symbol_typeBool);
+	case ast_ulong: return createType(symbol_typeUlong);
+	case ast_typeStruct: return createType(symbol_typeStruct);
+	case ast_typeRecord: return createType(symbol_typeRecord);
+	case ast_typePointer: return createType(symbol_typePointer);
+	case ast_typeParam: return createType(symbol_typeParam);
+	case ast_typeChar: return createType(symbol_typeChar);
+	case ast_typeEnum: return createType(symbol_typeEnum);
+	case ast_typeUnit: return createType(symbol_typeUnit);
+	}
+	abort();
 }
 
 static struct symbol_symbol *createSymbol(enum symbol_symbolType type)
