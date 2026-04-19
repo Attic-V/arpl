@@ -119,8 +119,6 @@ void symbolTable_display(SymbolTable table)
 {
 	int i;
 
-	printf("[count %d, cap %d]\n", table->count, table->cap);
-
 	for (i = 0; i < table->cap; i++) {
 		struct entry *e = table->entries[i];
 		if (e == NULL) continue;
