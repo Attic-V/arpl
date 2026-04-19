@@ -158,15 +158,12 @@ static struct symbol_symbol *createSymbol(enum symbol_symbolType type)
 	return symbol;
 }
 
-static struct symbol_local *createLocal(
-	char *identifier,
-	struct ast_type *type
-)
+static struct symbol_local *tfmLocal(struct ast_local *local)
 {
-	struct symbol_local *local = arena_allocate(arena, sizeof(*local));
-	local->identifier = ownString(identifier);
-	local->type = tfmType(type);
-	return local;
+	struct symbol_local *l = arena_allocate(arena, sizeof(*l));
+	l->identifier = ownString(local->identifier);
+	l->type = tfmType(local->type);
+	return l;
 }
 
 static struct symbol_local **tfmLocal_array(
@@ -181,10 +178,7 @@ static struct symbol_local **tfmLocal_array(
 	*out = count;
 
 	for (i = 0; i < count; i++) {
-		dst[i] = createLocal(
-			src[i]->identifier,
-			src[i]->type
-		);
+		dst[i] = tfmLocal(src[i]);
 	}
 
 	return dst;
