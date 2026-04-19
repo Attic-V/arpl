@@ -124,7 +124,6 @@ void symbolTable_display(SymbolTable table)
 		if (e == NULL) continue;
 
 		while (e != NULL) {
-			printf("%-15s ", e->key);
 			symbol_display(e->symbol);
 			e = e->next;
 		}

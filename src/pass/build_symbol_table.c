@@ -1,4 +1,5 @@
 #include "rpl/pass.h"
+#include "rpl/posix.h"
 
 static SymbolTable table;
 
@@ -12,6 +13,7 @@ static struct symbol_symbol createSymbol(enum symbol_type type)
 static void visitDeclFn(struct ast_fn fn)
 {
 	struct symbol_symbol symbol = createSymbol(symbol_function);
+	symbol.as.function.identifier = strdup(fn.identifier);
 	symbolTable_add(table, fn.identifier, symbol);
 }
 
