@@ -4,9 +4,33 @@
 
 static void displayType(struct symbol_type *type);
 
+static void displayNamespace(struct symbol_namespace *s)
+{
+	int i;
+
+	for (i = 0; i < s->segmentc; i++) {
+		printf("%s", s->segmentv[i]);
+		if (i < s->segmentc - 1) printf("::");
+	}
+}
+
+static void displayNameUnqual(struct symbol_nameUnqual u)
+{
+	printf("%s", u.identifier);
+}
+
+static void displayNameQual(struct symbol_nameQual q)
+{
+	displayNamespace(q.namespace);
+	printf(":%s", q.identifier);
+}
+
 static void displayName(struct symbol_name *name)
 {
-	printf("%%NAME%%");
+	switch (name->type) {
+	case symbol_nameUnqual: displayNameUnqual(name->as.unqual); break;
+	case symbol_nameQual: displayNameQual(name->as.qual); break;
+	}
 }
 
 static void displayTypeStruct(struct symbol_typeStruct struct_)

@@ -13,6 +13,27 @@ static char *ownString(char *string)
 	return strcpy(arena_allocate(arena, strlen(string) + 1), string);
 }
 
+static char **ownString_array(char **src, int count, int *out)
+{
+	int i;
+
+	char **dest = arena_allocate(arena, sizeof(*dest) * count);
+	*out = count;
+
+	for (i = 0; i < count; i++) {
+		dest[i] = ownString(src[i]);
+	}
+
+	return dest;
+}
+
+static struct symbol_name *createName(enum symbol_nameType type)
+{
+	struct symbol_name *name = arena_allocate(arena, sizeof(*name));
+	name->type = type;
+	return name;
+}
+
 static struct symbol_type *createType(enum symbol_typeType type)
 {
 	struct symbol_type *t = arena_allocate(arena, sizeof(*t));
@@ -20,10 +41,38 @@ static struct symbol_type *createType(enum symbol_typeType type)
 	return t;
 }
 
+static struct symbol_namespace *tfmNamespace(struct ast_namespace *namespace)
+{
+	struct symbol_namespace *s = arena_allocate(arena, sizeof(*s));
+	s->segmentv = ownString_array(
+		namespace->segmentv, namespace->segmentc,
+		&s->segmentc
+	);
+	return s;
+}
+
+static struct symbol_name *tfmNameUnqual(struct ast_nameUnqual unqual)
+{
+	struct symbol_name *name = createName(symbol_nameUnqual);
+	name->as.unqual.identifier = ownString(unqual.identifier);
+	return name;
+}
+
+static struct symbol_name *tfmNameQual(struct ast_nameQual qual)
+{
+	struct symbol_name *name = createName(symbol_nameQual);
+	name->as.qual.namespace = tfmNamespace(qual.namespace);
+	name->as.qual.identifier = ownString(qual.identifier);
+	return name;
+}
+
 static struct symbol_name *tfmName(struct ast_name *name)
 {
-	struct symbol_name *n = arena_allocate(arena, sizeof(*n));
-	return n;
+	switch (name->type) {
+	case ast_nameUnqual: return tfmNameUnqual(name->as.unqual);
+	case ast_nameQual: return tfmNameQual(name->as.qual);
+	}
+	abort();
 }
 
 static struct symbol_type **tfmType_array(

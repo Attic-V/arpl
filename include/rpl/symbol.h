@@ -1,8 +1,31 @@
 #ifndef rpl_SYMBOL_H
 #define rpl_SYMBOL_H
 
+struct symbol_namespace {
+	char **segmentv;
+	int segmentc;
+};
+
+struct symbol_nameUnqual {
+	char *identifier;
+};
+
+struct symbol_nameQual {
+	struct symbol_namespace *namespace;
+	char *identifier;
+};
+
+enum symbol_nameType {
+	symbol_nameUnqual,
+	symbol_nameQual
+};
+
 struct symbol_name {
-	char _;
+	enum symbol_nameType type;
+	struct {
+		struct symbol_nameUnqual unqual;
+		struct symbol_nameQual qual;
+	} as;
 };
 
 struct symbol_typeStruct {
