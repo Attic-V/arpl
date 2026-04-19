@@ -10,6 +10,7 @@ executable(
 	'src/pass/verify_file_location.c',
 	'src/path.c',
 	'src/scanner.c',
+	'src/symbol.c',
 	'src/symbol_table.c',
 	'src/vector_builder.c',
 	include_directories: include_directories('include'),

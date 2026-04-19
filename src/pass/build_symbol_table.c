@@ -2,24 +2,35 @@
 
 static SymbolTable table;
 
+static struct symbol_symbol createSymbol(enum symbol_type type)
+{
+	struct symbol_symbol symbol;
+	symbol.type = type;
+	return symbol;
+}
+
 static void visitDeclFn(struct ast_fn fn)
 {
-	symbolTable_add(table, fn.identifier);
+	struct symbol_symbol symbol = createSymbol(symbol_function);
+	symbolTable_add(table, fn.identifier, symbol);
 }
 
 static void visitDeclStruct(struct ast_declarationStruct struct_)
 {
-	symbolTable_add(table, struct_.identifier);
+	struct symbol_symbol symbol = createSymbol(symbol_struct);
+	symbolTable_add(table, struct_.identifier, symbol);
 }
 
 static void visitDeclRecord(struct ast_declarationRecord record_)
 {
-	symbolTable_add(table, record_.identifier);
+	struct symbol_symbol symbol = createSymbol(symbol_record);
+	symbolTable_add(table, record_.identifier, symbol);
 }
 
 static void visitDeclEnum(struct ast_declarationEnum enum_)
 {
-	symbolTable_add(table, enum_.identifier);
+	struct symbol_symbol symbol = createSymbol(symbol_enum);
+	symbolTable_add(table, enum_.identifier, symbol);
 }
 
 static void visitDecl(struct ast_declaration *decl)

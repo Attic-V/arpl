@@ -1,12 +1,18 @@
 #ifndef rpl_SYMBOL_TABLE_H
 #define rpl_SYMBOL_TABLE_H
 
+#include "rpl/symbol.h"
+
 typedef struct symbolTable *SymbolTable;
 
 SymbolTable symbolTable_create(void);
 void symbolTable_destroy(SymbolTable table);
 
-void symbolTable_add(SymbolTable table, char *identifier);
+void symbolTable_add(
+	SymbolTable table,
+	char *key,
+	struct symbol_symbol symbol
+);
 
 void symbolTable_display(SymbolTable table);
 
