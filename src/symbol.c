@@ -2,9 +2,23 @@
 
 #include "rpl/symbol.h"
 
+static void displayLocal(struct symbol_local *local)
+{
+	printf("%s", local->identifier);
+}
+
 static void displayFunction(struct symbol_function function)
 {
-	printf("fn %s\n", function.identifier);
+	int i;
+
+	printf("fn %s", function.identifier);
+
+	printf("(");
+	for (i = 0; i < function.paramc; i++) {
+		displayLocal(function.paramv[i]);
+		if (i < function.paramc - 1) printf(", ");
+	}
+	printf(")\n");
 }
 
 void symbol_display(struct symbol_symbol *symbol)
