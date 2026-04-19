@@ -197,6 +197,11 @@ static void visitDeclFn(struct ast_fn fn)
 		fn.gparams, fn.gparamc,
 		&symbol->as.function.gparamc
 	);
+	symbol->as.function.returnType = tfmType(fn.returnType);
+	symbol->as.function.localv = tfmLocal_array(
+		fn.locals, fn.localc,
+		&symbol->as.function.localc
+	);
 
 	symbolTable_add(table, fn.identifier, symbol);
 }

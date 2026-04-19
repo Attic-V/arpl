@@ -90,6 +90,11 @@ struct symbol_function {
 
 	char **gparamv;
 	int gparamc;
+
+	struct symbol_type *returnType;
+
+	struct symbol_local **localv;
+	int localc;
 };
 
 enum symbol_symbolType {
