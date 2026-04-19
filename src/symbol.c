@@ -2,9 +2,15 @@
 
 #include "rpl/symbol.h"
 
+static void displayType(struct symbol_type *type)
+{
+	printf("%%TYPE%%");
+}
+
 static void displayLocal(struct symbol_local *local)
 {
-	printf("%s", local->identifier);
+	printf("%s ", local->identifier);
+	displayType(local->type);
 }
 
 static void displayFunction(struct symbol_function function)

@@ -1,8 +1,13 @@
 #ifndef rpl_SYMBOL_H
 #define rpl_SYMBOL_H
 
+struct symbol_type {
+	char _;
+};
+
 struct symbol_local {
 	char *identifier;
+	struct symbol_type *type;
 };
 
 struct symbol_function {

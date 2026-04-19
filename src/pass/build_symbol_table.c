@@ -10,6 +10,18 @@ static char *ownString(char *string)
 	return strcpy(arena_allocate(arena, strlen(string) + 1), string);
 }
 
+static struct symbol_type *createType(void)
+{
+	struct symbol_type *type = arena_allocate(arena, sizeof(*type));
+	return type;
+}
+
+static struct symbol_type *tfmType(struct ast_type *type)
+{
+	struct symbol_type *t = createType();
+	return t;
+}
+
 static struct symbol_symbol *createSymbol(enum symbol_symbolType type)
 {
 	struct symbol_symbol *symbol = arena_allocate(arena, sizeof(*symbol));
@@ -17,10 +29,14 @@ static struct symbol_symbol *createSymbol(enum symbol_symbolType type)
 	return symbol;
 }
 
-static struct symbol_local *createLocal(char *identifier)
+static struct symbol_local *createLocal(
+	char *identifier,
+	struct ast_type *type
+)
 {
 	struct symbol_local *local = arena_allocate(arena, sizeof(*local));
 	local->identifier = ownString(identifier);
+	local->type = tfmType(type);
 	return local;
 }
 
@@ -38,7 +54,8 @@ static void visitDeclFn(struct ast_fn fn)
 
 	for (i = 0; i < fn.paramc; i++) {
 		symbol->as.function.paramv[i] = createLocal(
-			fn.params[i]->identifier
+			fn.params[i]->identifier,
+			fn.params[i]->type
 		);
 	}
 
