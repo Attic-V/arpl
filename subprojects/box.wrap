@@ -1,0 +1,4 @@
+[wrap-git]
+directory = box
+url = https://github.com/Attic-V/box.git
+revision = acbe0e5a582ee54c416ed390775920a1c0e6d112

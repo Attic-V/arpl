@@ -2,7 +2,8 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "rpl/box.h"
+#include <box/box.h>
+
 #include "rpl/symbol_table.h"
 
 struct entry {

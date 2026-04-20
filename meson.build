@@ -3,7 +3,6 @@ project('rpl', 'c', default_options: [ 'c_std=c89', 'werror=true' ])
 executable(
 	meson.project_name(),
 	'src/ast.c',
-	'src/box.c',
 	'src/file.c',
 	'src/main.c',
 	'src/parser.c',
@@ -16,5 +15,8 @@ executable(
 	'src/vector_builder.c',
 	include_directories: include_directories('include'),
 	c_args: [ '-pedantic-errors' ],
-	dependencies: [ dependency('arena') ],
+	dependencies: [
+		dependency('arena'),
+		dependency('box'),
+	],
 )
