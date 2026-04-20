@@ -3,6 +3,7 @@ project('rpl', 'c', default_options: [ 'c_std=c89', 'werror=true' ])
 executable(
 	meson.project_name(),
 	'src/ast.c',
+	'src/box.c',
 	'src/file.c',
 	'src/main.c',
 	'src/parser.c',

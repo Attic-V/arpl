@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "rpl/box.h"
 #include "rpl/symbol_table.h"
 
 struct entry {
@@ -123,7 +124,9 @@ void symbolTable_display(SymbolTable table)
 		struct entry *e;
 
 		for (e = table->entries[i]; e != NULL; e = e->next) {
+			box_begin();
 			symbol_display(e->symbol);
+			box_end();
 		}
 	}
 }
