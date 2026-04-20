@@ -120,12 +120,10 @@ void symbolTable_display(SymbolTable table)
 	int i;
 
 	for (i = 0; i < table->cap; i++) {
-		struct entry *e = table->entries[i];
-		if (e == NULL) continue;
+		struct entry *e;
 
-		while (e != NULL) {
+		for (e = table->entries[i]; e != NULL; e = e->next) {
 			symbol_display(e->symbol);
-			e = e->next;
 		}
 	}
 }
