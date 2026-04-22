@@ -6,9 +6,18 @@
 
 #include "rpl/symbol_table.h"
 
+struct symbol {
+	enum symbolType {
+		symbol_function
+	} type;
+	union {
+		struct symbol_function function;
+	} as;
+};
+
 struct entry {
 	char *key;
-	struct symbol_symbol *symbol;
+	struct symbol symbol;
 	struct entry *next;
 };
 
@@ -84,11 +93,7 @@ static void grow(SymbolTable table)
 	free(oldEntries);
 }
 
-void symbolTable_add(
-	SymbolTable table,
-	char *key,
-	struct symbol_symbol *symbol
-)
+static void add(SymbolTable table, char *key, struct symbol symbol)
 {
 	unsigned long h;
 	struct entry *e;
@@ -117,6 +122,31 @@ void symbolTable_add(
 	table->count++;
 }
 
+void symbolTable_addFunction(
+	SymbolTable table,
+	char *key, struct symbol_function symbol
+)
+{
+	struct symbol s;
+	s.type = symbol_function;
+	s.as.function = symbol;
+	add(table, key, s);
+}
+
+static void displaySymbol (struct symbol symbol)
+{
+	switch (symbol.type) {
+	case symbol_function: symbol_displayFunction(symbol.as.function); break;
+	}
+}
+
+static void displayEntry (struct entry *entry)
+{
+	box_begin();
+	displaySymbol(entry->symbol);
+	box_end();
+}
+
 void symbolTable_display(SymbolTable table)
 {
 	int i;
@@ -125,9 +155,7 @@ void symbolTable_display(SymbolTable table)
 		struct entry *e;
 
 		for (e = table->entries[i]; e != NULL; e = e->next) {
-			box_begin();
-			symbol_display(e->symbol);
-			box_end();
+			displayEntry(table->entries[i]);
 		}
 	}
 }

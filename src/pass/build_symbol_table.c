@@ -151,13 +151,6 @@ static struct symbol_type *tfmType(struct ast_type *type)
 	abort();
 }
 
-static struct symbol_symbol *createSymbol(enum symbol_symbolType type)
-{
-	struct symbol_symbol *symbol = arena_allocate(arena, sizeof(*symbol));
-	symbol->type = type;
-	return symbol;
-}
-
 static struct symbol_local *tfmLocal(struct ast_local *local)
 {
 	struct symbol_local *l = arena_allocate(arena, sizeof(*l));
@@ -186,43 +179,34 @@ static struct symbol_local **tfmLocal_array(
 
 static void visitDeclFn(struct ast_fn fn)
 {
-	struct symbol_symbol *symbol = createSymbol(symbol_function);
+	struct symbol_function symbol;
 
-	symbol->as.function.identifier = ownString(fn.identifier);
-	symbol->as.function.paramv = tfmLocal_array(
+	symbol.identifier = ownString(fn.identifier);
+	symbol.paramv = tfmLocal_array(
 		fn.params, fn.paramc,
-		&symbol->as.function.paramc
+		&symbol.paramc
 	);
-	symbol->as.function.gparamv = ownString_array(
+	symbol.gparamv = ownString_array(
 		fn.gparams, fn.gparamc,
-		&symbol->as.function.gparamc
+		&symbol.gparamc
 	);
-	symbol->as.function.returnType = tfmType(fn.returnType);
-	symbol->as.function.localv = tfmLocal_array(
+	symbol.returnType = tfmType(fn.returnType);
+	symbol.localv = tfmLocal_array(
 		fn.locals, fn.localc,
-		&symbol->as.function.localc
+		&symbol.localc
 	);
 
-	symbolTable_add(table, fn.identifier, symbol);
+	symbolTable_addFunction(table, fn.identifier, symbol);
 }
 
 static void visitDeclStruct(struct ast_declarationStruct struct_)
-{
-	struct symbol_symbol *symbol = createSymbol(symbol_struct);
-	symbolTable_add(table, struct_.identifier, symbol);
-}
+{ }
 
 static void visitDeclRecord(struct ast_declarationRecord record_)
-{
-	struct symbol_symbol *symbol = createSymbol(symbol_record);
-	symbolTable_add(table, record_.identifier, symbol);
-}
+{ }
 
 static void visitDeclEnum(struct ast_declarationEnum enum_)
-{
-	struct symbol_symbol *symbol = createSymbol(symbol_enum);
-	symbolTable_add(table, enum_.identifier, symbol);
-}
+{ }
 
 static void visitDecl(struct ast_declaration *decl)
 {

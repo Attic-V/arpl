@@ -8,10 +8,9 @@ typedef struct symbolTable *SymbolTable;
 SymbolTable symbolTable_create(void);
 void symbolTable_destroy(SymbolTable table);
 
-void symbolTable_add(
+void symbolTable_addFunction(
 	SymbolTable table,
-	char *key,
-	struct symbol_symbol *symbol
+	char *key, struct symbol_function symbol
 );
 
 void symbolTable_display(SymbolTable table);

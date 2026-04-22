@@ -97,20 +97,6 @@ struct symbol_function {
 	int localc;
 };
 
-enum symbol_symbolType {
-	symbol_function,
-	symbol_struct,
-	symbol_record,
-	symbol_enum
-};
-
-struct symbol_symbol {
-	enum symbol_symbolType type;
-	union {
-		struct symbol_function function;
-	} as;
-};
-
-void symbol_display(struct symbol_symbol *symbol);
+void symbol_displayFunction(struct symbol_function symbol);
 
 #endif
