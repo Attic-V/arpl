@@ -1,3 +1,4 @@
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -180,6 +181,14 @@ static struct symbol_local **tfmLocal_array(
 static void visitDeclFn(struct ast_fn fn)
 {
 	struct symbol_function symbol;
+
+	if (symbolTable_containsFunction(table, fn.identifier)) {
+		fprintf(stderr,
+			"redeclaration of function '%s'\n",
+			fn.identifier
+		);
+		return;
+	}
 
 	symbol.identifier = ownString(fn.identifier);
 	symbol.paramv = tfmLocal_array(

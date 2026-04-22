@@ -122,6 +122,18 @@ static void add(SymbolTable table, char *key, struct symbol symbol)
 	table->count++;
 }
 
+static struct entry *get(SymbolTable table, char *key)
+{
+	unsigned long h = hash(key) % table->cap;
+	struct entry *e;
+
+	for (e = table->entries[h]; e != NULL; e = e->next) {
+		if (strcmp(e->key, key) == 0) return e;
+	}
+
+	return NULL;
+}
+
 void symbolTable_addFunction(
 	SymbolTable table,
 	char *key, struct symbol_function symbol
@@ -131,6 +143,12 @@ void symbolTable_addFunction(
 	s.type = symbol_function;
 	s.as.function = symbol;
 	add(table, key, s);
+}
+
+bool symbolTable_containsFunction(SymbolTable table, char *key)
+{
+	struct entry *entry = get(table, key);
+	return entry != NULL && entry->symbol.type == symbol_function;
 }
 
 static void displaySymbol (struct symbol symbol)
