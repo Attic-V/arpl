@@ -11,7 +11,7 @@ char *path_getAbsolute(char *path)
 
 char *path_removeExtension(char *path)
 {
-	char *new = strcpy(malloc(strlen(path)), path);
+	char *new = strdup(path);
 	char *end = new;
 
 	for (end = new + strlen(new); end > new; end--) {
