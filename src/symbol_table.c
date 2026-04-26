@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <arena/arena.h>
 #include <box/box.h>
 
 #include "rpl/posix.h"
@@ -15,6 +16,8 @@ struct entry {
 struct symbolTable {
 	struct entry *entries;
 	size_t count, capacity;
+
+	Arena keyArena;
 };
 
 static size_t hash(char *s)
@@ -35,16 +38,14 @@ SymbolTable symbolTable_create(void)
 	table->capacity = 8;
 	table->count = 0;
 	table->entries = calloc(table->capacity, sizeof(*table->entries));
+
+	table->keyArena = arena_create();
 	return table;
 }
 
 void symbolTable_destroy(SymbolTable table)
 {
-	size_t i;
-
-	for (i = 0; i < table->capacity; i++) {
-		free(table->entries[i].key);
-	}
+	arena_destroy(table->keyArena);
 
 	free(table->entries);
 	free(table);
@@ -99,13 +100,18 @@ static void resize(SymbolTable table)
 	free(oldEntries);
 }
 
+static char *allocateKey(SymbolTable table, char *key)
+{
+	return strcpy(arena_allocate(table->keyArena, strlen(key) + 1), key);
+}
+
 void symbolTable_add(SymbolTable table, char *key)
 {
 	if (table->count * 10 > table->capacity * 9) {
 		resize(table);
 	}
 
-	addOwnedKey(table, strdup(key));
+	addOwnedKey(table, allocateKey(table, key));
 }
 
 char *symbolTable_get(SymbolTable table, char *key)
