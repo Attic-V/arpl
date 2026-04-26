@@ -12,15 +12,12 @@ char *path_getAbsolute(char *path)
 char *path_removeExtension(char *path)
 {
 	char *new = strdup(path);
-	char *end = new;
 
-	for (end = new + strlen(new); end > new; end--) {
-		if (*end == '/') break;
+	char *s = strrchr(new, '/');
+	char *d = strrchr(new, '.');
 
-		if (*end == '.') {
-			*end = '\0';
-			break;
-		}
+	if (d != NULL && (s == NULL || d > s)) {
+		*d = '\0';
 	}
 
 	return new;
