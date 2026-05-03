@@ -2,17 +2,17 @@
 
 #include "rpl/pass.h"
 
-static SymbolTable table;
+static Symboltable table;
 
 static void visitDeclFunction(struct ast_fn function)
 {
-	if (symbolTable_contains(table, function.identifier)) {
+	if (symboltable_contains(table, function.identifier)) {
 		fprintf(
 			stderr, "redeclaration of function '%s'\n",
 			function.identifier
 		);
 	} else {
-		symbolTable_add(table, function.identifier);
+		symboltable_add(table, function.identifier);
 	}
 }
 
@@ -35,9 +35,9 @@ static void visitAst(struct ast_ast *ast)
 	}
 }
 
-SymbolTable pass_buildSymbolTable(struct ast_ast *ast)
+Symboltable pass_buildSymboltable(struct ast_ast *ast)
 {
-	table = symbolTable_create();
+	table = symboltable_create();
 
 	visitAst(ast);
 

@@ -9,7 +9,7 @@
 #include "rpl/parser.h"
 #include "rpl/pass.h"
 #include "rpl/scanner.h"
-#include "rpl/symbol_table.h"
+#include "rpl/symboltable.h"
 #include "rpl/token.h"
 
 struct cliArgs {
@@ -57,7 +57,7 @@ int main (int argc, char **argv)
 	struct token_token *tokens;
 	struct ast_ast *ast;
 
-	SymbolTable symbolTable;
+	Symboltable symboltable;
 
 	if (argc == 1) {
 		fprintf(stderr, "usage: %s <path> [-I <path>]*\n", argv[0]);
@@ -80,11 +80,11 @@ int main (int argc, char **argv)
 
 	ast_display(ast);
 	pass_verifyFileLocation(ast, args.path);
-	symbolTable = pass_buildSymbolTable(ast);
+	symboltable = pass_buildSymboltable(ast);
 	arena_destroy(astArena);
 
-	symbolTable_display(symbolTable);
-	symbolTable_destroy(symbolTable);
+	symboltable_display(symboltable);
+	symboltable_destroy(symboltable);
 
 	free(args.includev);
 

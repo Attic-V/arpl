@@ -6,14 +6,14 @@
 #include <box/box.h>
 
 #include "rpl/posix.h"
-#include "rpl/symbol_table.h"
+#include "rpl/symboltable.h"
 
 struct entry {
 	char *key;
 	size_t dist;
 };
 
-struct symbolTable {
+struct symboltable {
 	struct entry *entries;
 	size_t count, capacity;
 
@@ -32,9 +32,9 @@ static size_t hash(char *s)
 	return h;
 }
 
-SymbolTable symbolTable_create(void)
+Symboltable symboltable_create(void)
 {
-	SymbolTable table = malloc(sizeof(*table));
+	Symboltable table = malloc(sizeof(*table));
 	table->capacity = 8;
 	table->count = 0;
 	table->entries = calloc(table->capacity, sizeof(*table->entries));
@@ -43,7 +43,7 @@ SymbolTable symbolTable_create(void)
 	return table;
 }
 
-void symbolTable_destroy(SymbolTable table)
+void symboltable_destroy(Symboltable table)
 {
 	arena_destroy(table->keyArena);
 
@@ -51,7 +51,7 @@ void symbolTable_destroy(SymbolTable table)
 	free(table);
 }
 
-static void addOwnedKey(SymbolTable table, char *key)
+static void addOwnedKey(Symboltable table, char *key)
 {
 	size_t idx = hash(key) % table->capacity;
 	size_t dist = 0;
@@ -80,7 +80,7 @@ static void addOwnedKey(SymbolTable table, char *key)
 	}
 }
 
-static void resize(SymbolTable table)
+static void resize(Symboltable table)
 {
 	size_t i;
 
@@ -100,12 +100,12 @@ static void resize(SymbolTable table)
 	free(oldEntries);
 }
 
-static char *allocateKey(SymbolTable table, char *key)
+static char *allocateKey(Symboltable table, char *key)
 {
 	return strcpy(arena_allocate(table->keyArena, strlen(key) + 1), key);
 }
 
-void symbolTable_add(SymbolTable table, char *key)
+void symboltable_add(Symboltable table, char *key)
 {
 	if (table->count * 10 > table->capacity * 9) {
 		resize(table);
@@ -114,7 +114,7 @@ void symbolTable_add(SymbolTable table, char *key)
 	addOwnedKey(table, allocateKey(table, key));
 }
 
-char *symbolTable_get(SymbolTable table, char *key)
+char *symboltable_get(Symboltable table, char *key)
 {
 	size_t idx = hash(key) % table->capacity;
 	size_t dist = 0;
@@ -132,12 +132,12 @@ char *symbolTable_get(SymbolTable table, char *key)
 	}
 }
 
-bool symbolTable_contains(SymbolTable table, char *key)
+bool symboltable_contains(Symboltable table, char *key)
 {
-	return symbolTable_get(table, key) != NULL;
+	return symboltable_get(table, key) != NULL;
 }
 
-void symbolTable_display(SymbolTable table)
+void symboltable_display(Symboltable table)
 {
 	size_t i;
 
