@@ -4,6 +4,7 @@ executable(
 	meson.project_name(),
 	'src/ast.c',
 	'src/file.c',
+	'src/hashtable.c',
 	'src/main.c',
 	'src/parser.c',
 	'src/pass/build_symboltable.c',
