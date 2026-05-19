@@ -3,6 +3,5 @@
 ## build
 
 ```
-meson setup build
-meson compile -C build
+nix build
 ```

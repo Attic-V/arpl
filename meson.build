@@ -23,4 +23,5 @@ executable(
 		dependency('arena'),
 		dependency('box'),
 	],
+	install: true,
 )

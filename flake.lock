@@ -1,5 +1,45 @@
 {
   "nodes": {
+    "arena": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1779214946,
+        "narHash": "sha256-JgFPehcdq4+cw6KjF3PsFouHtEpd4nSpxi9i0yUQ8Yk=",
+        "owner": "attic-v",
+        "repo": "arena",
+        "rev": "20afd3238b1fd6e6897955ab638868a795db75f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "attic-v",
+        "repo": "arena",
+        "type": "github"
+      }
+    },
+    "box": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1779215261,
+        "narHash": "sha256-pXmq323ehYv0A/gfMHosA7MeiNwPLTe7uebYvo294nE=",
+        "owner": "attic-v",
+        "repo": "box",
+        "rev": "3d6f8d62c06f28d2e36ab442117c758421de9469",
+        "type": "github"
+      },
+      "original": {
+        "owner": "attic-v",
+        "repo": "box",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1778869304,
@@ -18,6 +58,8 @@
     },
     "root": {
       "inputs": {
+        "arena": "arena",
+        "box": "box",
         "nixpkgs": "nixpkgs"
       }
     }
