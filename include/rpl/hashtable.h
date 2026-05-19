@@ -5,7 +5,7 @@
 
 typedef struct hashtable *Hashtable;
 
-Hashtable hashtable_create(void);
+Hashtable hashtable_create(void (*fnDisplayEntry)(char *key));
 void hashtable_destroy(Hashtable table);
 
 void hashtable_add(Hashtable table, char *key);

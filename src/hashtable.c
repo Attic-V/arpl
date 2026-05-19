@@ -3,7 +3,6 @@
 #include <string.h>
 
 #include <arena/arena.h>
-#include <box/box.h>
 
 #include "rpl/posix.h"
 #include "rpl/hashtable.h"
@@ -18,6 +17,8 @@ struct hashtable {
 	size_t count, capacity;
 
 	Arena keyArena;
+
+	void (*displayEntry)(char *key);
 };
 
 static size_t hash(char *s)
@@ -32,7 +33,7 @@ static size_t hash(char *s)
 	return h;
 }
 
-Hashtable hashtable_create(void)
+Hashtable hashtable_create(void (*fnDisplayEntry)(char *key))
 {
 	Hashtable table = malloc(sizeof(*table));
 	table->capacity = 8;
@@ -40,6 +41,8 @@ Hashtable hashtable_create(void)
 	table->entries = calloc(table->capacity, sizeof(*table->entries));
 
 	table->keyArena = arena_create();
+
+	table->displayEntry = fnDisplayEntry;
 	return table;
 }
 
@@ -142,10 +145,10 @@ void hashtable_display(Hashtable table)
 	size_t i;
 
 	for (i = 0; i < table->capacity; i++) {
-		if (table->entries[i].key == NULL) continue;
+		char *key = table->entries[i].key;
 
-		box_begin();
-		puts(table->entries[i].key);
-		box_end();
+		if (key == NULL) continue;
+
+		table->displayEntry(key);
 	}
 }

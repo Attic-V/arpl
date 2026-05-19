@@ -1,4 +1,7 @@
+#include <stdio.h>
 #include <stdlib.h>
+
+#include <box/box.h>
 
 #include "rpl/hashtable.h"
 #include "rpl/symboltable.h"
@@ -7,10 +10,17 @@ struct symboltable {
 	Hashtable hashtable;
 };
 
+static void displayEntry(char *key)
+{
+	box_begin();
+	puts(key);
+	box_end();
+}
+
 Symboltable symboltable_create(void)
 {
 	Symboltable table = malloc(sizeof(*table));
-	table->hashtable = hashtable_create();
+	table->hashtable = hashtable_create(displayEntry);
 	return table;
 }
 
