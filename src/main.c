@@ -30,8 +30,8 @@ int main (int argc, char **argv)
 
 	mem_free();
 
-	system("nasm -felf64 out.s -oout.o");
-	system("ld out.o -oout");
+	(void)!system("nasm -felf64 out.s -oout.o");
+	(void)!system("ld out.o -oout");
 
 	return 0;
 }
