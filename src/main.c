@@ -1,92 +1,37 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-#include <arena/arena.h>
-
-#include "rpl/ast.h"
-#include "rpl/file.h"
-#include "rpl/parser.h"
-#include "rpl/pass.h"
-#include "rpl/scanner.h"
-#include "rpl/symboltable.h"
-#include "rpl/token.h"
-
-struct cliArgs {
-	char *path;
-
-	char **includev;
-	int includec;
-};
-
-static struct cliArgs parseCliArgs(int argc, char **argv)
-{
-	int i;
-	int capacity = 1;
-
-	struct cliArgs args;
-	args.path = NULL;
-	args.includev = malloc(sizeof(*args.includev) * capacity);
-	args.includec = 0;
-
-	for (i = 1; i < argc; i++) {
-		if (strcmp(argv[i], "-I") == 0) {
-			if (args.includec == capacity) {
-				args.includev = realloc(
-					args.includev,
-					sizeof(*args.includev) * (capacity *= 2)
-				);
-			}
-			args.includev[args.includec++] = argv[++i];
-			continue;
-		}
-
-		args.path = argv[i];
-	}
-
-	return args;
-}
+#include "ast.h"
+#include "data.h"
+#include "file.h"
+#include "ir_gen.h"
+#include "memory.h"
+#include "parser.h"
+#include "scanner.h"
+#include "semantic.h"
+#include "token.h"
+#include "x86_gen.h"
 
 int main (int argc, char **argv)
 {
-	struct cliArgs args;
-
-	Arena astArena;
-
-	char *source;
-	struct token_token *tokens;
-	struct ast_ast *ast;
-
-	Symboltable symboltable;
-
-	if (argc == 1) {
-		fprintf(stderr, "usage: %s <path> [-I <path>]*\n", argv[0]);
+	if (argc != 2) {
+		printf("usage: %s <path>\n", argv[0]);
 		return 1;
 	}
 
-	args = parseCliArgs(argc, argv);
-	if (args.path == NULL) {
-		fprintf(stderr, "missing path argument\n");
-		return 1;
-	}
+	char *path = argv[1];
 
-	astArena = arena_create();
+	char *source = readFile(path);
+	Token *tokens = scan(source);
+	Ast *ast = parse(tokens);
+	analyze(ast);
+	Ir *ir = gen_ir(ast);
+	gen_x86(ir);
 
-	source = file_getContents(args.path);
-	tokens = scanner_scan(source);
-	ast = parser_parse(tokens, astArena);
-	free(source);
-	free(tokens);
+	mem_free();
 
-	ast_display(ast);
-	pass_verifyFileLocation(ast, args.path);
-	symboltable = pass_buildSymboltable(ast);
-	arena_destroy(astArena);
-
-	symboltable_display(symboltable);
-	symboltable_destroy(symboltable);
-
-	free(args.includev);
+	system("nasm -felf64 out.s -oout.o");
+	system("ld out.o -oout");
 
 	return 0;
 }

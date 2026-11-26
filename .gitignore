@@ -1,3 +1,7 @@
-result
+build/
 
-*.rpl
+*.arpl
+
+out
+out.o
+out.s

@@ -1,36 +1,37 @@
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
-#include "rpl/file.h"
+#include "file.h"
+#include "memory.h"
 
-char *file_getContents (char *path)
+char *readFile (char *path)
 {
-	FILE *file;
-	char *buf;
-	size_t len, transferred;
-
-	file = fopen(path, "r");
+	FILE *file = fopen(path, "rb");
 	if (file == NULL) {
-		fprintf(stderr, "failed to open file: %s\n", strerror(errno));
+		fprintf(stderr, "could not open file\n");
 		exit(1);
 	}
 
 	fseek(file, 0L, SEEK_END);
-	len = ftell(file);
+	size_t size = ftell(file);
 	rewind(file);
 
-	buf = malloc(len + 1);
-
-	transferred = fread(buf, sizeof(*buf), len, file);
-	if (transferred < len) {
-		fprintf(stderr, "failed to read file\n");
+	char *buffer = (char *)mem_alloc(size + 1);
+	if (buffer == NULL) {
+		fprintf(stderr, "memory allocation failed\n");
+		fclose(file);
 		exit(1);
 	}
 
-	buf[transferred] = '\0';
+	size_t bytesRead = fread(buffer, sizeof(char), size, file);
+	if (bytesRead < size) {
+		fprintf(stderr, "could not read file\n");
+		fclose(file);
+		exit(1);
+	}
+
+	buffer[bytesRead] = '\0';
 
 	fclose(file);
-	return buf;
+	return buffer;
 }

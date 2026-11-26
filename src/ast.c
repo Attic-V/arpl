@@ -1,528 +1,512 @@
-#include <stdio.h>
+#include "ast.h"
+#include "linked_list.h"
+#include "memory.h"
 
-#include "rpl/ast.h"
+static AstDeclaration *ast_initDeclaration (AstDeclarationType type);
+static AstStatement *ast_initStatement (AstStatementType type);
+static AstExpression *ast_initExpression (AstExpressionType type);
 
-static void displayType (struct ast_type *type);
-static void displayExpression (struct ast_expression *expression);
-static void displayStatement (struct ast_statement *statement);
+static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters);
+static AstDeclarationStructD *astDeclaration_initStructD (Token keyword, Token identifier, AstParameter *members);
 
-static int depth;
+static AstStatementBlock *astStatement_initBlock (AstStatement *children);
+static AstStatementBreakL *astStatement_initBreakL (Token keyword);
+static AstStatementCaseL *astStatement_initCaseL (AstExpression *e, AstStatement *body, Token keyword);
+static AstStatementContinueL *astStatement_initContinueL (Token keyword);
+static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpression *condition, Token operator);
+static AstStatementExpr *astStatement_initExpr (AstExpression *expression);
+static AstStatementForI *astStatement_initForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword);
+static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword);
+static AstStatementInit *astStatement_initInit (Token identifier, DataType *type, AstExpression *expression, Token operator);
+static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpression *expression);
+static AstStatementSwitchC *astStatement_initSwitchC (AstExpression *e, AstStatement *body);
+static AstStatementVar *astStatement_initVar (Token identifier, DataType *type);
+static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, Token keyword);
 
-static void indent (void)
+static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op, Token mToken);
+static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, Token operator);
+static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, Token operator);
+static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments);
+static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operator, DataType *to);
+static AstExpressionBoolean *astExpression_initBoolean (bool value);
+static AstExpressionNumber *astExpression_initNumber (Token value);
+static AstExpressionPostfix *astExpression_initPostfix (Token operator, AstExpression *e);
+static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpression *e);
+static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator);
+static AstExpressionVar *astExpression_initVar (Token identifier);
+
+Ast *ast_init (AstRoot *root)
 {
-	int i;
-	for (i = 0; i < depth; i++) printf("\t");
+	Ast *ast = mem_alloc(sizeof(*ast));
+	ast->root = root;
+	return ast;
 }
 
-static void displayNamespace (struct ast_namespace *namespace)
+AstRoot *ast_initRoot (AstDeclaration *declarations)
 {
-	int i;
+	AstRoot *root = mem_alloc(sizeof(*root));
+	root->declarations = declarations;
+	return root;
+}
 
-	for (i = 0; i < namespace->segmentc; i++) {
-		printf("%s", namespace->segmentv[i]);
-		if (i < namespace->segmentc - 1) printf("::");
+AstDeclaration *ast_initDeclaration (AstDeclarationType type)
+{
+	AstDeclaration *d = mem_alloc(sizeof(*d));
+	d->type = type;
+	dll_init(d);
+	return d;
+}
+
+AstStatement *ast_initStatement (AstStatementType type)
+{
+	AstStatement *s = mem_alloc(sizeof(*s));
+	s->type = type;
+	dll_init(s);
+	return s;
+}
+
+AstExpression *ast_initExpression (AstExpressionType type)
+{
+	AstExpression *e = mem_alloc(sizeof(*e));
+	e->type = type;
+	e->dataType = mem_alloc(sizeof(*e->dataType));
+	e->modifiable = false;
+	return e;
+}
+
+AstDeclaration *ast_initDeclarationFunction (Token keyword, Token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters)
+{
+	AstDeclaration *declaration = ast_initDeclaration(AstDeclaration_Function);
+	declaration->as.function = astDeclaration_initFunction(keyword, identifier, body, returnType, parameters);
+	return declaration;
+}
+
+AstDeclaration *ast_initDeclarationStructD (Token keyword, Token identifier, AstParameter *members)
+{
+	AstDeclaration *declaration = ast_initDeclaration(AstDeclaration_StructD);
+	declaration->as.structD = astDeclaration_initStructD(keyword, identifier, members);
+	return declaration;
+}
+
+AstStatement *ast_initStatementBlock (AstStatement *children)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_Block);
+	statement->as.block = astStatement_initBlock(children);
+	return statement;
+}
+
+AstStatement *ast_initStatementBreakL (Token keyword)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_BreakL);
+	statement->as.breakL = astStatement_initBreakL(keyword);
+	return statement;
+}
+
+AstStatement *ast_initStatementCaseL (AstExpression *e, AstStatement *body, Token keyword)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_CaseL);
+	statement->as.caseL = astStatement_initCaseL(e, body, keyword);
+	return statement;
+}
+
+AstStatement *ast_initStatementContinueL (Token keyword)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_ContinueL);
+	statement->as.continueL = astStatement_initContinueL(keyword);
+	return statement;
+}
+
+AstStatement *ast_initStatementDoWhile (AstStatement *a, AstExpression *condition, Token keyword)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_DoWhile);
+	statement->as.doWhile = astStatement_initDoWhile(a, condition, keyword);
+	return statement;
+}
+
+AstStatement *ast_initStatementExpr (AstExpression *expression)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_Expr);
+	statement->as.expr = astStatement_initExpr(expression);
+	return statement;
+}
+
+AstStatement *ast_initStatementForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_ForI);
+	statement->as.forI = astStatement_initForI(init, condition, update, body, keyword);
+	return statement;
+}
+
+AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_IfE);
+	statement->as.ifE = astStatement_initIfE(condition, a, b, keyword);
+	return statement;
+}
+
+AstStatement *ast_initStatementInit (Token identifier, DataType *type, AstExpression *expression, Token operator)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_Init);
+	statement->as.init = astStatement_initInit(identifier, type, expression, operator);
+	return statement;
+}
+
+AstStatement *ast_initStatementReturnE (Token keyword, AstExpression *expression)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_ReturnE);
+	statement->as.returnE = astStatement_initReturnE(keyword, expression);
+	return statement;
+}
+
+AstStatement *ast_initStatementSwitchC (AstExpression *e, AstStatement *body)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_SwitchC);
+	statement->as.switchC = astStatement_initSwitchC(e, body);
+	return statement;
+}
+
+AstStatement *ast_initStatementVar (Token identifier, DataType *type)
+{
+	AstStatement *statement = ast_initStatement(AstStatement_Var);
+	statement->as.var = astStatement_initVar(identifier, type);
+	return statement;
+}
+
+AstStatement *ast_initStatementWhileC (AstExpression *condition, AstStatement *a, Token keyword)
+{
+	AstStatement *statement = mem_alloc(sizeof(*statement));
+	statement->type = AstStatement_WhileC;
+	statement->as.whileC = astStatement_initWhileC(condition, a, keyword);
+	return statement;
+}
+
+AstExpression *ast_initExpressionAccess (AstExpression *e, Token op, Token mToken)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Access);
+	expression->as.access = astExpression_initAccess(e, op, mToken);
+	return expression;
+}
+
+AstExpression *ast_initExpressionAssign (AstExpression *a, AstExpression *b, Token operator)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Assign);
+	expression->as.assign = astExpression_initAssign(a, b, operator);
+	return expression;
+}
+
+AstExpression *ast_initExpressionBinary (AstExpression *a, AstExpression *b, Token operator)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Binary);
+	expression->as.binary = astExpression_initBinary(a, b, operator);
+	return expression;
+}
+
+AstExpression *ast_initExpressionBoolean (bool value)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Boolean);
+	expression->as.boolean = astExpression_initBoolean(value);
+	return expression;
+}
+
+AstExpression *ast_initExpressionCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Call);
+	expression->as.call = astExpression_initCall(e, lparen, rparen, arguments);
+	return expression;
+}
+
+AstExpression *ast_initExpressionCast (AstExpression *e, Token operator, DataType *to)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Cast);
+	expression->as.cast = astExpression_initCast(e, operator, to);
+	return expression;
+}
+
+AstExpression *ast_initExpressionNumber (Token value)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Number);
+	expression->as.number = astExpression_initNumber(value);
+	return expression;
+}
+
+AstExpression *ast_initExpressionPostfix (Token operator, AstExpression *e)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Postfix);
+	expression->as.postfix = astExpression_initPostfix(operator, e);
+	return expression;
+}
+
+AstExpression *ast_initExpressionPrefix (Token operator, AstExpression *e)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Prefix);
+	expression->as.prefix = astExpression_initPrefix(operator, e);
+	return expression;
+}
+
+AstExpression *ast_initExpressionTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Ternary);
+	expression->as.ternary = astExpression_initTernary(condition, a, b, operator);
+	return expression;
+}
+
+AstExpression *ast_initExpressionVar (Token identifier)
+{
+	AstExpression *expression = ast_initExpression(AstExpression_Var);
+	expression->as.var = astExpression_initVar(identifier);
+	return expression;
+}
+
+AstArgument *ast_initArgument (AstExpression *expression)
+{
+	AstArgument *argument = mem_alloc(sizeof(*argument));
+	argument->expression = expression;
+	dll_init(argument);
+	return argument;
+}
+
+AstParameter *ast_initParameter (Token identifier, DataType *type)
+{
+	AstParameter *parameter = mem_alloc(sizeof(*parameter));
+	parameter->identifier = identifier;
+	parameter->type = type;
+	dll_init(parameter);
+	return parameter;
+}
+
+static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters)
+{
+	AstDeclarationFunction *function = mem_alloc(sizeof(*function));
+	function->keyword = keyword;
+	function->identifier = identifier;
+	function->body = body;
+	DataType *params = NULL;
+	for (AstParameter *parameter = parameters; parameter != NULL; parameter = parameter->next) {
+		dll_shove(params, parameter->type);
 	}
+	dll_rewind(params);
+	function->dataType = dataType_initFunction(returnType, params);
+	function->parameters = parameters;
+	return function;
 }
 
-static void displayNameUnqual(struct ast_nameUnqual unqual)
+static AstDeclarationStructD *astDeclaration_initStructD (Token keyword, Token identifier, AstParameter *members)
 {
-	printf("%s", unqual.identifier);
-}
-
-static void displayNameQual(struct ast_nameQual qual)
-{
-	displayNamespace(qual.namespace);
-	printf(":%s", qual.identifier);
-}
-
-static void displayName(struct ast_name *name)
-{
-	switch (name->type) {
-	case ast_nameUnqual: displayNameUnqual(name->as.unqual); break;
-	case ast_nameQual: displayNameQual(name->as.qual); break;
+	int idx = 0;
+	AstDeclarationStructD *structD = mem_alloc(sizeof(*structD));
+	structD->keyword = keyword;
+	structD->identifier = identifier;
+	structD->members = members;
+	DataTypeMember *mems = NULL;
+	for (AstParameter *member = members; member != NULL; member = member->next) {
+		DataTypeMember *m = dataType_initMember(member->identifier, member->type, idx);
+		idx += dataType_getSize(member->type);
+		dll_shove(mems, m);
 	}
+	dll_rewind(mems);
+	structD->dataType = dataType_initStruct(identifier, mems);
+	return structD;
 }
 
-static void displayTypeStruct (struct ast_typeStruct struct_)
+static AstStatementBlock *astStatement_initBlock (AstStatement *children)
 {
-	int i;
-
-	printf("struct ");
-	displayName(struct_.name);
-
-	printf("<");
-	for (i = 0; i < struct_.gparamc; i++) {
-		displayType(struct_.gparams[i]);
-		if (i < struct_.gparamc - 1) printf(", ");
-	}
-	printf(">");
+	AstStatementBlock *block = mem_alloc(sizeof(*block));
+	block->children = children;
+	return block;
 }
 
-static void displayTypeRecord (struct ast_typeRecord record)
+static AstStatementBreakL *astStatement_initBreakL (Token keyword)
 {
-	int i;
-
-	printf("record ");
-	displayName(record.name);
-
-	printf("<");
-	for (i = 0; i < record.gparamc; i++) {
-		displayType(record.gparams[i]);
-		if (i < record.gparamc - 1) printf(", ");
-	}
-	printf(">");
+	AstStatementBreakL *breakL = mem_alloc(sizeof(*breakL));
+	breakL->keyword = keyword;
+	return breakL;
 }
 
-static void displayTypePointer (struct ast_typePointer pointer)
+static AstStatementCaseL *astStatement_initCaseL (AstExpression *e, AstStatement *body, Token keyword)
 {
-	printf("*");
-	displayType(pointer.pointee);
+	AstStatementCaseL *caseL = mem_alloc(sizeof(*caseL));
+	caseL->e = e;
+	caseL->body = body;
+	caseL->keyword = keyword;
+	return caseL;
 }
 
-static void displayTypeParam (struct ast_typeParam param)
+static AstStatementContinueL *astStatement_initContinueL (Token keyword)
 {
-	printf("%s", param.identifier);
+	AstStatementContinueL *continueL = mem_alloc(sizeof(*continueL));
+	continueL->keyword = keyword;
+	return continueL;
 }
 
-static void displayTypeEnum (struct ast_typeEnum enum_)
+static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpression *condition, Token keyword)
 {
-	printf("enum ");
-	displayName(enum_.name);
+	AstStatementDoWhile *doWhile = mem_alloc(sizeof(*doWhile));
+	doWhile->a = a;
+	doWhile->condition = condition;
+	doWhile->keyword = keyword;
+	return doWhile;
 }
 
-static void displayType (struct ast_type *type)
+static AstStatementExpr *astStatement_initExpr (AstExpression *expression)
 {
-	switch (type->type) {
-	case ast_bool: printf("bool"); break;
-	case ast_ulong: printf("ulong"); break;
-	case ast_typeStruct: displayTypeStruct(type->as.struct_); break;
-	case ast_typeRecord: displayTypeRecord(type->as.record); break;
-	case ast_typePointer: displayTypePointer(type->as.pointer); break;
-	case ast_typeParam: displayTypeParam(type->as.param); break;
-	case ast_typeChar: printf("char"); break;
-	case ast_typeEnum: displayTypeEnum(type->as.enum_); break;
-	case ast_typeUnit: printf("unit"); break;
-	}
+	AstStatementExpr *expr = mem_alloc(sizeof(*expr));
+	expr->expression = expression;
+	return expr;
 }
 
-static void displayLocal (struct ast_local *local)
+static AstStatementForI *astStatement_initForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword)
 {
-	printf("%s ", local->identifier);
-	displayType(local->type);
+	AstStatementForI *forI = mem_alloc(sizeof(*forI));
+	forI->init = init;
+	forI->condition = condition;
+	forI->update = update;
+	forI->body = body;
+	forI->keyword = keyword;
+	return forI;
 }
 
-static void displayNumber (struct ast_number number)
+static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword)
 {
-	printf("%d", number.value);
+	AstStatementIfE *ifE = mem_alloc(sizeof(*ifE));
+	ifE->condition = condition;
+	ifE->a = a;
+	ifE->b = b;
+	ifE->keyword = keyword;
+	return ifE;
 }
 
-static void displayBoolean (struct ast_boolean boolean)
+static AstStatementInit *astStatement_initInit (Token identifier, DataType *type, AstExpression *expression, Token operator)
 {
-	switch (boolean.value) {
-	case true: printf("true"); break;
-	case false: printf("false"); break;
-	}
+	AstStatementInit *init = mem_alloc(sizeof(*init));
+	init->identifier = identifier;
+	init->type = type;
+	init->expression = expression;
+	init->operator = operator;
+	return init;
 }
 
-static void displayVar (struct ast_var var)
+static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpression *expression)
 {
-	displayName(var.name);
+	AstStatementReturnE *returnE = mem_alloc(sizeof(*returnE));
+	returnE->keyword = keyword;
+	returnE->expression = expression;
+	return returnE;
 }
 
-static void displayGroup (struct ast_group group)
+static AstStatementSwitchC *astStatement_initSwitchC (AstExpression *e, AstStatement *body)
 {
-	printf("(");
-	displayExpression(group.expression);
-	printf(")");
+	AstStatementSwitchC *switchC = mem_alloc(sizeof(*switchC));
+	switchC->e = e;
+	switchC->body = body;
+	return switchC;
 }
 
-static void displayCall (struct ast_call call)
+static AstStatementVar *astStatement_initVar (Token identifier, DataType *type)
 {
-	int i;
-
-	displayExpression(call.callee);
-
-	printf("(");
-	for (i = 0; i < call.argc; i++) {
-		displayExpression(call.args[i]);
-		if (i < call.argc - 1) printf(", ");
-	}
-	printf(")");
-
-	printf("<");
-	for (i = 0; i < call.gparamc; i++) {
-		displayType(call.gparams[i]);
-		if (i < call.gparamc - 1) printf(", ");
-	}
-	printf(">");
+	AstStatementVar *var = mem_alloc(sizeof(*var));
+	var->identifier = identifier;
+	var->type = type;
+	return var;
 }
 
-static void displayNot (struct ast_not not)
+static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, Token keyword)
 {
-	printf("!");
-	displayExpression(not.expression);
+	AstStatementWhileC *whileC = mem_alloc(sizeof(*whileC));
+	whileC->condition = condition;
+	whileC->a = a;
+	whileC->keyword = keyword;
+	return whileC;
 }
 
-static void displayNegate (struct ast_negate negate)
+static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op, Token mToken)
 {
-	printf("-");
-	displayExpression(negate.expression);
+	AstExpressionAccess *access = mem_alloc(sizeof(*access));
+	access->e = e;
+	access->op = op;
+	access->mToken = mToken;
+	return access;
 }
 
-static void displayProduct (struct ast_product product)
+static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, Token operator)
 {
-	displayExpression(product.left);
-	printf(" * ");
-	displayExpression(product.right);
+	AstExpressionAssign *assign = mem_alloc(sizeof(*assign));
+	assign->a = a;
+	assign->b = b;
+	assign->operator = operator;
+	return assign;
 }
 
-static void displaySum (struct ast_sum sum)
+static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, Token operator)
 {
-	displayExpression(sum.left);
-	printf(" + ");
-	displayExpression(sum.right);
+	AstExpressionBinary *binary = mem_alloc(sizeof(*binary));
+	binary->a = a;
+	binary->b = b;
+	binary->operator = operator;
+	return binary;
 }
 
-static void displayDiff (struct ast_diff diff)
+static AstExpressionBoolean *astExpression_initBoolean (bool value)
 {
-	displayExpression(diff.left);
-	printf(" - ");
-	displayExpression(diff.right);
+	AstExpressionBoolean *boolean = mem_alloc(sizeof(*boolean));
+	boolean->value = value;
+	return boolean;
 }
 
-static void displayLess (struct ast_less less)
+static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments)
 {
-	displayExpression(less.left);
-	printf(" < ");
-	displayExpression(less.right);
+	AstExpressionCall *call = mem_alloc(sizeof(*call));
+	call->e = e;
+	call->lparen = lparen;
+	call->rparen = rparen;
+	call->arguments = arguments;
+	return call;
 }
 
-static void displayEqual (struct ast_equal equal)
+static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operator, DataType *to)
 {
-	displayExpression(equal.left);
-	printf(" == ");
-	displayExpression(equal.right);
+	AstExpressionCast *cast = mem_alloc(sizeof(*cast));
+	cast->e = e;
+	cast->operator = operator;
+	cast->to = to;
+	return cast;
 }
 
-static void displayAnd (struct ast_and and)
+static AstExpressionNumber *astExpression_initNumber (Token value)
 {
-	displayExpression(and.left);
-	printf(" && ");
-	displayExpression(and.right);
+	AstExpressionNumber *number = mem_alloc(sizeof(*number));
+	number->value = value;
+	return number;
 }
 
-static void displayOr (struct ast_or or)
+static AstExpressionPostfix *astExpression_initPostfix (Token operator, AstExpression *e)
 {
-	displayExpression(or.left);
-	printf(" || ");
-	displayExpression(or.right);
+	AstExpressionPostfix *postfix = mem_alloc(sizeof(*postfix));
+	postfix->operator = operator;
+	postfix->e = e;
+	return postfix;
 }
 
-static void displayAssign (struct ast_assign assign)
+static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpression *e)
 {
-	displayExpression(assign.left);
-	printf(" = ");
-	displayExpression(assign.right);
+	AstExpressionPrefix *prefix = mem_alloc(sizeof(*prefix));
+	prefix->operator = operator;
+	prefix->e = e;
+	return prefix;
 }
 
-static void displayAccess (struct ast_access access)
+static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator)
 {
-	displayExpression(access.expression);
-	printf(".%s", access.member);
+	AstExpressionTernary *ternary = mem_alloc(sizeof(*ternary));
+	ternary->condition = condition;
+	ternary->a = a;
+	ternary->b = b;
+	ternary->operator = operator;
+	return ternary;
 }
 
-static void displayRef (struct ast_ref ref)
+static AstExpressionVar *astExpression_initVar (Token identifier)
 {
-	printf("&");
-	displayExpression(ref.expression);
-}
-
-static void displayDeref (struct ast_deref deref)
-{
-	printf("*");
-	displayExpression(deref.expression);
-}
-
-static void displayIndex (struct ast_index index)
-{
-	displayExpression(index.left);
-	printf("[");
-	displayExpression(index.right);
-	printf("]");
-}
-
-static void displayCharacter (struct ast_character character)
-{
-	printf("'");
-	switch (character.value) {
-	case '\0': printf("\\0"); break;
-	case '\n': printf("\\n"); break;
-	case '\t': printf("\\t"); break;
-	case '\\': printf("\\\\"); break;
-	case '\'': printf("\\'"); break;
-	default: printf("%c", character.value);
-	}
-	printf("'");
-}
-
-static void displayArray (struct ast_array array)
-{
-	int i;
-
-	printf("{");
-	for (i = 0; i < array.elementc; i++) {
-		printf(" ");
-		displayExpression(array.elements[i]);
-		if (i < array.elementc - 1) printf(",");
-	}
-	printf(" }<");
-	displayType(array.elementType);
-	printf(">");
-}
-
-static void displayString(struct ast_string string)
-{
-	char *c;
-
-	printf("\"");
-	for (c = string.value; *c != '\0'; c++) {
-		switch (*c) {
-		case '\n': printf("\\n"); break;
-		case '\t': printf("\\t"); break;
-		case '\\': printf("\\\\"); break;
-		case '"': printf("\\\""); break;
-		default: printf("%c", *c);
-		}
-	}
-	printf("\"");
-}
-
-static void displayEnum(struct ast_enumerable enumerable)
-{
-	printf("@");
-	displayName(enumerable.enum_);
-	printf(".");
-	printf("%s", enumerable.member);
-}
-
-static void displayExpression (struct ast_expression *expression)
-{
-	switch (expression->type) {
-	case ast_number: displayNumber(expression->as.number); break;
-	case ast_boolean: displayBoolean(expression->as.boolean); break;
-	case ast_var: displayVar(expression->as.var); break;
-	case ast_group: displayGroup(expression->as.group); break;
-	case ast_call: displayCall(expression->as.call); break;
-	case ast_not: displayNot(expression->as.not); break;
-	case ast_negate: displayNegate(expression->as.negate); break;
-	case ast_product: displayProduct(expression->as.product); break;
-	case ast_sum: displaySum(expression->as.sum); break;
-	case ast_diff: displayDiff(expression->as.diff); break;
-	case ast_less: displayLess(expression->as.less); break;
-	case ast_equal: displayEqual(expression->as.equal); break;
-	case ast_and: displayAnd(expression->as.and); break;
-	case ast_or: displayOr(expression->as.or); break;
-	case ast_assign: displayAssign(expression->as.assign); break;
-	case ast_access: displayAccess(expression->as.access); break;
-	case ast_ref: displayRef(expression->as.ref); break;
-	case ast_deref: displayDeref(expression->as.deref); break;
-	case ast_index: displayIndex(expression->as.index); break;
-	case ast_character: displayCharacter(expression->as.character); break;
-	case ast_array: displayArray(expression->as.array); break;
-	case ast_string: displayString(expression->as.string); break;
-	case ast_enumerable: displayEnum(expression->as.enumerable); break;
-	case ast_unit: printf("#"); break;
-	}
-}
-
-static void displayExpstm (struct ast_expstm expstm)
-{
-	displayExpression(expstm.expression);
-	printf(";");
-}
-
-static void displayReturn (struct ast_return return_)
-{
-	printf("return ");
-	displayExpression(return_.expression);
-	printf(";");
-}
-
-static void displayBlock (struct ast_block block)
-{
-	int i;
-
-	printf("{\n");
-	depth++;
-
-	for (i = 0; i < block.stmtc; i++) {
-		indent();
-		displayStatement(block.stmts[i]);
-		printf("\n");
-	}
-
-	depth--;
-	indent();
-	printf("}");
-}
-
-static void displayWhile (struct ast_while while_)
-{
-	printf("while (");
-	displayExpression(while_.condition);
-	printf(") ");
-	displayStatement(while_.body);
-}
-
-static void displayIf (struct ast_if if_)
-{
-	printf("if (");
-	displayExpression(if_.condition);
-	printf(") ");
-	displayStatement(if_.ifbody);
-
-	if (if_.elsebody != NULL) {
-		printf(" else ");
-		displayStatement(if_.elsebody);
-	}
-}
-
-static void displayStatement (struct ast_statement *statement)
-{
-	switch (statement->type) {
-	case ast_expstm: displayExpstm(statement->as.expstm); break;
-	case ast_return: displayReturn(statement->as.return_); break;
-	case ast_block: displayBlock(statement->as.block); break;
-	case ast_while: displayWhile(statement->as.while_); break;
-	case ast_if: displayIf(statement->as.if_); break;
-	}
-}
-
-static void displayFn (struct ast_fn fn)
-{
-	int i;
-
-	printf("fn %s", fn.identifier);
-
-	printf("(");
-	for (i = 0; i < fn.paramc; i++) {
-		displayLocal(fn.params[i]);
-
-		if (i < fn.paramc - 1) printf(", ");
-	}
-	printf(")");
-
-	printf("<");
-	for (i = 0; i < fn.gparamc; i++) {
-		printf("%s", fn.gparams[i]);
-		if (i < fn.gparamc - 1) printf(", ");
-	}
-	printf("> ");
-
-	displayType(fn.returnType);
-
-	printf(" {\n");
-	for (i = 0; i < fn.localc; i++) {
-		printf("\t");
-		displayLocal(fn.locals[i]);
-		printf("\n");
-	}
-
-	printf("} ");
-
-	displayBlock(fn.body);
-}
-
-static void displayDeclarationStruct (struct ast_declarationStruct struct_)
-{
-	int i;
-
-	printf("struct %s<", struct_.identifier);
-	for (i = 0; i < struct_.gparamc; i++) {
-		printf("%s", struct_.gparams[i]);
-		if (i < struct_.gparamc - 1) printf(", ");
-	}
-	printf("> {\n");
-	for (i = 0; i < struct_.memberc; i++) {
-		printf("\t");
-		displayLocal(struct_.members[i]);
-		printf("\n");
-	}
-	printf("}");
-}
-
-static void displayDeclarationRecord (struct ast_declarationRecord record)
-{
-	int i;
-
-	printf("record %s<", record.identifier);
-	for (i = 0; i < record.gparamc; i++) {
-		printf("%s", record.gparams[i]);
-		if (i < record.gparamc - 1) printf(", ");
-	}
-	printf("> {\n");
-	for (i = 0; i < record.memberc; i++) {
-		printf("\t");
-		displayLocal(record.members[i]);
-		printf("\n");
-	}
-	printf("}");
-}
-
-static void displayDeclarationEnum(struct ast_declarationEnum enum_)
-{
-	int i;
-
-	printf("enum %s {", enum_.identifier);
-	for (i = 0; i < enum_.memberc; i++) {
-		printf("\n\t%s", enum_.members[i]);
-	}
-	printf("\n}");
-}
-
-static void displayDeclaration (struct ast_declaration *declaration)
-{
-	switch (declaration->type) {
-	case ast_fn: displayFn(declaration->as.fn); break;
-	case ast_declarationStruct:
-		displayDeclarationStruct(declaration->as.struct_);
-		break;
-	case ast_declarationRecord:
-		displayDeclarationRecord(declaration->as.record);
-		break;
-	case ast_declarationEnum:
-		displayDeclarationEnum(declaration->as.enum_);
-		break;
-	}
-}
-
-void ast_display (struct ast_ast *ast)
-{
-	int i;
-
-	depth = 0;
-
-	printf("namespace ");
-	displayNamespace(ast->namespace);
-	printf("\n\n");
-
-	printf("import {\n");
-	for (i = 0; i < ast->importc; i++) {
-		printf("\t");
-		displayNamespace(ast->imports[i]);
-		printf("\n");
-	}
-	printf("}\n");
-
-	printf("export {\n");
-	for (i = 0; i < ast->exportc; i++) {
-		printf("\t%s\n", ast->exports[i]);
-	}
-	printf("}\n");
-
-	for (i = 0; i < ast->declarationc; i++) {
-		printf("\n");
-		displayDeclaration(ast->declarations[i]);
-		printf("\n");
-	}
+	AstExpressionVar *var = mem_alloc(sizeof(*var));
+	var->identifier = identifier;
+	return var;
 }

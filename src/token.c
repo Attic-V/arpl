@@ -1,8 +1,8 @@
 #include <string.h>
 
-#include "rpl/token.h"
+#include "token.h"
 
-bool token_areEqual (struct token_token a, struct token_token b)
+bool token_equal (Token a, Token b)
 {
 	if (a.length != b.length) {
 		return false;
