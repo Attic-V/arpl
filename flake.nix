@@ -12,6 +12,7 @@
 		devShells.${system}.default = pkgs.mkShell {
 			packages = [
 				pkgs.gnumake
+				pkgs.nasm
 			];
 		};
 	};
