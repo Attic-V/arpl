@@ -13,7 +13,12 @@
 			packages = [
 				pkgs.gnumake
 				pkgs.nasm
+				pkgs.doxygen
 			];
+
+			shellHook = ''
+				export MANPATH="./man:$MANPATH"
+			'';
 		};
 	};
 }
