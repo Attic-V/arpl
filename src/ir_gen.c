@@ -4,7 +4,6 @@
 #include "data.h"
 #include "ir_gen.h"
 #include "linked_list.h"
-#include "memory.h"
 #include "table.h"
 
 static void visitAst (Ast *ast);
@@ -454,7 +453,7 @@ static void visitExpressionCast (AstExpression *expression)
 static void visitExpressionNumber (AstExpression *expression)
 {
 	AstExpressionNumber *e = expression->as.number;
-	char *buffer = mem_alloc(e->value.length + 1);
+	char *buffer = malloc(e->value.length + 1);
 	sprintf(buffer, "%.*s", e->value.length, e->value.lexeme);
 	addInstruction(ir_initPush(atoi(buffer)));
 }

@@ -3,7 +3,6 @@
 #include <stdlib.h>
 
 #include "data.h"
-#include "memory.h"
 #include "x86_gen.h"
 
 #define TRANSFORMERS \

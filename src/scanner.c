@@ -4,7 +4,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "memory.h"
 #include "scanner.h"
 
 typedef struct {
@@ -25,7 +24,7 @@ static void addToken(TokenType type)
 		.length = scanner.current - scanner.start,
 		.line = scanner.line,
 	};
-	scanner.tokens = mem_realloc(
+	scanner.tokens = realloc(
 		scanner.tokens,
 		sizeof(Token) * (scanner.count + 1)
 	);
@@ -48,7 +47,7 @@ static bool match(char ch)
 Token *scan (char *source)
 {
 	scanner.current = source;
-	scanner.tokens = mem_alloc(sizeof(Token));
+	scanner.tokens = malloc(sizeof(Token));
 	scanner.count = 0;
 	scanner.line = 1;
 
@@ -132,7 +131,7 @@ Token *scan (char *source)
 			}
 			addToken(TT_Identifier);
 			Token *token = &scanner.tokens[scanner.count - 1];
-			char *buffer = mem_alloc(token->length + 1);
+			char *buffer = malloc(token->length + 1);
 			sprintf(buffer, "%.*s", token->length, token->lexeme);
 
 			#define keyword(lexeme, tokentype) if (!strcmp(buffer, #lexeme)) { token->type = TT_##tokentype; continue; }

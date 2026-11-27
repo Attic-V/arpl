@@ -1,9 +1,10 @@
-#include "memory.h"
+#include <stdlib.h>
+
 #include "scope.h"
 
 Scope *scope_init (void)
 {
-	Scope *scope = mem_alloc(sizeof(*scope));
+	Scope *scope = malloc(sizeof(*scope));
 	scope->parent = NULL;
 	scope->table = table_init(64);
 	scope->physicalSize = 0;

@@ -2,7 +2,6 @@
 #include <stdlib.h>
 
 #include "file.h"
-#include "memory.h"
 
 char *readFile (char *path)
 {
@@ -16,7 +15,7 @@ char *readFile (char *path)
 	size_t size = ftell(file);
 	rewind(file);
 
-	char *buffer = (char *)mem_alloc(size + 1);
+	char *buffer = malloc(size + 1);
 	if (buffer == NULL) {
 		fprintf(stderr, "memory allocation failed\n");
 		fclose(file);

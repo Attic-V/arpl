@@ -1,7 +1,8 @@
+#include <stdlib.h>
+
 #include "data.h"
 #include "data_type.h"
 #include "linked_list.h"
-#include "memory.h"
 #include "x86_gen.h"
 
 static DataType *dataType_init (DataTypeType type);
@@ -21,7 +22,7 @@ static DataTypeU8 *dataTypeU8_init (void);
 
 static DataType *dataType_init (DataTypeType type)
 {
-	DataType *t = mem_alloc(sizeof(*t));
+	DataType *t = malloc(sizeof(*t));
 	t->type = type;
 	dll_init(t);
 	return t;
@@ -29,7 +30,7 @@ static DataType *dataType_init (DataTypeType type)
 
 DataTypeMember *dataType_initMember (Token identifier, DataType *dataType, size_t index)
 {
-	DataTypeMember *member = mem_alloc(sizeof(*member));
+	DataTypeMember *member = malloc(sizeof(*member));
 	member->identifier = identifier;
 	member->dataType = dataType;
 	member->index = index;
@@ -46,7 +47,7 @@ DataType *dataType_initBoolean (void)
 
 static DataTypeBoolean *dataTypeBoolean_init (void)
 {
-	DataTypeBoolean *t = mem_alloc(sizeof(*t));
+	DataTypeBoolean *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -59,7 +60,7 @@ DataType *dataType_initFunction (DataType *returnType, DataType *parameters)
 
 static DataTypeFunction *dataTypeFunction_init (DataType *returnType, DataType *parameters)
 {
-	DataTypeFunction *t = mem_alloc(sizeof(*t));
+	DataTypeFunction *t = malloc(sizeof(*t));
 	t->returnType = returnType;
 	t->parameters = parameters;
 	return t;
@@ -74,7 +75,7 @@ DataType *dataType_initI16 (void)
 
 static DataTypeI16 *dataTypeI16_init (void)
 {
-	DataTypeI16 *t = mem_alloc(sizeof(*t));
+	DataTypeI16 *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -87,7 +88,7 @@ DataType *dataType_initI32 (void)
 
 static DataTypeI32 *dataTypeI32_init (void)
 {
-	DataTypeI32 *t = mem_alloc(sizeof(*t));
+	DataTypeI32 *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -100,7 +101,7 @@ DataType *dataType_initI64 (void)
 
 static DataTypeI64 *dataTypeI64_init (void)
 {
-	DataTypeI64 *t = mem_alloc(sizeof(*t));
+	DataTypeI64 *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -113,7 +114,7 @@ DataType *dataType_initI8 (void)
 
 static DataTypeI8 *dataTypeI8_init (void)
 {
-	DataTypeI8 *t = mem_alloc(sizeof(*t));
+	DataTypeI8 *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -126,7 +127,7 @@ DataType *dataType_initPointer (DataType *to)
 
 static DataTypePointer *dataTypePointer_init (DataType *to)
 {
-	DataTypePointer *t = mem_alloc(sizeof(*t));
+	DataTypePointer *t = malloc(sizeof(*t));
 	t->to = to;
 	return t;
 }
@@ -140,7 +141,7 @@ DataType *dataType_initStruct (Token identifier, DataTypeMember *members)
 
 static DataTypeStruct *dataTypeStruct_init (Token identifier, DataTypeMember *members)
 {
-	DataTypeStruct *t = mem_alloc(sizeof(*t));
+	DataTypeStruct *t = malloc(sizeof(*t));
 	t->identifier = identifier;
 	t->members = members;
 	return t;
@@ -155,7 +156,7 @@ DataType *dataType_initU16 (void)
 
 static DataTypeU16 *dataTypeU16_init (void)
 {
-	DataTypeU16 *t = mem_alloc(sizeof(*t));
+	DataTypeU16 *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -168,7 +169,7 @@ DataType *dataType_initU32 (void)
 
 static DataTypeU32 *dataTypeU32_init (void)
 {
-	DataTypeU32 *t = mem_alloc(sizeof(*t));
+	DataTypeU32 *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -181,7 +182,7 @@ DataType *dataType_initU64 (void)
 
 static DataTypeU64 *dataTypeU64_init (void)
 {
-	DataTypeU64 *t = mem_alloc(sizeof(*t));
+	DataTypeU64 *t = malloc(sizeof(*t));
 	return t;
 }
 
@@ -194,7 +195,7 @@ DataType *dataType_initU8 (void)
 
 static DataTypeU8 *dataTypeU8_init (void)
 {
-	DataTypeU8 *t = mem_alloc(sizeof(*t));
+	DataTypeU8 *t = malloc(sizeof(*t));
 	return t;
 }
 

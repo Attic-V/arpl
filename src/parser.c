@@ -5,7 +5,6 @@
 
 #include "err.h"
 #include "linked_list.h"
-#include "memory.h"
 #include "parser.h"
 
 static AstRoot *getRoot (void);

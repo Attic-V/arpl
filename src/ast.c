@@ -1,6 +1,7 @@
+#include <stdlib.h>
+
 #include "ast.h"
 #include "linked_list.h"
-#include "memory.h"
 
 static AstDeclaration *ast_initDeclaration (AstDeclarationType type);
 static AstStatement *ast_initStatement (AstStatementType type);
@@ -37,21 +38,21 @@ static AstExpressionVar *astExpression_initVar (Token identifier);
 
 Ast *ast_init (AstRoot *root)
 {
-	Ast *ast = mem_alloc(sizeof(*ast));
+	Ast *ast = malloc(sizeof(*ast));
 	ast->root = root;
 	return ast;
 }
 
 AstRoot *ast_initRoot (AstDeclaration *declarations)
 {
-	AstRoot *root = mem_alloc(sizeof(*root));
+	AstRoot *root = malloc(sizeof(*root));
 	root->declarations = declarations;
 	return root;
 }
 
 AstDeclaration *ast_initDeclaration (AstDeclarationType type)
 {
-	AstDeclaration *d = mem_alloc(sizeof(*d));
+	AstDeclaration *d = malloc(sizeof(*d));
 	d->type = type;
 	dll_init(d);
 	return d;
@@ -59,7 +60,7 @@ AstDeclaration *ast_initDeclaration (AstDeclarationType type)
 
 AstStatement *ast_initStatement (AstStatementType type)
 {
-	AstStatement *s = mem_alloc(sizeof(*s));
+	AstStatement *s = malloc(sizeof(*s));
 	s->type = type;
 	dll_init(s);
 	return s;
@@ -67,9 +68,9 @@ AstStatement *ast_initStatement (AstStatementType type)
 
 AstExpression *ast_initExpression (AstExpressionType type)
 {
-	AstExpression *e = mem_alloc(sizeof(*e));
+	AstExpression *e = malloc(sizeof(*e));
 	e->type = type;
-	e->dataType = mem_alloc(sizeof(*e->dataType));
+	e->dataType = malloc(sizeof(*e->dataType));
 	e->modifiable = false;
 	return e;
 }
@@ -174,7 +175,7 @@ AstStatement *ast_initStatementVar (Token identifier, DataType *type)
 
 AstStatement *ast_initStatementWhileC (AstExpression *condition, AstStatement *a, Token keyword)
 {
-	AstStatement *statement = mem_alloc(sizeof(*statement));
+	AstStatement *statement = malloc(sizeof(*statement));
 	statement->type = AstStatement_WhileC;
 	statement->as.whileC = astStatement_initWhileC(condition, a, keyword);
 	return statement;
@@ -259,7 +260,7 @@ AstExpression *ast_initExpressionVar (Token identifier)
 
 AstArgument *ast_initArgument (AstExpression *expression)
 {
-	AstArgument *argument = mem_alloc(sizeof(*argument));
+	AstArgument *argument = malloc(sizeof(*argument));
 	argument->expression = expression;
 	dll_init(argument);
 	return argument;
@@ -267,7 +268,7 @@ AstArgument *ast_initArgument (AstExpression *expression)
 
 AstParameter *ast_initParameter (Token identifier, DataType *type)
 {
-	AstParameter *parameter = mem_alloc(sizeof(*parameter));
+	AstParameter *parameter = malloc(sizeof(*parameter));
 	parameter->identifier = identifier;
 	parameter->type = type;
 	dll_init(parameter);
@@ -276,7 +277,7 @@ AstParameter *ast_initParameter (Token identifier, DataType *type)
 
 static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token identifier, AstStatement *body, DataType *returnType, AstParameter *parameters)
 {
-	AstDeclarationFunction *function = mem_alloc(sizeof(*function));
+	AstDeclarationFunction *function = malloc(sizeof(*function));
 	function->keyword = keyword;
 	function->identifier = identifier;
 	function->body = body;
@@ -293,7 +294,7 @@ static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token
 static AstDeclarationStructD *astDeclaration_initStructD (Token keyword, Token identifier, AstParameter *members)
 {
 	int idx = 0;
-	AstDeclarationStructD *structD = mem_alloc(sizeof(*structD));
+	AstDeclarationStructD *structD = malloc(sizeof(*structD));
 	structD->keyword = keyword;
 	structD->identifier = identifier;
 	structD->members = members;
@@ -310,21 +311,21 @@ static AstDeclarationStructD *astDeclaration_initStructD (Token keyword, Token i
 
 static AstStatementBlock *astStatement_initBlock (AstStatement *children)
 {
-	AstStatementBlock *block = mem_alloc(sizeof(*block));
+	AstStatementBlock *block = malloc(sizeof(*block));
 	block->children = children;
 	return block;
 }
 
 static AstStatementBreakL *astStatement_initBreakL (Token keyword)
 {
-	AstStatementBreakL *breakL = mem_alloc(sizeof(*breakL));
+	AstStatementBreakL *breakL = malloc(sizeof(*breakL));
 	breakL->keyword = keyword;
 	return breakL;
 }
 
 static AstStatementCaseL *astStatement_initCaseL (AstExpression *e, AstStatement *body, Token keyword)
 {
-	AstStatementCaseL *caseL = mem_alloc(sizeof(*caseL));
+	AstStatementCaseL *caseL = malloc(sizeof(*caseL));
 	caseL->e = e;
 	caseL->body = body;
 	caseL->keyword = keyword;
@@ -333,14 +334,14 @@ static AstStatementCaseL *astStatement_initCaseL (AstExpression *e, AstStatement
 
 static AstStatementContinueL *astStatement_initContinueL (Token keyword)
 {
-	AstStatementContinueL *continueL = mem_alloc(sizeof(*continueL));
+	AstStatementContinueL *continueL = malloc(sizeof(*continueL));
 	continueL->keyword = keyword;
 	return continueL;
 }
 
 static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpression *condition, Token keyword)
 {
-	AstStatementDoWhile *doWhile = mem_alloc(sizeof(*doWhile));
+	AstStatementDoWhile *doWhile = malloc(sizeof(*doWhile));
 	doWhile->a = a;
 	doWhile->condition = condition;
 	doWhile->keyword = keyword;
@@ -349,14 +350,14 @@ static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpres
 
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression)
 {
-	AstStatementExpr *expr = mem_alloc(sizeof(*expr));
+	AstStatementExpr *expr = malloc(sizeof(*expr));
 	expr->expression = expression;
 	return expr;
 }
 
 static AstStatementForI *astStatement_initForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword)
 {
-	AstStatementForI *forI = mem_alloc(sizeof(*forI));
+	AstStatementForI *forI = malloc(sizeof(*forI));
 	forI->init = init;
 	forI->condition = condition;
 	forI->update = update;
@@ -367,7 +368,7 @@ static AstStatementForI *astStatement_initForI (AstStatement *init, AstExpressio
 
 static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword)
 {
-	AstStatementIfE *ifE = mem_alloc(sizeof(*ifE));
+	AstStatementIfE *ifE = malloc(sizeof(*ifE));
 	ifE->condition = condition;
 	ifE->a = a;
 	ifE->b = b;
@@ -377,7 +378,7 @@ static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstState
 
 static AstStatementInit *astStatement_initInit (Token identifier, DataType *type, AstExpression *expression, Token operator)
 {
-	AstStatementInit *init = mem_alloc(sizeof(*init));
+	AstStatementInit *init = malloc(sizeof(*init));
 	init->identifier = identifier;
 	init->type = type;
 	init->expression = expression;
@@ -387,7 +388,7 @@ static AstStatementInit *astStatement_initInit (Token identifier, DataType *type
 
 static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpression *expression)
 {
-	AstStatementReturnE *returnE = mem_alloc(sizeof(*returnE));
+	AstStatementReturnE *returnE = malloc(sizeof(*returnE));
 	returnE->keyword = keyword;
 	returnE->expression = expression;
 	return returnE;
@@ -395,7 +396,7 @@ static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpressi
 
 static AstStatementSwitchC *astStatement_initSwitchC (AstExpression *e, AstStatement *body)
 {
-	AstStatementSwitchC *switchC = mem_alloc(sizeof(*switchC));
+	AstStatementSwitchC *switchC = malloc(sizeof(*switchC));
 	switchC->e = e;
 	switchC->body = body;
 	return switchC;
@@ -403,7 +404,7 @@ static AstStatementSwitchC *astStatement_initSwitchC (AstExpression *e, AstState
 
 static AstStatementVar *astStatement_initVar (Token identifier, DataType *type)
 {
-	AstStatementVar *var = mem_alloc(sizeof(*var));
+	AstStatementVar *var = malloc(sizeof(*var));
 	var->identifier = identifier;
 	var->type = type;
 	return var;
@@ -411,7 +412,7 @@ static AstStatementVar *astStatement_initVar (Token identifier, DataType *type)
 
 static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, Token keyword)
 {
-	AstStatementWhileC *whileC = mem_alloc(sizeof(*whileC));
+	AstStatementWhileC *whileC = malloc(sizeof(*whileC));
 	whileC->condition = condition;
 	whileC->a = a;
 	whileC->keyword = keyword;
@@ -420,7 +421,7 @@ static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, As
 
 static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op, Token mToken)
 {
-	AstExpressionAccess *access = mem_alloc(sizeof(*access));
+	AstExpressionAccess *access = malloc(sizeof(*access));
 	access->e = e;
 	access->op = op;
 	access->mToken = mToken;
@@ -429,7 +430,7 @@ static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op
 
 static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, Token operator)
 {
-	AstExpressionAssign *assign = mem_alloc(sizeof(*assign));
+	AstExpressionAssign *assign = malloc(sizeof(*assign));
 	assign->a = a;
 	assign->b = b;
 	assign->operator = operator;
@@ -438,7 +439,7 @@ static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpre
 
 static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, Token operator)
 {
-	AstExpressionBinary *binary = mem_alloc(sizeof(*binary));
+	AstExpressionBinary *binary = malloc(sizeof(*binary));
 	binary->a = a;
 	binary->b = b;
 	binary->operator = operator;
@@ -447,14 +448,14 @@ static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpre
 
 static AstExpressionBoolean *astExpression_initBoolean (bool value)
 {
-	AstExpressionBoolean *boolean = mem_alloc(sizeof(*boolean));
+	AstExpressionBoolean *boolean = malloc(sizeof(*boolean));
 	boolean->value = value;
 	return boolean;
 }
 
 static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments)
 {
-	AstExpressionCall *call = mem_alloc(sizeof(*call));
+	AstExpressionCall *call = malloc(sizeof(*call));
 	call->e = e;
 	call->lparen = lparen;
 	call->rparen = rparen;
@@ -464,7 +465,7 @@ static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen
 
 static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operator, DataType *to)
 {
-	AstExpressionCast *cast = mem_alloc(sizeof(*cast));
+	AstExpressionCast *cast = malloc(sizeof(*cast));
 	cast->e = e;
 	cast->operator = operator;
 	cast->to = to;
@@ -473,14 +474,14 @@ static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operat
 
 static AstExpressionNumber *astExpression_initNumber (Token value)
 {
-	AstExpressionNumber *number = mem_alloc(sizeof(*number));
+	AstExpressionNumber *number = malloc(sizeof(*number));
 	number->value = value;
 	return number;
 }
 
 static AstExpressionPostfix *astExpression_initPostfix (Token operator, AstExpression *e)
 {
-	AstExpressionPostfix *postfix = mem_alloc(sizeof(*postfix));
+	AstExpressionPostfix *postfix = malloc(sizeof(*postfix));
 	postfix->operator = operator;
 	postfix->e = e;
 	return postfix;
@@ -488,7 +489,7 @@ static AstExpressionPostfix *astExpression_initPostfix (Token operator, AstExpre
 
 static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpression *e)
 {
-	AstExpressionPrefix *prefix = mem_alloc(sizeof(*prefix));
+	AstExpressionPrefix *prefix = malloc(sizeof(*prefix));
 	prefix->operator = operator;
 	prefix->e = e;
 	return prefix;
@@ -496,7 +497,7 @@ static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpress
 
 static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator)
 {
-	AstExpressionTernary *ternary = mem_alloc(sizeof(*ternary));
+	AstExpressionTernary *ternary = malloc(sizeof(*ternary));
 	ternary->condition = condition;
 	ternary->a = a;
 	ternary->b = b;
@@ -506,7 +507,7 @@ static AstExpressionTernary *astExpression_initTernary (AstExpression *condition
 
 static AstExpressionVar *astExpression_initVar (Token identifier)
 {
-	AstExpressionVar *var = mem_alloc(sizeof(*var));
+	AstExpressionVar *var = malloc(sizeof(*var));
 	var->identifier = identifier;
 	return var;
 }

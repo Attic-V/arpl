@@ -1,14 +1,13 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
-#include "arena.h"
 #include "data.h"
 #include "hash.h"
 #include "table.h"
 
 struct Table {
-	Arena *arena;
 	Symbol **symbols;
 	int count;
 	int capacity;
@@ -19,13 +18,11 @@ void table_grow (Table *table);
 
 Table *table_init (int capacity)
 {
-	Arena *arena = arena_init(4 * MB);
-	Table *table = arena_allocate(arena, sizeof(*table));
-	table->arena = arena;
+	Table *table = malloc(sizeof(*table));
 
 	table->count = 0;
 	table->capacity = capacity;
-	table->symbols = arena_allocate(table->arena, sizeof(Symbol *) * table->capacity);
+	table->symbols = malloc(sizeof(Symbol *) * table->capacity);
 	for (int i = 0; i < table->capacity; i++) {
 		table->symbols[i] = NULL;
 	}
@@ -36,7 +33,7 @@ Table *table_init (int capacity)
 
 void table_free (Table *table)
 {
-	arena_free(table->arena);
+	(void)table;
 }
 
 bool table_add (Table *table, Symbol *symbol)
@@ -65,8 +62,8 @@ Symbol *table_get (Table *table, Token identifier)
 	uint32_t hash = getHash(identifier.lexeme, identifier.length);
 	for (int i = hash % table->capacity; table->symbols[i] != NULL; i++) {
 		i %= table->capacity;
-		char *bufA = arena_allocate(table->arena, identifier.length + 1);
-		char *bufB = arena_allocate(table->arena, table->symbols[i]->identifier.length + 1);
+		char *bufA = malloc(identifier.length + 1);
+		char *bufB = malloc(table->symbols[i]->identifier.length + 1);
 		sprintf(bufA, "%.*s", identifier.length, identifier.lexeme);
 		sprintf(bufB, "%.*s", table->symbols[i]->identifier.length, table->symbols[i]->identifier.lexeme);
 		if (!strcmp(bufA, bufB)) {

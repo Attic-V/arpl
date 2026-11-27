@@ -5,7 +5,6 @@
 #include "data.h"
 #include "file.h"
 #include "ir_gen.h"
-#include "memory.h"
 #include "parser.h"
 #include "scanner.h"
 #include "semantic.h"
@@ -27,8 +26,6 @@ int main (int argc, char **argv)
 	analyze(ast);
 	Ir *ir = gen_ir(ast);
 	gen_x86(ir);
-
-	mem_free();
 
 	(void)!system("nasm -felf64 out.s -oout.o");
 	(void)!system("ld out.o -oout");
