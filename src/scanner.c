@@ -17,9 +17,33 @@ typedef struct {
 
 static Scanner scanner;
 
-static void addToken (TokenType type);
-static bool check (char ch);
-static bool match (char ch);
+static void addToken(TokenType type)
+{
+	scanner.tokens[scanner.count++] = (Token){
+		.type = type,
+		.lexeme = scanner.start,
+		.length = scanner.current - scanner.start,
+		.line = scanner.line,
+	};
+	scanner.tokens = mem_realloc(
+		scanner.tokens,
+		sizeof(Token) * (scanner.count + 1)
+	);
+}
+
+static bool check(char ch)
+{
+	return *scanner.current == ch;
+}
+
+static bool match(char ch)
+{
+	if (check(ch)) {
+		scanner.current++;
+		return true;
+	}
+	return false;
+}
 
 Token *scan (char *source)
 {
@@ -147,29 +171,4 @@ Token *scan (char *source)
 	addToken(TT_EOF);
 
 	return scanner.tokens;
-}
-
-static void addToken (TokenType type)
-{
-	scanner.tokens[scanner.count++] = (Token){
-		.type = type,
-		.lexeme = scanner.start,
-		.length = scanner.current - scanner.start,
-		.line = scanner.line,
-	};
-	scanner.tokens = mem_realloc(scanner.tokens, sizeof(Token) * (scanner.count + 1));
-}
-
-static bool check (char ch)
-{
-	return *scanner.current == ch;
-}
-
-static bool match (char ch)
-{
-	if (check(ch)) {
-		scanner.current++;
-		return true;
-	}
-	return false;
 }
