@@ -1,8 +1,8 @@
 # arpl - a random programming language
 compiler for a small toy language that I built
 
-This version was restored because I have recognized it as the best version and
-now prefer to improve it rather than restarting.
+> [!WARNING]
+> This block quote is the only part of this readme guaranteed to be up to date.
 
 ## build
 ```
