@@ -11,16 +11,9 @@ static AstDeclarationFunction *astDeclaration_initFunction (Token keyword, Token
 static AstDeclarationStructD *astDeclaration_initStructD (Token keyword, Token identifier, AstParameter *members);
 
 static AstStatementBlock *astStatement_initBlock (AstStatement *children);
-static AstStatementBreakL *astStatement_initBreakL (Token keyword);
-static AstStatementCaseL *astStatement_initCaseL (AstExpression *e, AstStatement *body, Token keyword);
-static AstStatementContinueL *astStatement_initContinueL (Token keyword);
-static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpression *condition, Token operator);
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression);
-static AstStatementForI *astStatement_initForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword);
-static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword);
-static AstStatementInit *astStatement_initInit (Token identifier, DataType *type, AstExpression *expression, Token operator);
+static AstStatementIfE *astStatement_initIfE(AstExpression *condition, AstStatement *a, Token keyword);
 static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpression *expression);
-static AstStatementSwitchC *astStatement_initSwitchC (AstExpression *e, AstStatement *body);
 static AstStatementVar *astStatement_initVar (Token identifier, DataType *type);
 static AstStatementWhileC *astStatement_initWhileC (AstExpression *condition, AstStatement *a, Token keyword);
 
@@ -28,12 +21,9 @@ static AstExpressionAccess *astExpression_initAccess (AstExpression *e, Token op
 static AstExpressionAssign *astExpression_initAssign (AstExpression *a, AstExpression *b, Token operator);
 static AstExpressionBinary *astExpression_initBinary (AstExpression *a, AstExpression *b, Token operator);
 static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen, Token rparen, AstArgument *arguments);
-static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operator, DataType *to);
 static AstExpressionBoolean *astExpression_initBoolean (bool value);
 static AstExpressionNumber *astExpression_initNumber (Token value);
-static AstExpressionPostfix *astExpression_initPostfix (Token operator, AstExpression *e);
 static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpression *e);
-static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator);
 static AstExpressionVar *astExpression_initVar (Token identifier);
 
 Ast *ast_init (AstRoot *root)
@@ -96,34 +86,6 @@ AstStatement *ast_initStatementBlock (AstStatement *children)
 	return statement;
 }
 
-AstStatement *ast_initStatementBreakL (Token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_BreakL);
-	statement->as.breakL = astStatement_initBreakL(keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementCaseL (AstExpression *e, AstStatement *body, Token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_CaseL);
-	statement->as.caseL = astStatement_initCaseL(e, body, keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementContinueL (Token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_ContinueL);
-	statement->as.continueL = astStatement_initContinueL(keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementDoWhile (AstStatement *a, AstExpression *condition, Token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_DoWhile);
-	statement->as.doWhile = astStatement_initDoWhile(a, condition, keyword);
-	return statement;
-}
-
 AstStatement *ast_initStatementExpr (AstExpression *expression)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_Expr);
@@ -131,24 +93,10 @@ AstStatement *ast_initStatementExpr (AstExpression *expression)
 	return statement;
 }
 
-AstStatement *ast_initStatementForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_ForI);
-	statement->as.forI = astStatement_initForI(init, condition, update, body, keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword)
+AstStatement *ast_initStatementIfE(AstExpression *condition, AstStatement *a, Token keyword)
 {
 	AstStatement *statement = ast_initStatement(AstStatement_IfE);
-	statement->as.ifE = astStatement_initIfE(condition, a, b, keyword);
-	return statement;
-}
-
-AstStatement *ast_initStatementInit (Token identifier, DataType *type, AstExpression *expression, Token operator)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_Init);
-	statement->as.init = astStatement_initInit(identifier, type, expression, operator);
+	statement->as.ifE = astStatement_initIfE(condition, a, keyword);
 	return statement;
 }
 
@@ -156,13 +104,6 @@ AstStatement *ast_initStatementReturnE (Token keyword, AstExpression *expression
 {
 	AstStatement *statement = ast_initStatement(AstStatement_ReturnE);
 	statement->as.returnE = astStatement_initReturnE(keyword, expression);
-	return statement;
-}
-
-AstStatement *ast_initStatementSwitchC (AstExpression *e, AstStatement *body)
-{
-	AstStatement *statement = ast_initStatement(AstStatement_SwitchC);
-	statement->as.switchC = astStatement_initSwitchC(e, body);
 	return statement;
 }
 
@@ -216,13 +157,6 @@ AstExpression *ast_initExpressionCall (AstExpression *e, Token lparen, Token rpa
 	return expression;
 }
 
-AstExpression *ast_initExpressionCast (AstExpression *e, Token operator, DataType *to)
-{
-	AstExpression *expression = ast_initExpression(AstExpression_Cast);
-	expression->as.cast = astExpression_initCast(e, operator, to);
-	return expression;
-}
-
 AstExpression *ast_initExpressionNumber (Token value)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Number);
@@ -230,24 +164,10 @@ AstExpression *ast_initExpressionNumber (Token value)
 	return expression;
 }
 
-AstExpression *ast_initExpressionPostfix (Token operator, AstExpression *e)
-{
-	AstExpression *expression = ast_initExpression(AstExpression_Postfix);
-	expression->as.postfix = astExpression_initPostfix(operator, e);
-	return expression;
-}
-
 AstExpression *ast_initExpressionPrefix (Token operator, AstExpression *e)
 {
 	AstExpression *expression = ast_initExpression(AstExpression_Prefix);
 	expression->as.prefix = astExpression_initPrefix(operator, e);
-	return expression;
-}
-
-AstExpression *ast_initExpressionTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator)
-{
-	AstExpression *expression = ast_initExpression(AstExpression_Ternary);
-	expression->as.ternary = astExpression_initTernary(condition, a, b, operator);
 	return expression;
 }
 
@@ -316,38 +236,6 @@ static AstStatementBlock *astStatement_initBlock (AstStatement *children)
 	return block;
 }
 
-static AstStatementBreakL *astStatement_initBreakL (Token keyword)
-{
-	AstStatementBreakL *breakL = malloc(sizeof(*breakL));
-	breakL->keyword = keyword;
-	return breakL;
-}
-
-static AstStatementCaseL *astStatement_initCaseL (AstExpression *e, AstStatement *body, Token keyword)
-{
-	AstStatementCaseL *caseL = malloc(sizeof(*caseL));
-	caseL->e = e;
-	caseL->body = body;
-	caseL->keyword = keyword;
-	return caseL;
-}
-
-static AstStatementContinueL *astStatement_initContinueL (Token keyword)
-{
-	AstStatementContinueL *continueL = malloc(sizeof(*continueL));
-	continueL->keyword = keyword;
-	return continueL;
-}
-
-static AstStatementDoWhile *astStatement_initDoWhile (AstStatement *a, AstExpression *condition, Token keyword)
-{
-	AstStatementDoWhile *doWhile = malloc(sizeof(*doWhile));
-	doWhile->a = a;
-	doWhile->condition = condition;
-	doWhile->keyword = keyword;
-	return doWhile;
-}
-
 static AstStatementExpr *astStatement_initExpr (AstExpression *expression)
 {
 	AstStatementExpr *expr = malloc(sizeof(*expr));
@@ -355,35 +243,13 @@ static AstStatementExpr *astStatement_initExpr (AstExpression *expression)
 	return expr;
 }
 
-static AstStatementForI *astStatement_initForI (AstStatement *init, AstExpression *condition, AstExpression *update, AstStatement *body, Token keyword)
-{
-	AstStatementForI *forI = malloc(sizeof(*forI));
-	forI->init = init;
-	forI->condition = condition;
-	forI->update = update;
-	forI->body = body;
-	forI->keyword = keyword;
-	return forI;
-}
-
-static AstStatementIfE *astStatement_initIfE (AstExpression *condition, AstStatement *a, AstStatement *b, Token keyword)
+static AstStatementIfE *astStatement_initIfE(AstExpression *condition, AstStatement *a, Token keyword)
 {
 	AstStatementIfE *ifE = malloc(sizeof(*ifE));
 	ifE->condition = condition;
 	ifE->a = a;
-	ifE->b = b;
 	ifE->keyword = keyword;
 	return ifE;
-}
-
-static AstStatementInit *astStatement_initInit (Token identifier, DataType *type, AstExpression *expression, Token operator)
-{
-	AstStatementInit *init = malloc(sizeof(*init));
-	init->identifier = identifier;
-	init->type = type;
-	init->expression = expression;
-	init->operator = operator;
-	return init;
 }
 
 static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpression *expression)
@@ -392,14 +258,6 @@ static AstStatementReturnE *astStatement_initReturnE (Token keyword, AstExpressi
 	returnE->keyword = keyword;
 	returnE->expression = expression;
 	return returnE;
-}
-
-static AstStatementSwitchC *astStatement_initSwitchC (AstExpression *e, AstStatement *body)
-{
-	AstStatementSwitchC *switchC = malloc(sizeof(*switchC));
-	switchC->e = e;
-	switchC->body = body;
-	return switchC;
 }
 
 static AstStatementVar *astStatement_initVar (Token identifier, DataType *type)
@@ -463,28 +321,11 @@ static AstExpressionCall *astExpression_initCall (AstExpression *e, Token lparen
 	return call;
 }
 
-static AstExpressionCast *astExpression_initCast (AstExpression *e, Token operator, DataType *to)
-{
-	AstExpressionCast *cast = malloc(sizeof(*cast));
-	cast->e = e;
-	cast->operator = operator;
-	cast->to = to;
-	return cast;
-}
-
 static AstExpressionNumber *astExpression_initNumber (Token value)
 {
 	AstExpressionNumber *number = malloc(sizeof(*number));
 	number->value = value;
 	return number;
-}
-
-static AstExpressionPostfix *astExpression_initPostfix (Token operator, AstExpression *e)
-{
-	AstExpressionPostfix *postfix = malloc(sizeof(*postfix));
-	postfix->operator = operator;
-	postfix->e = e;
-	return postfix;
 }
 
 static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpression *e)
@@ -493,16 +334,6 @@ static AstExpressionPrefix *astExpression_initPrefix (Token operator, AstExpress
 	prefix->operator = operator;
 	prefix->e = e;
 	return prefix;
-}
-
-static AstExpressionTernary *astExpression_initTernary (AstExpression *condition, AstExpression *a, AstExpression *b, Token operator)
-{
-	AstExpressionTernary *ternary = malloc(sizeof(*ternary));
-	ternary->condition = condition;
-	ternary->a = a;
-	ternary->b = b;
-	ternary->operator = operator;
-	return ternary;
 }
 
 static AstExpressionVar *astExpression_initVar (Token identifier)

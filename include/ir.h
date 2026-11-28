@@ -27,11 +27,6 @@ typedef struct {
 } IrCall;
 
 typedef struct {
-	DataType *from;
-	DataType *to;
-} IrCast;
-
-typedef struct {
 	char _unused;
 } IrCopy;
 
@@ -85,10 +80,6 @@ typedef struct {
 
 typedef struct {
 	size_t size;
-} IrLessEqu;
-
-typedef struct {
-	size_t size;
 } IrMul;
 
 typedef struct {
@@ -98,10 +89,6 @@ typedef struct {
 typedef struct {
 	size_t size;
 } IrNot;
-
-typedef struct {
-	size_t size;
-} IrNotEqu;
 
 typedef struct {
 	size_t size;
@@ -138,14 +125,6 @@ typedef struct {
 } IrRet;
 
 typedef struct {
-	size_t size;
-} IrSar;
-
-typedef struct {
-	size_t size;
-} IrShl;
-
-typedef struct {
 	char _unused;
 } IrStore;
 
@@ -158,17 +137,12 @@ typedef struct {
 	size_t size;
 } IrVal;
 
-typedef struct {
-	size_t size;
-} IrXor;
-
 typedef enum {
 	Ir_Access,
 	Ir_Add,
 	Ir_And,
 	Ir_Assign,
 	Ir_Call,
-	Ir_Cast,
 	Ir_Copy,
 	Ir_Dec,
 	Ir_Deref,
@@ -182,11 +156,9 @@ typedef enum {
 	Ir_JmpTrue,
 	Ir_Label,
 	Ir_Less,
-	Ir_LessEqu,
 	Ir_Mul,
 	Ir_Neg,
 	Ir_Not,
-	Ir_NotEqu,
 	Ir_Or,
 	Ir_Parameter,
 	Ir_Pop,
@@ -195,12 +167,9 @@ typedef enum {
 	Ir_Reserve,
 	Ir_Restore,
 	Ir_Ret,
-	Ir_Sar,
-	Ir_Shl,
 	Ir_Store,
 	Ir_Sub,
 	Ir_Val,
-	Ir_Xor,
 } IrType;
 
 typedef struct Ir Ir;
@@ -213,7 +182,6 @@ struct Ir {
 		IrAnd *and;
 		IrAssign *assign;
 		IrCall *call;
-		IrCast *cast;
 		IrCopy *copy;
 		IrDec *dec;
 		IrDeref *deref;
@@ -227,11 +195,9 @@ struct Ir {
 		IrJmpTrue *jmpTrue;
 		IrLabel *label;
 		IrLess *less;
-		IrLessEqu *lessEqu;
 		IrMul *mul;
 		IrNeg *neg;
 		IrNot *not;
-		IrNotEqu *notEqu;
 		IrOr *or;
 		IrParameter *parameter;
 		IrPop *pop;
@@ -240,12 +206,9 @@ struct Ir {
 		IrReserve *reserve;
 		IrRestore *restore;
 		IrRet *ret;
-		IrSar *sar;
-		IrShl *shl;
 		IrStore *store;
 		IrSub *sub;
 		IrVal *val;
-		IrXor *xor;
 	} as;
 	Ir *next;
 	Ir *previous;
@@ -256,7 +219,6 @@ Ir *ir_initAdd (size_t size);
 Ir *ir_initAnd (size_t size);
 Ir *ir_initAssign (size_t size);
 Ir *ir_initCall (void);
-Ir *ir_initCast (DataType *from, DataType *to);
 Ir *ir_initCopy (void);
 Ir *ir_initDec (size_t size);
 Ir *ir_initDeref (size_t size);
@@ -270,11 +232,9 @@ Ir *ir_initJmpFalse (int n);
 Ir *ir_initJmpTrue (int n);
 Ir *ir_initLabel (int n);
 Ir *ir_initLess (size_t size);
-Ir *ir_initLessEqu (size_t size);
 Ir *ir_initMul (size_t size);
 Ir *ir_initNeg (size_t size);
 Ir *ir_initNot (size_t size);
-Ir *ir_initNotEqu (size_t size);
 Ir *ir_initOr (size_t size);
 Ir *ir_initParameter (size_t pIdx, size_t vIdx, size_t size);
 Ir *ir_initPop (void);
@@ -283,11 +243,8 @@ Ir *ir_initRef (size_t idx);
 Ir *ir_initReserve (size_t bytes);
 Ir *ir_initRestore (void);
 Ir *ir_initRet (void);
-Ir *ir_initSar (size_t size);
-Ir *ir_initShl (size_t size);
 Ir *ir_initStore (void);
 Ir *ir_initSub (size_t size);
 Ir *ir_initVal (size_t idx, size_t size);
-Ir *ir_initXor (size_t size);
 
 #endif

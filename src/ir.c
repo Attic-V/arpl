@@ -10,7 +10,6 @@ static IrAdd *irAdd_init (size_t size);
 static IrAnd *irAnd_init (size_t size);
 static IrAssign *irAssign_init (size_t size);
 static IrCall *irCall_init (void);
-static IrCast *irCast_init (DataType *from, DataType *to);
 static IrCopy *irCopy_init (void);
 static IrDec *irDec_init (size_t size);
 static IrDeref *irDeref_init (size_t size);
@@ -24,11 +23,9 @@ static IrJmpFalse *irJmpFalse_init (int n);
 static IrJmpTrue *irJmpTrue_init (int n);
 static IrLabel *irLabel_init (int n);
 static IrLess *irLess_init (size_t size);
-static IrLessEqu *irLessEqu_init (size_t size);
 static IrMul *irMul_init (size_t size);
 static IrNeg *irNeg_init (size_t size);
 static IrNot *irNot_init (size_t size);
-static IrNotEqu *irNotEqu_init (size_t size);
 static IrOr *irOr_init (size_t size);
 static IrParameter *irParameter_init (size_t pIdx, size_t vIdx, size_t size);
 static IrPop *irPop_init (void);
@@ -37,12 +34,9 @@ static IrRef *irRef_init (size_t idx);
 static IrReserve *irReserve_init (size_t bytes);
 static IrRestore *irRestore_init (void);
 static IrRet *irRet_init (void);
-static IrSar *irSar_init (size_t size);
-static IrShl *irShl_init (size_t size);
 static IrStore *irStore_init (void);
 static IrSub *irSub_init (size_t size);
 static IrVal *irVal_init (size_t idx, size_t size);
-static IrXor *irXor_init (size_t size);
 
 static Ir *ir_init (IrType type)
 {
@@ -84,13 +78,6 @@ Ir *ir_initCall (void)
 {
 	Ir *ir = ir_init(Ir_Call);
 	ir->as.call = irCall_init();
-	return ir;
-}
-
-Ir *ir_initCast (DataType *from, DataType *to)
-{
-	Ir *ir = ir_init(Ir_Cast);
-	ir->as.cast = irCast_init(from, to);
 	return ir;
 }
 
@@ -185,13 +172,6 @@ Ir *ir_initLess (size_t size)
 	return ir;
 }
 
-Ir *ir_initLessEqu (size_t size)
-{
-	Ir *ir = ir_init(Ir_LessEqu);
-	ir->as.lessEqu = irLessEqu_init(size);
-	return ir;
-}
-
 Ir *ir_initMul (size_t size)
 {
 	Ir *ir = ir_init(Ir_Mul);
@@ -210,13 +190,6 @@ Ir *ir_initNot (size_t size)
 {
 	Ir *ir = ir_init(Ir_Not);
 	ir->as.not = irNot_init(size);
-	return ir;
-}
-
-Ir *ir_initNotEqu (size_t size)
-{
-	Ir *ir = ir_init(Ir_NotEqu);
-	ir->as.notEqu = irNotEqu_init(size);
 	return ir;
 }
 
@@ -276,20 +249,6 @@ Ir *ir_initRet (void)
 	return ir;
 }
 
-Ir *ir_initSar (size_t size)
-{
-	Ir *ir = ir_init(Ir_Sar);
-	ir->as.sar = irSar_init(size);
-	return ir;
-}
-
-Ir *ir_initShl (size_t size)
-{
-	Ir *ir = ir_init(Ir_Shl);
-	ir->as.shl = irShl_init(size);
-	return ir;
-}
-
 Ir *ir_initStore (void)
 {
 	Ir *ir = ir_init(Ir_Store);
@@ -308,13 +267,6 @@ Ir *ir_initVal (size_t idx, size_t size)
 {
 	Ir *ir = ir_init(Ir_Val);
 	ir->as.val = irVal_init(idx, size);
-	return ir;
-}
-
-Ir *ir_initXor (size_t size)
-{
-	Ir *ir = ir_init(Ir_Xor);
-	ir->as.xor = irXor_init(size);
 	return ir;
 }
 
@@ -350,14 +302,6 @@ static IrCall *irCall_init (void)
 {
 	IrCall *call = malloc(sizeof(*call));
 	return call;
-}
-
-static IrCast *irCast_init (DataType *from, DataType *to)
-{
-	IrCast *cast = malloc(sizeof(*cast));
-	cast->from = from;
-	cast->to = to;
-	return cast;
 }
 
 static IrCopy *irCopy_init (void)
@@ -449,13 +393,6 @@ static IrLess *irLess_init (size_t size)
 	return less;
 }
 
-static IrLessEqu *irLessEqu_init (size_t size)
-{
-	IrLessEqu *lessEqu = malloc(sizeof(*lessEqu));
-	lessEqu->size = size;
-	return lessEqu;
-}
-
 static IrMul *irMul_init (size_t size)
 {
 	IrMul *mul = malloc(sizeof(*mul));
@@ -475,13 +412,6 @@ static IrNot *irNot_init (size_t size)
 	IrNot *not = malloc(sizeof(*not));
 	not->size = size;
 	return not;
-}
-
-static IrNotEqu *irNotEqu_init (size_t size)
-{
-	IrNotEqu *notEqu = malloc(sizeof(*notEqu));
-	notEqu->size = size;
-	return notEqu;
 }
 
 static IrOr *irOr_init (size_t size)
@@ -539,20 +469,6 @@ static IrRet *irRet_init (void)
 	return ret;
 }
 
-static IrSar *irSar_init (size_t size)
-{
-	IrSar *sar = malloc(sizeof(*sar));
-	sar->size = size;
-	return sar;
-}
-
-static IrShl *irShl_init (size_t size)
-{
-	IrShl *shl = malloc(sizeof(*shl));
-	shl->size = size;
-	return shl;
-}
-
 static IrStore *irStore_init (void)
 {
 	IrStore *store = malloc(sizeof(*store));
@@ -572,11 +488,4 @@ static IrVal *irVal_init (size_t idx, size_t size)
 	val->idx = idx;
 	val->size = size;
 	return val;
-}
-
-static IrXor *irXor_init (size_t size)
-{
-	IrXor *xor = malloc(sizeof(*xor));
-	xor->size = size;
-	return xor;
 }

@@ -15,36 +15,23 @@ static AstDeclaration *getDeclarationStructD (void);
 
 static AstStatement *getStatement (void);
 static AstStatement *getStatementBlock (void);
-static AstStatement *getStatementBreakL (void);
-static AstStatement *getStatementCaseL (void);
-static AstStatement *getStatementContinueL (void);
-static AstStatement *getStatementDoWhile (void);
 static AstStatement *getStatementExpr (void);
-static AstStatement *getStatementForI (void);
 static AstStatement *getStatementIfE (void);
 static AstStatement *getStatementReturnE (void);
-static AstStatement *getStatementSwitchC (void);
 static AstStatement *getStatementVar (void);
 static AstStatement *getStatementWhileC (void);
 
 static AstExpression *getExpression (void);
-static AstExpression *getExpressionAndBitwise (void);
 static AstExpression *getExpressionAndLogical (void);
 static AstExpression *getExpressionCallOrAccess (void);
 static AstExpression *getExpressionAssign (void);
-static AstExpression *getExpressionCast (void);
 static AstExpression *getExpressionEquality (void);
-static AstExpression *getExpressionOrBitwise (void);
 static AstExpression *getExpressionOrLogical (void);
 static AstExpression *getExpressionPrimary (void);
 static AstExpression *getExpressionProduct (void);
 static AstExpression *getExpressionRelational (void);
-static AstExpression *getExpressionShift (void);
 static AstExpression *getExpressionSum (void);
-static AstExpression *getExpressionTernary (void);
-static AstExpression *getExpressionUnaryPostfix (void);
 static AstExpression *getExpressionUnaryPrefix (void);
-static AstExpression *getExpressionXor (void);
 
 static AstArgument *getArgument (void);
 static AstParameter *getParameter (void);
@@ -133,14 +120,9 @@ static AstDeclaration *getDeclarationStructD (void)
 static AstStatement *getStatement (void)
 {
 	switch (parser.tokens[parser.current].type) {
-		case TT_Break: return getStatementBreakL();
-		case TT_Continue: return getStatementContinueL();
-		case TT_Do: return getStatementDoWhile();
-		case TT_For: return getStatementForI();
 		case TT_If: return getStatementIfE();
 		case TT_LBrace: return getStatementBlock();
 		case TT_Return: return getStatementReturnE();
-		case TT_Switch: return getStatementSwitchC();
 		case TT_Var: return getStatementVar();
 		case TT_While: return getStatementWhileC();
 		default: return getStatementExpr();
@@ -160,86 +142,11 @@ static AstStatement *getStatementBlock (void)
 	return ast_initStatementBlock(statements);
 }
 
-static AstStatement *getStatementBreakL (void)
-{
-	Token keyword = expect(Break, 'break');
-	expect(Semicolon, ';');
-	return ast_initStatementBreakL(keyword);
-}
-
-static AstStatement *getStatementCaseL (void)
-{
-	Token keyword;
-	AstExpression *expression = NULL;
-	if (check(TT_Case)) {
-		keyword = expect(Case, 'case');
-		expression = getExpression();
-	} else {
-		keyword = expect(Default, 'default');
-	}
-	expect(Colon, ':');
-	AstStatement *statements = NULL;
-	while (!(check(TT_Case) || check(TT_Default) || check(TT_RBrace))) {
-		AstStatement *statement = getStatement();
-		dll_shove(statements, statement);
-	}
-	dll_rewind(statements);
-	return ast_initStatementCaseL(expression, statements, keyword);
-}
-
-static AstStatement *getStatementContinueL (void)
-{
-	Token keyword = expect(Continue, 'continue');
-	expect(Semicolon, ';');
-	return ast_initStatementContinueL(keyword);
-}
-
-static AstStatement *getStatementDoWhile (void)
-{
-	expect(Do, 'do');
-	AstStatement *statement = getStatement();
-	Token keyword = expect(While, 'while');
-	expect(LParen, '(');
-	AstExpression *condition = getExpression();
-	expect(RParen, ')');
-	expect(Semicolon, ';');
-	return ast_initStatementDoWhile(statement, condition, keyword);
-}
-
 static AstStatement *getStatementExpr (void)
 {
 	AstStatement *statement = ast_initStatementExpr(getExpression());
 	expect(Semicolon, ';');
 	return statement;
-}
-
-static AstStatement *getStatementForI (void)
-{
-	Token keyword = expect(For, 'for');
-	expect(LParen, '(');
-	AstStatement *init = NULL;
-	if (check(TT_Semicolon)) {
-		parser.current++;
-	} else {
-		init = getStatement();
-	}
-	AstExpression *condition = NULL;
-	if (!check(TT_Semicolon)) {
-		condition = getExpression();
-	}
-	expect(Semicolon, ';');
-	AstExpression *update = NULL;
-	if (!check(TT_RParen)) {
-		update = getExpression();
-	}
-	expect(RParen, ')');
-	AstStatement *body = NULL;
-	if (check(TT_Semicolon)) {
-		parser.current++;
-	} else {
-		body = getStatement();
-	}
-	return ast_initStatementBlock(ast_initStatementForI(init, condition, update, body, keyword));
 }
 
 static AstStatement *getStatementIfE (void)
@@ -249,12 +156,7 @@ static AstStatement *getStatementIfE (void)
 	AstExpression *condition = getExpression();
 	expect(RParen, ')');
 	AstStatement *a = getStatement();
-	AstStatement *b = NULL;
-	if (check(TT_Else)) {
-		parser.current++;
-		b = getStatement();
-	}
-	return ast_initStatementIfE(condition, a, b, keyword);
+	return ast_initStatementIfE(condition, a, keyword);
 }
 
 static AstStatement *getStatementReturnE (void)
@@ -268,38 +170,13 @@ static AstStatement *getStatementReturnE (void)
 	return ast_initStatementReturnE(keyword, expression);
 }
 
-static AstStatement *getStatementSwitchC (void)
-{
-	expect(Switch, 'switch');
-	expect(LParen, '(');
-	AstExpression *expression = getExpression();
-	expect(RParen, ')');
-	expect(LBrace, '{');
-	AstStatement *statements = NULL;
-	while (!check(TT_RBrace)) {
-		AstStatement *statement = getStatementCaseL();
-		dll_shove(statements, statement);
-	}
-	dll_rewind(statements);
-	expect(RBrace, '}');
-	AstStatement *body = ast_initStatementBlock(statements);
-	return ast_initStatementSwitchC(expression, body);
-}
-
 static AstStatement *getStatementVar (void)
 {
 	expect(Var, 'var');
 	Token identifier = expect(Identifier, identifier);
 	DataType *type = getType();
-	if (check(TT_Equal)) {
-		Token operator = parser.tokens[parser.current++];
-		AstExpression *expression = getExpression();
-		expect(Semicolon, ';');
-		return ast_initStatementInit(identifier, type, expression, operator);
-	} else {
-		expect(Semicolon, ';');
-		return ast_initStatementVar(identifier, type);
-	}
+	expect(Semicolon, ';');
+	return ast_initStatementVar(identifier, type);
 }
 
 static AstStatement *getStatementWhileC (void)
@@ -324,37 +201,13 @@ static AstExpression *getExpression (void)
 
 static AstExpression *getExpressionAssign (void)
 {
-	AstExpression *expression = getExpressionTernary();
-	while (check(TT_Equal) || check(TT_Plus_Equal) || check(TT_Minus_Equal) || check(TT_Star_Equal)) {
+	AstExpression *expression = getExpressionOrLogical();
+	while (check(TT_Equal)) {
 		Token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpression();
 		expression = ast_initExpressionAssign(expression, right, operator);
 	}
 	return expression;
-}
-
-static AstExpression *getExpressionTernary (void)
-{
-	AstExpression *expression = getExpressionCast();
-	if (check(TT_Question)) {
-		Token operator = parser.tokens[parser.current++];
-		AstExpression *a = getExpressionCast();
-		expect(Colon, ':');
-		AstExpression *b = getExpressionTernary();
-		expression = ast_initExpressionTernary(expression, a, b, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionCast (void)
-{
-	AstExpression *left = getExpressionOrLogical();
-	while (check(TT_Minus_Greater)) {
-		Token operator = parser.tokens[parser.current++];
-		DataType *to = getType();
-		left = ast_initExpressionCast(left, operator, to);
-	}
-	return left;
 }
 
 static AstExpression *getExpressionOrLogical (void)
@@ -382,7 +235,7 @@ static AstExpression *getExpressionAndLogical (void)
 static AstExpression *getExpressionEquality (void)
 {
 	AstExpression *expression = getExpressionRelational();
-	while (check(TT_Equal_Equal) || check(TT_Bang_Equal)) {
+	while (check(TT_Equal_Equal)) {
 		Token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionRelational();
 		expression = ast_initExpressionBinary(expression, right, operator);
@@ -392,52 +245,8 @@ static AstExpression *getExpressionEquality (void)
 
 static AstExpression *getExpressionRelational (void)
 {
-	AstExpression *expression = getExpressionShift();
-	while (check(TT_Less) || check(TT_Less_Equal)) {
-		Token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionShift();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionShift (void)
-{
-	AstExpression *expression = getExpressionOrBitwise();
-	while (check(TT_Less_Less) || check(TT_Greater_Greater)) {
-		Token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionOrBitwise();
-		expression  = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionOrBitwise (void)
-{
-	AstExpression *expression = getExpressionXor();
-	while (check(TT_Pipe)) {
-		Token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionXor();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionXor (void)
-{
-	AstExpression *expression = getExpressionAndBitwise();
-	while (check(TT_Caret)) {
-		Token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionAndBitwise();
-		expression = ast_initExpressionBinary(expression, right, operator);
-	}
-	return expression;
-}
-
-static AstExpression *getExpressionAndBitwise (void)
-{
 	AstExpression *expression = getExpressionSum();
-	while (check(TT_And)) {
+	while (check(TT_Less)) {
 		Token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionSum();
 		expression = ast_initExpressionBinary(expression, right, operator);
@@ -458,28 +267,18 @@ static AstExpression *getExpressionSum (void)
 
 static AstExpression *getExpressionProduct (void)
 {
-	AstExpression *expression = getExpressionUnaryPostfix();
+	AstExpression *expression = getExpressionUnaryPrefix();
 	while (check(TT_Star)) {
 		Token operator = parser.tokens[parser.current++];
-		AstExpression *right = getExpressionUnaryPostfix();
+		AstExpression *right = getExpressionUnaryPrefix();
 		expression = ast_initExpressionBinary(expression, right, operator);
 	}
 	return expression;
 }
 
-static AstExpression *getExpressionUnaryPostfix (void)
-{
-	AstExpression *left = getExpressionUnaryPrefix();
-	while (check(TT_Plus_Plus) || check(TT_Minus_Minus)) {
-		Token operator = parser.tokens[parser.current++];
-		left = ast_initExpressionPostfix(operator, left);
-	}
-	return left;
-}
-
 static AstExpression *getExpressionUnaryPrefix (void)
 {
-	if (check(TT_Minus) || check(TT_Bang) || check(TT_Tilde) || check(TT_Plus_Plus) || check(TT_Minus_Minus) || check(TT_And) || check(TT_Star)) {
+	if (check(TT_Minus) || check(TT_Bang) || check(TT_And) || check(TT_Star)) {
 		Token operator = parser.tokens[parser.current++];
 		AstExpression *right = getExpressionUnaryPrefix();
 		return ast_initExpressionPrefix(operator, right);
@@ -503,7 +302,7 @@ static AstExpression *getExpressionCallOrAccess (void)
 		Token rparen = expect(RParen, ')');
 		e = ast_initExpressionCall(e, lparen, rparen, arguments);
 	}
-	while (match(TT_Dot) || match(TT_Dot_Dot)) {
+	while (match(TT_Dot)) {
 		Token operator = parser.tokens[parser.current - 1];
 		Token mToken = expect(Identifier, member);
 		e = ast_initExpressionAccess(e, operator, mToken);
@@ -550,14 +349,7 @@ static DataType *getType (void)
 {
 	Token token = parser.tokens[parser.current++];
 	switch (token.type) {
-		case TT_U16: return dataType_initU16();
-		case TT_U32: return dataType_initU32();
 		case TT_U64: return dataType_initU64();
-		case TT_U8: return dataType_initU8();
-		case TT_I16: return dataType_initI16();
-		case TT_I32: return dataType_initI32();
-		case TT_I64: return dataType_initI64();
-		case TT_I8: return dataType_initI8();
 		case TT_Bool: return dataType_initBoolean();
 		case TT_Star: return dataType_initPointer(getType());
 		case TT_Struct: return dataType_initStruct(expect(Identifier, identifier), NULL);
