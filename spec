@@ -21,6 +21,7 @@
 * assignment
 * dereference
 * address of
+* name
 
 ======== Statements ========
 * expression statement
