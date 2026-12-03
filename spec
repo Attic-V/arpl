@@ -19,6 +19,8 @@
 * logical or
 * grouping
 * assignment
+* dereference
+* address of
 
 ======== Statements ========
 * expression statement
