@@ -60,6 +60,21 @@ struct token get_token(void)
 		return make_token(start, cur, token_eof);
 	}
 
+	switch (*cur) {
+	case '(':
+		cur++;
+		return make_token(start, cur, token_lparen);
+	case ')':
+		cur++;
+		return make_token(start, cur, token_rparen);
+	case '{':
+		cur++;
+		return make_token(start, cur, token_lbrace);
+	case '}':
+		cur++;
+		return make_token(start, cur, token_rbrace);
+	}
+
 	if (is_id_char(*cur)) {
 		while (is_id_char(*cur)) {
 			cur++;
