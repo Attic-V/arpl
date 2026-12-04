@@ -63,8 +63,9 @@ struct token get_token(void)
 
 	if (*cur == '\0') {
 		cur++;
+		struct token t = make_token(token_eof);
 		fclose(debug_fp);
-		return make_token(token_eof);
+		return t;
 	}
 
 	switch (*cur) {
