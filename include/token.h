@@ -11,6 +11,7 @@ enum token_type {
 	token_rbrace,
 	token_return,
 	token_ulong,
+	token_semicolon,
 };
 
 struct token {

@@ -75,6 +75,9 @@ struct token get_token(void)
 	case '}':
 		cur++;
 		return make_token(token_rbrace);
+	case ';':
+		cur++;
+		return make_token(token_semicolon);
 	}
 
 	if (is_id_char(*cur)) {

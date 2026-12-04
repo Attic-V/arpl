@@ -15,6 +15,7 @@ char *get_token_type_str(enum token_type type)
 	case token_rbrace: return "rbrace";
 	case token_return: return "return";
 	case token_ulong: return "ulong";
+	case token_semicolon: return "semicolon";
 	}
 
 	abort();
