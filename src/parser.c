@@ -40,15 +40,15 @@ static struct token advance(void)
 	return t;
 }
 
-void init_parser(void)
-{
-	rbuf_head = 0;
-	rbuf_tail = 0;
-}
-
 void parse(void)
 {
 	while (peek().type != token_eof) {
 		advance();
 	}
+}
+
+void init_parser(void)
+{
+	rbuf_head = 0;
+	rbuf_tail = 0;
 }
