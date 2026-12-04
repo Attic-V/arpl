@@ -8,6 +8,7 @@
 
 static char *start;
 static char *cur;
+static int line;
 
 static char *debug_path = "debug.tokens";
 static FILE *debug_fp;
@@ -26,6 +27,7 @@ static bool does_lex_equ(char *s)
 void init_scanner(char *source)
 {
 	cur = source;
+	line = 1;
 
 	remove(debug_path);
 	debug_fp = fopen(debug_path, "a");
@@ -37,10 +39,12 @@ struct token make_token(enum token_type type)
 		.type = type,
 		.lexeme = start,
 		.len = cur - start,
+		.line = line,
 	};
 
 	fprintf(
-		debug_fp, "%-15s '%.*s'\n",
+		debug_fp, "%7d %-15s '%.*s'\n",
+		token.line,
 		get_token_type_str(token.type),
 		token.len, token.lexeme
 	);
@@ -51,6 +55,7 @@ struct token make_token(enum token_type type)
 struct token get_token(void)
 {
 	while (isspace(*cur)) {
+		if (*cur == '\n') line++;
 		cur++;
 	}
 
@@ -102,7 +107,8 @@ struct token get_token(void)
 		if (start[0] == '0' && cur - start > 1) {
 			fprintf(
 				stderr,
-				"numbers starting with '0' must be zero\n"
+				"%d: numbers starting with '0' must be zero\n",
+				line
 			);
 			exit(1);
 		}
@@ -110,6 +116,6 @@ struct token get_token(void)
 		return make_token(token_number);
 	}
 
-	fprintf(stderr, "unexpected character '%c'\n", *cur);
+	fprintf(stderr, "%d: unexpected character '%c'\n", line, *cur);
 	exit(1);
 }
