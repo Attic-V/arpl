@@ -22,6 +22,8 @@
 * dereference
 * address of
 * name
+* indexer
+* field access
 
 ======== Statements ========
 * expression statement
