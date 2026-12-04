@@ -1,10 +1,16 @@
 #include <ctype.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "scanner.h"
 
 static char *cur;
+
+static bool is_id_char(char c)
+{
+	return islower(c) || c == '_';
+}
 
 void set_scanner_source(char *source)
 {
@@ -39,8 +45,8 @@ struct token get_token(void)
 		return make_token(start, cur, token_eof);
 	}
 
-	if (islower(*cur)) {
-		while (islower(*cur)) {
+	if (is_id_char(*cur)) {
+		while (is_id_char(*cur)) {
 			cur++;
 		}
 		return make_token(start, cur, token_identifier);
