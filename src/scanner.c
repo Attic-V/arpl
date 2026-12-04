@@ -38,6 +38,10 @@ struct token make_token(char *start, char *end, enum token_type type)
 
 struct token get_token(void)
 {
+	while (isspace(*cur)) {
+		cur++;
+	}
+
 	char *start = cur;
 
 	if (*cur == '\0') {
