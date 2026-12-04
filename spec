@@ -24,6 +24,10 @@
 * name
 * indexer
 * field access
+* number literal
+* boolean literal
+* character literal
+* string literal
 
 ======== Statements ========
 * expression statement
