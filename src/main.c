@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "file.h"
+#include "parser.h"
 #include "scanner.h"
 #include "token.h"
 
@@ -15,12 +16,9 @@ int main(int argc, char **argv)
 	char *source = read_file(path);
 
 	init_scanner(source);
+	init_parser();
 
-	struct token token;
-	for (;;) {
-		token = get_token();
-		if (token.type == token_eof) break;
-	}
+	parse();
 
 	return 0;
 }
