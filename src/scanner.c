@@ -94,6 +94,22 @@ struct token get_token(void)
 		return make_token(type);
 	}
 
+	if (isdigit(*cur)) {
+		while (isdigit(*cur)) {
+			cur++;
+		}
+
+		if (start[0] == '0' && cur - start > 1) {
+			fprintf(
+				stderr,
+				"numbers starting with '0' must be zero\n"
+			);
+			exit(1);
+		}
+
+		return make_token(token_number);
+	}
+
 	fprintf(stderr, "unexpected character '%c'\n", *cur);
 	exit(1);
 }
