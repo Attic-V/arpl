@@ -4,6 +4,7 @@
 enum token_type {
 	token_eof,
 	token_identifier,
+	token_fn,
 };
 
 struct token {
