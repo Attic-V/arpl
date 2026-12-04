@@ -15,9 +15,12 @@ int main(int argc, char **argv)
 	char *source = read_file(path);
 
 	set_scanner_source(source);
-	struct token token = get_token();
 
-	print_token(token);
+	struct token token;
+	for (;;) {
+		token = get_token();
+		if (token.type == token_eof) break;
+	}
 
 	return 0;
 }

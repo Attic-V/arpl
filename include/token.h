@@ -7,8 +7,10 @@ enum token_type {
 
 struct token {
 	enum token_type type;
+	char *lexeme;
+	int len;
 };
 
-void print_token(struct token token);
+char *get_token_type_str(enum token_type type);
 
 #endif

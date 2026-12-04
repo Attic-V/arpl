@@ -12,12 +12,21 @@ void set_scanner_source(char *source)
 
 struct token make_token(char *start, char *end, enum token_type type)
 {
-	(void)start;
-	(void)end;
-
-	return (struct token){
+	struct token token = {
 		.type = type,
+		.lexeme = start,
+		.len = end - start,
 	};
+
+	// save token to debug file here
+	printf(
+		"%s %.*s\n",
+		get_token_type_str(token.type),
+		token.len,
+		token.lexeme
+	);
+
+	return token;
 }
 
 struct token get_token(void)
