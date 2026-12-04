@@ -14,7 +14,7 @@ int main(int argc, char **argv)
 	char *path = argv[1];
 	char *source = read_file(path);
 
-	set_scanner_source(source);
+	init_scanner(source);
 
 	struct token token;
 	for (;;) {

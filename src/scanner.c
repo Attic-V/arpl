@@ -7,6 +7,8 @@
 #include "scanner.h"
 
 static char *cur;
+static char *debug_path = "debug.tokens";
+static FILE *debug_fp;
 
 static bool is_id_char(char c)
 {
@@ -19,9 +21,12 @@ static bool does_lex_equ(char *start, char *end, char *s)
 	return len == strlen(s) && strncmp(start, s, len) == 0;
 }
 
-void set_scanner_source(char *source)
+void init_scanner(char *source)
 {
 	cur = source;
+
+	remove(debug_path);
+	debug_fp = fopen(debug_path, "a");
 }
 
 struct token make_token(char *start, char *end, enum token_type type)
@@ -32,12 +37,10 @@ struct token make_token(char *start, char *end, enum token_type type)
 		.len = end - start,
 	};
 
-	// save token to debug file here
-	printf(
-		"%s '%.*s'\n",
+	fprintf(
+		debug_fp, "%-15s '%.*s'\n",
 		get_token_type_str(token.type),
-		token.len,
-		token.lexeme
+		token.len, token.lexeme
 	);
 
 	return token;
@@ -53,6 +56,7 @@ struct token get_token(void)
 
 	if (*cur == '\0') {
 		cur++;
+		fclose(debug_fp);
 		return make_token(start, cur, token_eof);
 	}
 

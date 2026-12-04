@@ -3,7 +3,7 @@
 
 #include "token.h"
 
-void set_scanner_source(char *source);
+void init_scanner(char *source);
 struct token get_token(void);
 
 #endif
