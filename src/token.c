@@ -13,6 +13,8 @@ char *get_token_type_str(enum token_type type)
 	case token_rparen: return "rparen";
 	case token_lbrace: return "lbrace";
 	case token_rbrace: return "rbrace";
+	case token_return: return "return";
+	case token_ulong: return "ulong";
 	}
 
 	abort();

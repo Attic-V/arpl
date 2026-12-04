@@ -9,6 +9,8 @@ enum token_type {
 	token_rparen,
 	token_lbrace,
 	token_rbrace,
+	token_return,
+	token_ulong,
 };
 
 struct token {

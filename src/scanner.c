@@ -83,6 +83,8 @@ struct token get_token(void)
 		enum token_type type = token_identifier;
 
 		if (does_lex_equ(start, cur, "fn")) type = token_fn;
+		if (does_lex_equ(start, cur, "return")) type = token_return;
+		if (does_lex_equ(start, cur, "ulong")) type = token_ulong;
 
 		return make_token(start, cur, type);
 	}
