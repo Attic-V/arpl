@@ -1,3 +1,4 @@
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -20,7 +21,7 @@ struct token make_token(char *start, char *end, enum token_type type)
 
 	// save token to debug file here
 	printf(
-		"%s %.*s\n",
+		"%s '%.*s'\n",
 		get_token_type_str(token.type),
 		token.len,
 		token.lexeme
@@ -36,6 +37,13 @@ struct token get_token(void)
 	if (*cur == '\0') {
 		cur++;
 		return make_token(start, cur, token_eof);
+	}
+
+	if (islower(*cur)) {
+		while (islower(*cur)) {
+			cur++;
+		}
+		return make_token(start, cur, token_identifier);
 	}
 
 	fprintf(stderr, "unexpected character '%c'\n", *cur);

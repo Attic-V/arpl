@@ -3,6 +3,7 @@
 
 enum token_type {
 	token_eof,
+	token_identifier,
 };
 
 struct token {
