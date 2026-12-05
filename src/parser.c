@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "ir.h"
+#include "ir_debug.h"
 #include "parser.h"
 #include "scanner.h"
 #include "token.h"
@@ -90,7 +91,9 @@ struct ir parse(void)
 		fns[len++] = fn;
 	}
 
-	return new_ir(len, fns);
+	struct ir ir = new_ir(len, fns);
+	debug_ir(ir);
+	return ir;
 }
 
 void init_parser(void)
