@@ -42,13 +42,12 @@ static struct token advance(void)
 	return t;
 }
 
-static void expect(enum token_type type)
+static struct token consume(enum token_type type)
 {
 	struct token t = peek();
 
 	if (t.type == type) {
-		advance();
-		return;
+		return advance();
 	}
 
 	fprintf(
@@ -60,16 +59,16 @@ static void expect(enum token_type type)
 
 static void get_decl(void)
 {
-	expect(token_fn);
-	expect(token_identifier);
-	expect(token_lparen);
-	expect(token_rparen);
-	expect(token_ulong);
-	expect(token_lbrace);
-	expect(token_return);
-	expect(token_number);
-	expect(token_semicolon);
-	expect(token_rbrace);
+	consume(token_fn);
+	consume(token_identifier);
+	consume(token_lparen);
+	consume(token_rparen);
+	consume(token_ulong);
+	consume(token_lbrace);
+	consume(token_return);
+	consume(token_number);
+	consume(token_semicolon);
+	consume(token_rbrace);
 }
 
 void parse(void)
