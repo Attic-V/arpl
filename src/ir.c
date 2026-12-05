@@ -28,6 +28,11 @@ static struct ir_ins new_ins(enum ir_ins_type type)
 	};
 }
 
+struct ir_ins new_ir_mul(void)
+{
+	return new_ins(ir_mul);
+}
+
 struct ir_ins new_ir_push(struct ir_imm imm)
 {
 	struct ir_ins ins = new_ins(ir_push);

@@ -82,6 +82,9 @@ struct token get_token(void)
 	case '+':
 		cur++;
 		return make_token(token_plus);
+	case '*':
+		cur++;
+		return make_token(token_star);
 	}
 
 	if (is_id_char(*cur)) {

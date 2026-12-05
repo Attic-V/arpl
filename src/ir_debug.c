@@ -43,11 +43,18 @@ static void visit_add(struct ir_add add)
 	emit("add\n");
 }
 
+static void visit_mul(struct ir_mul mul)
+{
+	(void)mul;
+	emit("mul\n");
+}
+
 static void visit_ins(struct ir_ins ins)
 {
 	switch (ins.type) {
 	case ir_push: visit_push(ins.push); break;
 	case ir_add: visit_add(ins.add); break;
+	case ir_mul: visit_mul(ins.mul); break;
 	}
 }
 

@@ -16,6 +16,7 @@ enum token_type {
 	token_number,
 	token_true,
 	token_false,
+	token_star,
 };
 
 struct token {

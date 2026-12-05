@@ -136,14 +136,39 @@ static struct dtype *get_primary(void)
 	}
 }
 
-static struct dtype *get_sum(void)
+static struct dtype *get_product(void)
 {
 	struct dtype *ltype = get_primary();
+
+	while (check(token_star)) {
+		struct token token = consume(token_star);
+
+		struct dtype *rtype = get_primary();
+
+		if (ltype->type != dtype_ulong || rtype->type != dtype_ulong) {
+			fprintf(
+				stderr,
+				"%d: arg to product must be of type ulong\n",
+				token.line
+			);
+			exit(1);
+		}
+
+		emit(new_ir_mul());
+		ltype = new_dtype_ulong();
+	}
+
+	return ltype;
+}
+
+static struct dtype *get_sum(void)
+{
+	struct dtype *ltype = get_product();
 
 	while (check(token_plus)) {
 		struct token token = consume(token_plus);
 
-		struct dtype *rtype = get_primary();
+		struct dtype *rtype = get_product();
 
 		if (ltype->type != dtype_ulong || rtype->type != dtype_ulong) {
 			fprintf(
