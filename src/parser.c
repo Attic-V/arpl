@@ -59,39 +59,17 @@ static struct token consume(enum token_type type)
 	exit(1);
 }
 
-static struct ir_fn get_decl(void)
-{
-	consume(token_fn);
-	struct token id = consume(token_identifier);
-	consume(token_lparen);
-	consume(token_rparen);
-	consume(token_ulong);
-	consume(token_lbrace);
-	consume(token_return);
-	consume(token_number);
-	consume(token_semicolon);
-	consume(token_rbrace);
-
-	return new_ir_fn(id);
-}
-
 struct ir parse(void)
 {
-	size_t len = 0;
-	size_t cap = 1;
-	struct ir_fn *fns = malloc(sizeof(*fns) * cap);
+	struct token number = consume(token_number);
 
-	while (peek().type != token_eof) {
-		struct ir_fn fn = get_decl();
+	char *buf = malloc(number.len + 1);
+	sprintf(buf, "%.*s", number.len, number.lexeme);
 
-		if (len == cap) {
-			fns = realloc(fns, sizeof(*fns) * (cap *= 2));
-		}
+	uint64_t value = strtoull(buf, NULL, 10);
+	struct ir_ins ins = new_ir_push(value);
 
-		fns[len++] = fn;
-	}
-
-	struct ir ir = new_ir(len, fns);
+	struct ir ir = new_ir(ins);
 	debug_ir(ir);
 	return ir;
 }

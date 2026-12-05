@@ -1,20 +1,28 @@
 #ifndef ir_h
 #define ir_h
 
-#include <stddef.h>
+#include <stdint.h>
 
-#include "token.h"
+struct ir_push {
+	uint64_t value;
+};
 
-struct ir_fn {
-	struct token id;
+enum ir_ins_type {
+	ir_push,
+};
+
+struct ir_ins {
+	enum ir_ins_type type;
+	union {
+		struct ir_push push;
+	};
 };
 
 struct ir {
-	size_t fn_arr_len;
-	struct ir_fn *fn_arr;
+	struct ir_ins ins;
 };
 
-struct ir_fn new_ir_fn(struct token id);
-struct ir new_ir(size_t fn_arr_len, struct ir_fn *fn_arr);
+struct ir_ins new_ir_push(uint64_t value);
+struct ir new_ir(struct ir_ins ins);
 
 #endif

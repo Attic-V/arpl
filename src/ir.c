@@ -1,16 +1,22 @@
 #include "ir.h"
 
-struct ir_fn new_ir_fn(struct token id)
+static struct ir_ins new_ins(enum ir_ins_type type)
 {
-	return (struct ir_fn){
-		.id = id,
+	return (struct ir_ins){
+		.type = type,
 	};
 }
 
-struct ir new_ir(size_t fn_arr_len, struct ir_fn *fn_arr)
+struct ir_ins new_ir_push(uint64_t value)
+{
+	struct ir_ins ins = new_ins(ir_push);
+	ins.push.value = value;
+	return ins;
+}
+
+struct ir new_ir(struct ir_ins ins)
 {
 	return (struct ir){
-		.fn_arr_len = fn_arr_len,
-		.fn_arr = fn_arr,
+		.ins = ins,
 	};
 }

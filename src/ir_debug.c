@@ -16,9 +16,21 @@ static void emit(char *fmt, ...)
 	va_end(ap);
 }
 
-static void visit_fn(struct ir_fn fn)
+static void visit_push(struct ir_push push)
 {
-	emit("%.*s\n", fn.id.len, fn.id.lexeme);
+	emit("push %llu\n", push.value);
+}
+
+static void visit_ins(struct ir_ins ins)
+{
+	switch (ins.type) {
+	case ir_push: visit_push(ins.push); break;
+	}
+}
+
+static void visit_ir(struct ir ir)
+{
+	visit_ins(ir.ins);
 }
 
 void debug_ir(struct ir ir)
@@ -26,9 +38,7 @@ void debug_ir(struct ir ir)
 	remove(debug_path);
 	debug_fp = fopen(debug_path, "a");
 
-	for (size_t i = 0; i < ir.fn_arr_len; i++) {
-		visit_fn(ir.fn_arr[i]);
-	}
+	visit_ir(ir);
 
 	fclose(debug_fp);
 }
