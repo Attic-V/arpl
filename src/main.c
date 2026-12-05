@@ -17,8 +17,8 @@ int main(int argc, char **argv)
 	char *source = read_file(path);
 
 	init_scanner(source);
-	init_parser();
 
+	init_parser();
 	parse();
 
 	return 0;
