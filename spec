@@ -40,6 +40,7 @@
 ======== Declarations ========
 * function
 * struct
+* prototype
 
 ======== Linkage ========
 * global (functions have internal linkage by default and can be declared global
