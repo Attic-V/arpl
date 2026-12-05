@@ -3,6 +3,16 @@
 
 #include "token.h"
 
+struct token new_token(enum token_type type, char *lexeme, int len, int line)
+{
+	return (struct token){
+		.type = type,
+		.lexeme = lexeme,
+		.len = len,
+		.line = line,
+	};
+}
+
 char *get_token_type_str(enum token_type type)
 {
 	switch (type) {

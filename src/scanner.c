@@ -35,12 +35,7 @@ void init_scanner(char *source)
 
 struct token make_token(enum token_type type)
 {
-	struct token token = {
-		.type = type,
-		.lexeme = start,
-		.len = cur - start,
-		.line = line,
-	};
+	struct token token = new_token(type, start, cur - start, line);
 
 	fprintf(
 		debug_fp, "%7d %-15s '%.*s'\n",

@@ -22,6 +22,8 @@ struct token {
 	int line;
 };
 
+struct token new_token(enum token_type type, char *lexeme, int len, int line);
+
 char *get_token_type_str(enum token_type type);
 
 #endif
