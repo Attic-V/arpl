@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "dtype.h"
 #include "ir.h"
 #include "ir_debug.h"
 #include "parser.h"
@@ -89,7 +90,7 @@ static void emit(struct ir_ins ins)
 	ins_arr[ins_arr_len++] = ins;
 }
 
-static void get_primary_number(void)
+static struct dtype *get_primary_number(void)
 {
 	struct token number = consume(token_number);
 
@@ -101,9 +102,11 @@ static void get_primary_number(void)
 	struct ir_ins ins = new_ir_push(imm);
 
 	emit(ins);
+
+	return new_dtype_ulong();
 }
 
-static void get_primary_bool(void)
+static struct dtype *get_primary_bool(void)
 {
 	struct ir_imm imm;
 
@@ -114,14 +117,16 @@ static void get_primary_bool(void)
 	}
 
 	emit(new_ir_push(imm));
+
+	return new_dtype_bool();
 }
 
-static void get_primary(void)
+static struct dtype *get_primary(void)
 {
 	switch (peek().type) {
-	case token_number: get_primary_number(); break;
-	case token_true: get_primary_bool(); break;
-	case token_false: get_primary_bool(); break;
+	case token_number: return get_primary_number();
+	case token_true: return get_primary_bool();
+	case token_false: return get_primary_bool();
 	default:
 		fprintf(
 			stderr, "%d: expected expression, found %s\n",
@@ -131,14 +136,35 @@ static void get_primary(void)
 	}
 }
 
-static void get_sum(void)
+static struct dtype *get_sum(void)
 {
-	get_primary();
+	struct dtype *ltype = get_primary();
 
-	while (match(token_plus)) {
-		get_primary();
+	while (check(token_plus)) {
+		struct token token = consume(token_plus);
+
+		struct dtype *rtype = get_primary();
+
+		if (ltype->type != dtype_ulong || rtype->type != dtype_ulong) {
+			fprintf(
+				stderr,
+				"%d: argument to addition must "
+				"be of type ulong\n",
+				token.line
+			);
+			exit(1);
+		}
+
 		emit(new_ir_add());
+		ltype = new_dtype_ulong();
 	}
+
+	return ltype;
+}
+
+static struct dtype *get_expr(void)
+{
+	return get_sum();
 }
 
 struct ir parse(void)
@@ -147,7 +173,8 @@ struct ir parse(void)
 	ins_arr_cap = 1;
 	ins_arr = malloc(sizeof(*ins_arr) * ins_arr_cap);
 
-	get_sum();
+	get_expr();
+	(void)match;
 
 	struct ir ir = new_ir(ins_arr, ins_arr_len);
 	debug_ir(ir);
