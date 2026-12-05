@@ -135,7 +135,7 @@ static void get_sum(void)
 {
 	get_primary();
 
-	if (match(token_plus)) {
+	while (match(token_plus)) {
 		get_primary();
 		emit(new_ir_add());
 	}
