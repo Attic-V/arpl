@@ -30,7 +30,9 @@ static void visit_ins(struct ir_ins ins)
 
 static void visit_ir(struct ir ir)
 {
-	visit_ins(ir.ins);
+	for (size_t i = 0; i < ir.ins_arr_len; i++) {
+		visit_ins(ir.ins_arr[i]);
+	}
 }
 
 void debug_ir(struct ir ir)

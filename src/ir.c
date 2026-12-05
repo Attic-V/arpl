@@ -14,9 +14,10 @@ struct ir_ins new_ir_push(uint64_t value)
 	return ins;
 }
 
-struct ir new_ir(struct ir_ins ins)
+struct ir new_ir(struct ir_ins *ins_arr, size_t ins_arr_len)
 {
 	return (struct ir){
-		.ins = ins,
+		.ins_arr = ins_arr,
+		.ins_arr_len = ins_arr_len,
 	};
 }

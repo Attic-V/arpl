@@ -16,6 +16,10 @@ static struct token rbuf[rbuf_size];
 static int rbuf_head;
 static int rbuf_tail;
 
+static struct ir_ins *ins_arr;
+static size_t ins_arr_len;
+static size_t ins_arr_cap;
+
 static void buffer_next_token(void)
 {
 	assert(!rbuf_is_full);
@@ -59,7 +63,17 @@ static struct token consume(enum token_type type)
 	exit(1);
 }
 
-struct ir parse(void)
+static void emit(struct ir_ins ins)
+{
+	if (ins_arr_len == ins_arr_cap) {
+		ins_arr_cap *= 2;
+		ins_arr = realloc(ins_arr, sizeof(*ins_arr) * ins_arr_cap);
+	}
+
+	ins_arr[ins_arr_len++] = ins;
+}
+
+static void get_primary(void)
 {
 	struct token number = consume(token_number);
 
@@ -69,7 +83,18 @@ struct ir parse(void)
 	uint64_t value = strtoull(buf, NULL, 10);
 	struct ir_ins ins = new_ir_push(value);
 
-	struct ir ir = new_ir(ins);
+	emit(ins);
+}
+
+struct ir parse(void)
+{
+	ins_arr_len = 0;
+	ins_arr_cap = 1;
+	ins_arr = malloc(sizeof(*ins_arr) * ins_arr_cap);
+
+	get_primary();
+
+	struct ir ir = new_ir(ins_arr, ins_arr_len);
 	debug_ir(ir);
 	return ir;
 }
