@@ -21,10 +21,17 @@ static void visit_push(struct ir_push push)
 	emit("push %llu\n", push.value);
 }
 
+static void visit_add(struct ir_add add)
+{
+	(void)add;
+	emit("add\n");
+}
+
 static void visit_ins(struct ir_ins ins)
 {
 	switch (ins.type) {
 	case ir_push: visit_push(ins.push); break;
+	case ir_add: visit_add(ins.add); break;
 	}
 }
 

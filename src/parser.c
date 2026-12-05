@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -48,6 +49,21 @@ static struct token advance(void)
 	return t;
 }
 
+static bool check(enum token_type type)
+{
+	return peek().type == type;
+}
+
+static bool match(enum token_type type)
+{
+	if (check(type)) {
+		advance();
+		return true;
+	}
+
+	return false;
+}
+
 static struct token consume(enum token_type type)
 {
 	struct token t = peek();
@@ -86,13 +102,23 @@ static void get_primary(void)
 	emit(ins);
 }
 
+static void get_sum(void)
+{
+	get_primary();
+
+	if (match(token_plus)) {
+		get_primary();
+		emit(new_ir_add());
+	}
+}
+
 struct ir parse(void)
 {
 	ins_arr_len = 0;
 	ins_arr_cap = 1;
 	ins_arr = malloc(sizeof(*ins_arr) * ins_arr_cap);
 
-	get_primary();
+	get_sum();
 
 	struct ir ir = new_ir(ins_arr, ins_arr_len);
 	debug_ir(ir);

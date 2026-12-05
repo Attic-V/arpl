@@ -8,6 +8,7 @@ enum token_type {
 	token_lparen,
 	token_rparen,
 	token_lbrace,
+	token_plus,
 	token_rbrace,
 	token_return,
 	token_ulong,
