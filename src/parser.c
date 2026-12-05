@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "ir.h"
 #include "parser.h"
 #include "scanner.h"
 #include "token.h"
@@ -57,10 +58,10 @@ static struct token consume(enum token_type type)
 	exit(1);
 }
 
-static void get_decl(void)
+static struct ir_fn get_decl(void)
 {
 	consume(token_fn);
-	consume(token_identifier);
+	struct token id = consume(token_identifier);
 	consume(token_lparen);
 	consume(token_rparen);
 	consume(token_ulong);
@@ -69,13 +70,27 @@ static void get_decl(void)
 	consume(token_number);
 	consume(token_semicolon);
 	consume(token_rbrace);
+
+	return new_ir_fn(id);
 }
 
-void parse(void)
+struct ir parse(void)
 {
+	size_t len = 0;
+	size_t cap = 1;
+	struct ir_fn *fns = malloc(sizeof(*fns) * cap);
+
 	while (peek().type != token_eof) {
-		get_decl();
+		struct ir_fn fn = get_decl();
+
+		if (len == cap) {
+			fns = realloc(fns, sizeof(*fns) * (cap *= 2));
+		}
+
+		fns[len++] = fn;
 	}
+
+	return new_ir(len, fns);
 }
 
 void init_parser(void)

@@ -1,6 +1,8 @@
 #include <stdio.h>
 
 #include "file.h"
+#include "ir.h"
+#include "ir_debug.h"
 #include "parser.h"
 #include "scanner.h"
 #include "token.h"
@@ -18,7 +20,8 @@ int main(int argc, char **argv)
 	init_scanner(source);
 	init_parser();
 
-	parse();
+	struct ir ir = parse();
+	debug_ir(ir);
 
 	return 0;
 }

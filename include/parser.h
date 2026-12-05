@@ -2,6 +2,6 @@
 #define parser_h
 
 void init_parser(void);
-void parse(void);
+struct ir parse(void);
 
 #endif
