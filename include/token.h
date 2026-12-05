@@ -14,6 +14,8 @@ enum token_type {
 	token_ulong,
 	token_semicolon,
 	token_number,
+	token_true,
+	token_false,
 };
 
 struct token {

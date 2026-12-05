@@ -1,21 +1,25 @@
 #ifndef ir_h
 #define ir_h
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
 enum ir_imm_type {
 	ir_ulong,
+	ir_bool,
 };
 
 struct ir_imm {
 	enum ir_imm_type type;
 	union {
 		uint64_t ulong_;
+		bool bool_;
 	};
 };
 
 struct ir_imm new_ir_imm_ulong(uint64_t val);
+struct ir_imm new_ir_imm_bool(bool val);
 
 struct ir_push {
 	struct ir_imm imm;

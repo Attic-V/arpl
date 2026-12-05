@@ -28,6 +28,8 @@ char *get_token_type_str(enum token_type type)
 	case token_semicolon: return "semicolon";
 	case token_number: return "number";
 	case token_plus: return "plus";
+	case token_true: return "true";
+	case token_false: return "false";
 	}
 
 	abort();

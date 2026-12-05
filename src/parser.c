@@ -89,7 +89,7 @@ static void emit(struct ir_ins ins)
 	ins_arr[ins_arr_len++] = ins;
 }
 
-static void get_primary(void)
+static void get_primary_number(void)
 {
 	struct token number = consume(token_number);
 
@@ -101,6 +101,34 @@ static void get_primary(void)
 	struct ir_ins ins = new_ir_push(imm);
 
 	emit(ins);
+}
+
+static void get_primary_bool(void)
+{
+	struct ir_imm imm;
+
+	switch (advance().type) {
+	case token_true: imm = new_ir_imm_bool(true); break;
+	case token_false: imm = new_ir_imm_bool(false); break;
+	default: abort();
+	}
+
+	emit(new_ir_push(imm));
+}
+
+static void get_primary(void)
+{
+	switch (peek().type) {
+	case token_number: get_primary_number(); break;
+	case token_true: get_primary_bool(); break;
+	case token_false: get_primary_bool(); break;
+	default:
+		fprintf(
+			stderr, "%d: expected expression, found %s\n",
+			peek().line, get_token_type_str(peek().type)
+		);
+		exit(1);
+	}
 }
 
 static void get_sum(void)

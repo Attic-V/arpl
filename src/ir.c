@@ -14,6 +14,13 @@ struct ir_imm new_ir_imm_ulong(uint64_t val)
 	return imm;
 }
 
+struct ir_imm new_ir_imm_bool(bool val)
+{
+	struct ir_imm imm = new_imm(ir_bool);
+	imm.bool_ = val;
+	return imm;
+}
+
 static struct ir_ins new_ins(enum ir_ins_type type)
 {
 	return (struct ir_ins){

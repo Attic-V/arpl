@@ -24,6 +24,9 @@ static void visit_imm(struct ir_imm imm)
 	case ir_ulong:
 		emit("ulong %llu", imm.ulong_);
 		break;
+	case ir_bool:
+		emit("bool %s", imm.bool_ ? "true" : "false");
+		break;
 	}
 }
 

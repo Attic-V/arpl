@@ -94,6 +94,8 @@ struct token get_token(void)
 		if (does_lex_equ("fn")) type = token_fn;
 		if (does_lex_equ("return")) type = token_return;
 		if (does_lex_equ("ulong")) type = token_ulong;
+		if (does_lex_equ("true")) type = token_true;
+		if (does_lex_equ("false")) type = token_false;
 
 		return make_token(type);
 	}
