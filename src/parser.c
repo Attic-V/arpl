@@ -1,4 +1,6 @@
 #include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 #include "parser.h"
 #include "scanner.h"
@@ -40,10 +42,40 @@ static struct token advance(void)
 	return t;
 }
 
+static void expect(enum token_type type)
+{
+	struct token t = peek();
+
+	if (t.type == type) {
+		advance();
+		return;
+	}
+
+	fprintf(
+		stderr, "%d: expected %s, found %s\n",
+		t.line, get_token_type_str(type), get_token_type_str(t.type)
+	);
+	exit(1);
+}
+
+static void get_decl(void)
+{
+	expect(token_fn);
+	expect(token_identifier);
+	expect(token_lparen);
+	expect(token_rparen);
+	expect(token_ulong);
+	expect(token_lbrace);
+	expect(token_return);
+	expect(token_number);
+	expect(token_semicolon);
+	expect(token_rbrace);
+}
+
 void parse(void)
 {
 	while (peek().type != token_eof) {
-		advance();
+		get_decl();
 	}
 }
 
