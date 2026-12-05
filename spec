@@ -24,6 +24,10 @@
 * name
 * indexer
 * field access
+* number literal
+* boolean literal
+* character literal
+* string literal
 
 ======== Statements ========
 * expression statement
@@ -36,6 +40,7 @@
 ======== Declarations ========
 * function
 * struct
+* prototype
 
 ======== Linkage ========
 * global (functions have internal linkage by default and can be declared global
