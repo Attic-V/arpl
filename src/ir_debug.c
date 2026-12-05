@@ -16,9 +16,22 @@ static void emit(char *fmt, ...)
 	va_end(ap);
 }
 
+static void visit_imm(struct ir_imm imm)
+{
+	emit("imm ");
+
+	switch (imm.type) {
+	case ir_ulong:
+		emit("ulong %llu", imm.ulong_);
+		break;
+	}
+}
+
 static void visit_push(struct ir_push push)
 {
-	emit("push %llu\n", push.value);
+	emit("push ");
+	visit_imm(push.imm);
+	emit("\n");
 }
 
 static void visit_add(struct ir_add add)

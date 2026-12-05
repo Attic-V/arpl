@@ -1,5 +1,19 @@
 #include "ir.h"
 
+static struct ir_imm new_imm(enum ir_imm_type type)
+{
+	return (struct ir_imm){
+		.type = type,
+	};
+}
+
+struct ir_imm new_ir_imm_ulong(uint64_t val)
+{
+	struct ir_imm imm = new_imm(ir_ulong);
+	imm.ulong_ = val;
+	return imm;
+}
+
 static struct ir_ins new_ins(enum ir_ins_type type)
 {
 	return (struct ir_ins){
@@ -7,10 +21,10 @@ static struct ir_ins new_ins(enum ir_ins_type type)
 	};
 }
 
-struct ir_ins new_ir_push(uint64_t value)
+struct ir_ins new_ir_push(struct ir_imm imm)
 {
 	struct ir_ins ins = new_ins(ir_push);
-	ins.push.value = value;
+	ins.push.imm = imm;
 	return ins;
 }
 

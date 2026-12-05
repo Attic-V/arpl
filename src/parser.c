@@ -95,9 +95,10 @@ static void get_primary(void)
 
 	char *buf = malloc(number.len + 1);
 	sprintf(buf, "%.*s", number.len, number.lexeme);
-
 	uint64_t value = strtoull(buf, NULL, 10);
-	struct ir_ins ins = new_ir_push(value);
+
+	struct ir_imm imm = new_ir_imm_ulong(value);
+	struct ir_ins ins = new_ir_push(imm);
 
 	emit(ins);
 }

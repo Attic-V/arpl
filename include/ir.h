@@ -4,8 +4,21 @@
 #include <stddef.h>
 #include <stdint.h>
 
+enum ir_imm_type {
+	ir_ulong,
+};
+
+struct ir_imm {
+	enum ir_imm_type type;
+	union {
+		uint64_t ulong_;
+	};
+};
+
+struct ir_imm new_ir_imm_ulong(uint64_t val);
+
 struct ir_push {
-	uint64_t value;
+	struct ir_imm imm;
 };
 
 struct ir_add {
@@ -25,13 +38,14 @@ struct ir_ins {
 	};
 };
 
+struct ir_ins new_ir_push(struct ir_imm imm);
+struct ir_ins new_ir_add(void);
+
 struct ir {
 	struct ir_ins *ins_arr;
 	size_t ins_arr_len;
 };
 
-struct ir_ins new_ir_push(uint64_t value);
-struct ir_ins new_ir_add(void);
 struct ir new_ir(struct ir_ins *ins_arr, size_t ins_arr_len);
 
 #endif
