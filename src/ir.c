@@ -46,6 +46,12 @@ struct ir_ins new_ir_add(void)
 	return ins;
 }
 
+struct ir_ins new_ir_pop(void)
+{
+	struct ir_ins ins = new_ins(ir_pop);
+	return ins;
+}
+
 struct ir new_ir(struct ir_ins *ins_arr, size_t ins_arr_len)
 {
 	return (struct ir){

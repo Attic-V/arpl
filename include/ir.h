@@ -33,10 +33,15 @@ struct ir_mul {
 	char _;
 };
 
+struct ir_pop {
+	char _;
+};
+
 enum ir_ins_type {
 	ir_push,
 	ir_add,
 	ir_mul,
+	ir_pop,
 };
 
 struct ir_ins {
@@ -45,12 +50,14 @@ struct ir_ins {
 		struct ir_push push;
 		struct ir_add add;
 		struct ir_mul mul;
+		struct ir_pop pop;
 	};
 };
 
 struct ir_ins new_ir_push(struct ir_imm imm);
 struct ir_ins new_ir_add(void);
 struct ir_ins new_ir_mul(void);
+struct ir_ins new_ir_pop(void);
 
 struct ir {
 	struct ir_ins *ins_arr;

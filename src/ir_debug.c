@@ -49,12 +49,19 @@ static void visit_mul(struct ir_mul mul)
 	emit("mul\n");
 }
 
+static void visit_pop(struct ir_pop pop)
+{
+	(void)pop;
+	emit("pop\n");
+}
+
 static void visit_ins(struct ir_ins ins)
 {
 	switch (ins.type) {
 	case ir_push: visit_push(ins.push); break;
 	case ir_add: visit_add(ins.add); break;
 	case ir_mul: visit_mul(ins.mul); break;
+	case ir_pop: visit_pop(ins.pop); break;
 	}
 }
 

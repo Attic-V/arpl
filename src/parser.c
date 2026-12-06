@@ -192,13 +192,26 @@ static struct dtype *get_expr(void)
 	return get_sum();
 }
 
+static void get_expstm(void)
+{
+	get_expr();
+	consume(token_semicolon);
+
+	emit(new_ir_pop());
+}
+
+static void get_stmt(void)
+{
+	get_expstm();
+}
+
 struct ir parse(void)
 {
 	ins_arr_len = 0;
 	ins_arr_cap = 1;
 	ins_arr = malloc(sizeof(*ins_arr) * ins_arr_cap);
 
-	get_expr();
+	get_stmt();
 	(void)match;
 
 	struct ir ir = new_ir(ins_arr, ins_arr_len);
