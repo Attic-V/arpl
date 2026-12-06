@@ -55,6 +55,27 @@ static void visit_pop(struct ir_pop pop)
 	emit("pop\n");
 }
 
+static void visit_label(struct ir_label label)
+{
+	emit("label %d\n", label.id);
+}
+
+static void visit_not(struct ir_not not)
+{
+	(void)not;
+	emit("not\n");
+}
+
+static void visit_jmp(struct ir_jmp jmp)
+{
+	emit("jmp %d\n", jmp.label_id);
+}
+
+static void visit_jmpif(struct ir_jmpif jmpif)
+{
+	emit("jmpif %d\n", jmpif.label_id);
+}
+
 static void visit_ins(struct ir_ins ins)
 {
 	switch (ins.type) {
@@ -62,6 +83,10 @@ static void visit_ins(struct ir_ins ins)
 	case ir_add: visit_add(ins.add); break;
 	case ir_mul: visit_mul(ins.mul); break;
 	case ir_pop: visit_pop(ins.pop); break;
+	case ir_label: visit_label(ins.label); break;
+	case ir_not: visit_not(ins.not); break;
+	case ir_jmp: visit_jmp(ins.jmp); break;
+	case ir_jmpif: visit_jmpif(ins.jmpif); break;
 	}
 }
 

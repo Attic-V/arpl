@@ -99,6 +99,7 @@ struct token get_token(void)
 		if (does_lex_equ("ulong")) type = token_ulong;
 		if (does_lex_equ("true")) type = token_true;
 		if (does_lex_equ("false")) type = token_false;
+		if (does_lex_equ("while")) type = token_while;
 
 		return make_token(type);
 	}

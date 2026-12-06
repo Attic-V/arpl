@@ -22,6 +22,8 @@ static struct ir_ins *ins_arr;
 static size_t ins_arr_len;
 static size_t ins_arr_cap;
 
+static void get_stmt(void);
+
 static void buffer_next_token(void)
 {
 	assert(!rbuf_is_full);
@@ -200,9 +202,40 @@ static void get_expstm(void)
 	emit(new_ir_pop());
 }
 
+static void get_while(void)
+{
+	struct ir_ins loop_label = new_ir_label();
+	struct ir_ins exit_label = new_ir_label();
+
+	struct token key_tok = consume(token_while);
+	consume(token_lparen);
+
+	emit(loop_label);
+	struct dtype *condition_type = get_expr();
+	emit(new_ir_not());
+	emit(new_ir_jmpif(exit_label));
+
+	consume(token_rparen);
+
+	get_stmt();
+	emit(new_ir_jmp(loop_label));
+	emit(exit_label);
+
+	if (condition_type->type != dtype_bool) {
+		fprintf(
+			stderr, "%d: condition to while must be a bool\n",
+			key_tok.line
+		);
+		exit(1);
+	}
+}
+
 static void get_stmt(void)
 {
-	get_expstm();
+	switch (peek().type) {
+	case token_while: get_while(); break;
+	default: get_expstm(); break;
+	}
 }
 
 struct ir parse(void)

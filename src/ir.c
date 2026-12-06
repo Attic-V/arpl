@@ -28,6 +28,34 @@ static struct ir_ins new_ins(enum ir_ins_type type)
 	};
 }
 
+struct ir_ins new_ir_not(void)
+{
+	return new_ins(ir_not);
+}
+
+struct ir_ins new_ir_jmp(struct ir_ins label)
+{
+	struct ir_ins ins = new_ins(ir_jmp);
+	ins.jmp.label_id = label.label.id;
+	return ins;
+}
+
+struct ir_ins new_ir_jmpif(struct ir_ins label)
+{
+	struct ir_ins ins = new_ins(ir_jmpif);
+	ins.jmpif.label_id = label.label.id;
+	return ins;
+}
+
+struct ir_ins new_ir_label(void)
+{
+	static int id = 0;
+
+	struct ir_ins ins = new_ins(ir_label);
+	ins.label.id = id++;
+	return ins;
+}
+
 struct ir_ins new_ir_mul(void)
 {
 	return new_ins(ir_mul);

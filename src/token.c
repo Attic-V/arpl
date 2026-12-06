@@ -31,6 +31,7 @@ char *get_token_type_str(enum token_type type)
 	case token_true: return "true";
 	case token_false: return "false";
 	case token_star: return "star";
+	case token_while: return "while";
 	}
 
 	abort();

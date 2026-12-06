@@ -37,11 +37,31 @@ struct ir_pop {
 	char _;
 };
 
+struct ir_label {
+	int id;
+};
+
+struct ir_not {
+	char _;
+};
+
+struct ir_jmp {
+	int label_id;
+};
+
+struct ir_jmpif {
+	int label_id;
+};
+
 enum ir_ins_type {
 	ir_push,
 	ir_add,
 	ir_mul,
 	ir_pop,
+	ir_label,
+	ir_not,
+	ir_jmp,
+	ir_jmpif,
 };
 
 struct ir_ins {
@@ -51,6 +71,10 @@ struct ir_ins {
 		struct ir_add add;
 		struct ir_mul mul;
 		struct ir_pop pop;
+		struct ir_label label;
+		struct ir_not not;
+		struct ir_jmp jmp;
+		struct ir_jmpif jmpif;
 	};
 };
 
@@ -58,6 +82,10 @@ struct ir_ins new_ir_push(struct ir_imm imm);
 struct ir_ins new_ir_add(void);
 struct ir_ins new_ir_mul(void);
 struct ir_ins new_ir_pop(void);
+struct ir_ins new_ir_label(void);
+struct ir_ins new_ir_not(void);
+struct ir_ins new_ir_jmp(struct ir_ins label);
+struct ir_ins new_ir_jmpif(struct ir_ins label);
 
 struct ir {
 	struct ir_ins *ins_arr;
