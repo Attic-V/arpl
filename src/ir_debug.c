@@ -78,6 +78,10 @@ static void visit_jmpif(struct ir_jmpif jmpif)
 
 static void visit_ins(struct ir_ins ins)
 {
+	if (ins.type != ir_label) {
+		emit("\t");
+	}
+
 	switch (ins.type) {
 	case ir_push: visit_push(ins.push); break;
 	case ir_add: visit_add(ins.add); break;
