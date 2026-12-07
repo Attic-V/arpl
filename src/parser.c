@@ -298,10 +298,41 @@ static void get_while(void)
 	}
 }
 
+static void get_if(void)
+{
+	struct ir_ins else_label = new_ir_label();
+	struct ir_ins exit_label = new_ir_label();
+
+	struct token ktok = consume(token_if);
+	consume(token_lparen);
+	struct dtype *ctype = get_expr();
+	emit(new_ir_not());
+	emit(new_ir_jmpif(else_label));
+	consume(token_rparen);
+	get_stmt();
+	if (match(token_else)) {
+		emit(new_ir_jmp(exit_label));
+		emit(else_label);
+		get_stmt();
+		emit(exit_label);
+	} else {
+		emit(else_label);
+	}
+
+	if (ctype->type != dtype_bool) {
+		fprintf(
+			stderr, "%d: condition to if must be bool\n",
+			ktok.line
+		);
+		exit(1);
+	}
+}
+
 static void get_stmt(void)
 {
 	switch (peek().type) {
 	case token_while: get_while(); break;
+	case token_if: get_if(); break;
 	default: get_expstm(); break;
 	}
 }

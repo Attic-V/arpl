@@ -110,6 +110,8 @@ struct token get_token(void)
 		if (does_lex_equ("true")) type = token_true;
 		if (does_lex_equ("false")) type = token_false;
 		if (does_lex_equ("while")) type = token_while;
+		if (does_lex_equ("if")) type = token_if;
+		if (does_lex_equ("else")) type = token_else;
 
 		return make_token(type);
 	}

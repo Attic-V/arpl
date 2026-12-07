@@ -20,6 +20,8 @@ enum token_type {
 	token_while,
 	token_pipe_pipe,
 	token_and_and,
+	token_if,
+	token_else,
 };
 
 struct token {
