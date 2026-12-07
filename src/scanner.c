@@ -87,6 +87,11 @@ struct token get_token(void)
 		return make_token(token_star);
 	}
 
+	if (*cur == '|' && cur[1] == '|') {
+		cur += 2;
+		return make_token(token_pipe_pipe);
+	}
+
 	if (is_id_char(*cur)) {
 		while (is_id_char(*cur)) {
 			cur++;

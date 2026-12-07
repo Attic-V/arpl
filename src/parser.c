@@ -189,9 +189,42 @@ static struct dtype *get_sum(void)
 	return ltype;
 }
 
+static struct dtype *get_or(void)
+{
+	struct dtype *lt = get_sum();
+
+	while (check(token_pipe_pipe)) {
+		struct ir_ins true_label = new_ir_label();
+		struct ir_ins exit_label = new_ir_label();
+
+		struct token token = consume(token_pipe_pipe);
+
+		emit(new_ir_jmpif(true_label));
+		struct dtype *rt = get_sum();
+		emit(new_ir_jmpif(true_label));
+		emit(new_ir_push(new_ir_imm_bool(false)));
+		emit(new_ir_jmp(exit_label));
+		emit(true_label);
+		emit(new_ir_push(new_ir_imm_bool(true)));
+		emit(exit_label);
+
+		if (lt->type != dtype_bool || rt->type != dtype_bool) {
+			fprintf(
+				stderr, "%d: argument to or must be bool\n",
+				token.line
+			);
+			exit(1);
+		}
+
+		lt = new_dtype_bool();
+	}
+
+	return lt;
+}
+
 static struct dtype *get_expr(void)
 {
-	return get_sum();
+	return get_or();
 }
 
 static void get_expstm(void)

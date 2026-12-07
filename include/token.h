@@ -18,6 +18,7 @@ enum token_type {
 	token_false,
 	token_star,
 	token_while,
+	token_pipe_pipe,
 };
 
 struct token {
