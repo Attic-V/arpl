@@ -22,6 +22,10 @@ static struct ir_ins *ins_arr;
 static size_t ins_arr_len;
 static size_t ins_arr_cap;
 
+static struct ir_fn *fn_arr;
+static size_t fn_arr_len;
+static size_t fn_arr_cap;
+
 static void get_stmt(void);
 
 static void buffer_next_token(void)
@@ -90,6 +94,16 @@ static void emit(struct ir_ins ins)
 	}
 
 	ins_arr[ins_arr_len++] = ins;
+}
+
+static void emit_fn(struct ir_fn fn)
+{
+	if (fn_arr_len == fn_arr_cap) {
+		fn_arr_cap *= 2;
+		fn_arr = realloc(fn_arr, sizeof(*fn_arr) * fn_arr_cap);
+	}
+
+	fn_arr[fn_arr_len++] = fn;
 }
 
 static struct dtype *get_primary_number(void)
@@ -337,7 +351,7 @@ static void get_stmt(void)
 	}
 }
 
-static struct ir_fn get_fn(void)
+static void get_fn(void)
 {
 	ins_arr_len = 0;
 	ins_arr_cap = 1;
@@ -350,15 +364,20 @@ static struct ir_fn get_fn(void)
 
 	consume(token_rbrace);
 
-	struct ir_fn fn = new_ir_fn(ins_arr, ins_arr_len);
-	return fn;
+	emit_fn(new_ir_fn(ins_arr, ins_arr_len));
 }
 
 struct ir parse(void)
 {
-	struct ir_fn fn = get_fn();
+	fn_arr_len = 0;
+	fn_arr_cap = 1;
+	fn_arr = malloc(sizeof(*fn_arr) * fn_arr_cap);
 
-	struct ir ir = new_ir(fn);
+	while (!check(token_eof)) {
+		get_fn();
+	}
+
+	struct ir ir = new_ir(fn_arr, fn_arr_len);
 	debug_ir(ir);
 	return ir;
 }

@@ -95,9 +95,10 @@ struct ir_fn {
 struct ir_fn new_ir_fn(struct ir_ins *ins_arr, size_t ins_arr_len);
 
 struct ir {
-	struct ir_fn fn;
+	struct ir_fn *fn_arr;
+	size_t fn_arr_len;
 };
 
-struct ir new_ir(struct ir_fn fn);
+struct ir new_ir(struct ir_fn *fn_arr, size_t fn_arr_len);
 
 #endif

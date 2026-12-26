@@ -101,11 +101,15 @@ static void visit_fn(struct ir_fn fn)
 	for (size_t i = 0; i < fn.ins_arr_len; i++) {
 		visit_ins(fn.ins_arr[i]);
 	}
+
+	emit("\n");
 }
 
 static void visit_ir(struct ir ir)
 {
-	visit_fn(ir.fn);
+	for (size_t i = 0; i < ir.fn_arr_len; i++) {
+		visit_fn(ir.fn_arr[i]);
+	}
 }
 
 void debug_ir(struct ir ir)
