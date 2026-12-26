@@ -94,11 +94,18 @@ static void visit_ins(struct ir_ins ins)
 	}
 }
 
+static void visit_fn(struct ir_fn fn)
+{
+	emit("fn\n");
+
+	for (size_t i = 0; i < fn.ins_arr_len; i++) {
+		visit_ins(fn.ins_arr[i]);
+	}
+}
+
 static void visit_ir(struct ir ir)
 {
-	for (size_t i = 0; i < ir.ins_arr_len; i++) {
-		visit_ins(ir.ins_arr[i]);
-	}
+	visit_fn(ir.fn);
 }
 
 void debug_ir(struct ir ir)

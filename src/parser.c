@@ -337,16 +337,28 @@ static void get_stmt(void)
 	}
 }
 
-struct ir parse(void)
+static struct ir_fn get_fn(void)
 {
 	ins_arr_len = 0;
 	ins_arr_cap = 1;
 	ins_arr = malloc(sizeof(*ins_arr) * ins_arr_cap);
 
-	get_stmt();
-	(void)match;
+	consume(token_fn);
+	consume(token_lbrace);
 
-	struct ir ir = new_ir(ins_arr, ins_arr_len);
+	get_stmt();
+
+	consume(token_rbrace);
+
+	struct ir_fn fn = new_ir_fn(ins_arr, ins_arr_len);
+	return fn;
+}
+
+struct ir parse(void)
+{
+	struct ir_fn fn = get_fn();
+
+	struct ir ir = new_ir(fn);
 	debug_ir(ir);
 	return ir;
 }

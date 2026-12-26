@@ -80,10 +80,17 @@ struct ir_ins new_ir_pop(void)
 	return ins;
 }
 
-struct ir new_ir(struct ir_ins *ins_arr, size_t ins_arr_len)
+struct ir_fn new_ir_fn(struct ir_ins *ins_arr, size_t ins_arr_len)
 {
-	return (struct ir){
+	return (struct ir_fn){
 		.ins_arr = ins_arr,
 		.ins_arr_len = ins_arr_len,
+	};
+}
+
+struct ir new_ir(struct ir_fn fn)
+{
+	return (struct ir){
+		.fn = fn,
 	};
 }
