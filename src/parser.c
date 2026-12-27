@@ -360,7 +360,9 @@ static void get_fn(void)
 	consume(token_fn);
 	consume(token_lbrace);
 
-	get_stmt();
+	while (!check(token_rbrace)) {
+		get_stmt();
+	}
 
 	consume(token_rbrace);
 
