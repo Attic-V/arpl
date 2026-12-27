@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "token.h"
+
 enum ir_imm_type {
 	ir_ulong,
 	ir_bool,
@@ -90,9 +92,13 @@ struct ir_ins new_ir_jmpif(struct ir_ins label);
 struct ir_fn {
 	struct ir_ins *ins_arr;
 	size_t ins_arr_len;
+	struct token id_token;
 };
 
-struct ir_fn new_ir_fn(struct ir_ins *ins_arr, size_t ins_arr_len);
+struct ir_fn new_ir_fn(
+	struct ir_ins *ins_arr, size_t ins_arr_len,
+	struct token id_token
+);
 
 struct ir {
 	struct ir_fn *fn_arr;

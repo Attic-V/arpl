@@ -8,6 +8,7 @@
 #include "ir_debug.h"
 #include "parser.h"
 #include "scanner.h"
+#include "symbol_table.h"
 #include "token.h"
 
 #define rbuf_size 8
@@ -358,6 +359,18 @@ static void get_fn(void)
 	ins_arr = malloc(sizeof(*ins_arr) * ins_arr_cap);
 
 	consume(token_fn);
+	struct token id_tok = consume(token_identifier);
+
+	if (st_contains(id_tok)) {
+		fprintf(
+			stderr, "%d: symbol '%.*s' has already been declared\n",
+			id_tok.line,
+			id_tok.len, id_tok.lexeme
+		);
+		exit(1);
+	}
+	st_add(id_tok);
+
 	consume(token_lbrace);
 
 	while (!check(token_rbrace)) {
@@ -366,7 +379,7 @@ static void get_fn(void)
 
 	consume(token_rbrace);
 
-	emit_fn(new_ir_fn(ins_arr, ins_arr_len));
+	emit_fn(new_ir_fn(ins_arr, ins_arr_len, id_tok));
 }
 
 struct ir parse(void)

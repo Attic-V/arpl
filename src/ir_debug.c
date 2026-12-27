@@ -96,7 +96,7 @@ static void visit_ins(struct ir_ins ins)
 
 static void visit_fn(struct ir_fn fn)
 {
-	emit("fn\n");
+	emit("fn %.*s\n", fn.id_token.len, fn.id_token.lexeme);
 
 	for (size_t i = 0; i < fn.ins_arr_len; i++) {
 		visit_ins(fn.ins_arr[i]);

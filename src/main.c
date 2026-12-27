@@ -4,6 +4,7 @@
 #include "ir.h"
 #include "parser.h"
 #include "scanner.h"
+#include "symbol_table.h"
 #include "token.h"
 
 int main(int argc, char **argv)
@@ -18,6 +19,7 @@ int main(int argc, char **argv)
 
 	init_scanner(source);
 
+	st_init();
 	init_parser();
 	parse();
 
