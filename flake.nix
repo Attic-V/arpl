@@ -13,7 +13,6 @@
 			packages = [
 				pkgs.gnumake
 				pkgs.nasm
-				pkgs.doxygen
 			];
 
 			shellHook = ''
