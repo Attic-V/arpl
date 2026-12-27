@@ -107,6 +107,21 @@ static void emit_fn(struct ir_fn fn)
 	fn_arr[fn_arr_len++] = fn;
 }
 
+static struct dtype *get_dtype(void)
+{
+	switch (peek().type) {
+	case token_ulong:
+		consume(token_ulong);
+		return new_dtype_ulong();
+	default:
+		fprintf(
+			stderr, "%d: expected type, found %s\n",
+			peek().line, get_token_type_str(peek().type)
+		);
+		exit(1);
+	}
+}
+
 static struct dtype *get_primary_number(void)
 {
 	struct token number = consume(token_number);
@@ -369,7 +384,10 @@ static void get_fn(void)
 		);
 		exit(1);
 	}
-	st_add(id_tok);
+
+	struct dtype *dtype = get_dtype();
+
+	st_add(id_tok, dtype);
 
 	consume(token_lbrace);
 
