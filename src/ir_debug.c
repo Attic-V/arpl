@@ -21,6 +21,10 @@ static void visit_dtype(struct dtype *dtype)
 	switch (dtype->type) {
 	case dtype_ulong: emit("ulong"); break;
 	case dtype_bool: emit("bool"); break;
+	case dtype_fn:
+		emit("fn ");
+		visit_dtype(dtype->fn.return_type);
+		break;
 	}
 }
 

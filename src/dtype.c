@@ -18,3 +18,10 @@ struct dtype *new_dtype_bool(void)
 {
 	return new(dtype_bool);
 }
+
+struct dtype *new_dtype_fn(struct dtype *return_type)
+{
+	struct dtype *t = new(dtype_fn);
+	t->fn.return_type = return_type;
+	return t;
+}

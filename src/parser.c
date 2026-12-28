@@ -443,7 +443,8 @@ static void get_fn(void)
 		exit(1);
 	}
 
-	struct dtype *dtype = get_dtype();
+	struct dtype *return_type = get_dtype();
+	struct dtype *dtype = new_dtype_fn(return_type);
 
 	st_add(id_tok, dtype);
 
