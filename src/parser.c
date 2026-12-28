@@ -358,11 +358,23 @@ static void get_if(void)
 	}
 }
 
+static void get_block(void)
+{
+	consume(token_lbrace);
+
+	while (!check(token_rbrace)) {
+		get_stmt();
+	}
+
+	consume(token_rbrace);
+}
+
 static void get_stmt(void)
 {
 	switch (peek().type) {
 	case token_while: get_while(); break;
 	case token_if: get_if(); break;
+	case token_lbrace: get_block(); break;
 	default: get_expstm(); break;
 	}
 }
