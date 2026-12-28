@@ -22,6 +22,7 @@ enum token_type {
 	token_and_and,
 	token_if,
 	token_else,
+	token_var,
 };
 
 struct token {

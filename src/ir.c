@@ -82,13 +82,16 @@ struct ir_ins new_ir_pop(void)
 
 struct ir_fn new_ir_fn(
 	struct ir_ins *ins_arr, size_t ins_arr_len,
-	struct token id_token
+	struct token id_token,
+	struct symbol *local_arr, size_t local_arr_len
 )
 {
 	return (struct ir_fn){
 		.ins_arr = ins_arr,
 		.ins_arr_len = ins_arr_len,
 		.id_token = id_token,
+		.local_arr = local_arr,
+		.local_arr_len = local_arr_len,
 	};
 }
 

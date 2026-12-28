@@ -16,6 +16,14 @@ static void emit(char *fmt, ...)
 	va_end(ap);
 }
 
+static void visit_dtype(struct dtype *dtype)
+{
+	switch (dtype->type) {
+	case dtype_ulong: emit("ulong"); break;
+	case dtype_bool: emit("bool"); break;
+	}
+}
+
 static void visit_imm(struct ir_imm imm)
 {
 	emit("imm ");
@@ -97,6 +105,14 @@ static void visit_ins(struct ir_ins ins)
 static void visit_fn(struct ir_fn fn)
 {
 	emit("fn %.*s\n", fn.id_token.len, fn.id_token.lexeme);
+
+	emit("[");
+	for (size_t i = 0; i < fn.local_arr_len; i++) {
+		emit("%d ", fn.local_arr[i].uid);
+		visit_dtype(fn.local_arr[i].dtype);
+		if (i < fn.local_arr_len - 1) emit(", ");
+	}
+	emit("]\n");
 
 	for (size_t i = 0; i < fn.ins_arr_len; i++) {
 		visit_ins(fn.ins_arr[i]);

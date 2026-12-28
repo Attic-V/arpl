@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "symbol_table.h"
 #include "token.h"
 
 enum ir_imm_type {
@@ -93,11 +94,14 @@ struct ir_fn {
 	struct ir_ins *ins_arr;
 	size_t ins_arr_len;
 	struct token id_token;
+	struct symbol *local_arr;
+	size_t local_arr_len;
 };
 
 struct ir_fn new_ir_fn(
 	struct ir_ins *ins_arr, size_t ins_arr_len,
-	struct token id_token
+	struct token id_token,
+	struct symbol *local_arr, size_t local_arr_len
 );
 
 struct ir {

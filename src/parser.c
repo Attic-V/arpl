@@ -27,6 +27,10 @@ static struct ir_fn *fn_arr;
 static size_t fn_arr_len;
 static size_t fn_arr_cap;
 
+static struct symbol *local_arr;
+static size_t local_arr_len;
+static size_t local_arr_cap;
+
 static void get_stmt(void);
 
 static void buffer_next_token(void)
@@ -105,6 +109,19 @@ static void emit_fn(struct ir_fn fn)
 	}
 
 	fn_arr[fn_arr_len++] = fn;
+}
+
+static void add_local(struct symbol s)
+{
+	if (local_arr_len == local_arr_cap) {
+		local_arr_cap *= 2;
+		local_arr = realloc(
+			local_arr,
+			sizeof(*local_arr) * local_arr_cap
+		);
+	}
+
+	local_arr[local_arr_len++] = s;
 }
 
 static struct dtype *get_dtype(void)
@@ -361,12 +378,35 @@ static void get_if(void)
 static void get_block(void)
 {
 	consume(token_lbrace);
+	st_open_scope();
 
 	while (!check(token_rbrace)) {
 		get_stmt();
 	}
 
+	st_close_scope();
 	consume(token_rbrace);
+}
+
+static void get_var(void)
+{
+	consume(token_var);
+	struct token id = consume(token_identifier);
+	struct dtype *type = get_dtype();
+	consume(token_semicolon);
+
+	if (st_get_depth(id) == 0) {
+		fprintf(
+			stderr, "%d: redeclaration of symbol '%.*s'\n",
+			id.line,
+			id.len, id.lexeme
+		);
+		exit(1);
+	}
+	st_add(id, type);
+
+	struct symbol symbol = st_get(id);
+	add_local(symbol);
 }
 
 static void get_stmt(void)
@@ -375,6 +415,7 @@ static void get_stmt(void)
 	case token_while: get_while(); break;
 	case token_if: get_if(); break;
 	case token_lbrace: get_block(); break;
+	case token_var: get_var(); break;
 	default: get_expstm(); break;
 	}
 }
@@ -385,12 +426,17 @@ static void get_fn(void)
 	ins_arr_cap = 1;
 	ins_arr = malloc(sizeof(*ins_arr) * ins_arr_cap);
 
+	local_arr_len = 0;
+	local_arr_cap = 1;
+	local_arr = malloc(sizeof(*local_arr) * local_arr_cap);
+
 	consume(token_fn);
 	struct token id_tok = consume(token_identifier);
 
-	if (st_contains(id_tok)) {
+	if (st_get_depth(id_tok) == 0) {
 		fprintf(
-			stderr, "%d: symbol '%.*s' has already been declared\n",
+			stderr, "%d: "
+			"symbol '%.*s' already declared in immediate scope\n",
 			id_tok.line,
 			id_tok.len, id_tok.lexeme
 		);
@@ -403,7 +449,11 @@ static void get_fn(void)
 
 	get_block();
 
-	emit_fn(new_ir_fn(ins_arr, ins_arr_len, id_tok));
+	emit_fn(new_ir_fn(
+		ins_arr, ins_arr_len,
+		id_tok,
+		local_arr, local_arr_len
+	));
 }
 
 struct ir parse(void)
@@ -412,9 +462,13 @@ struct ir parse(void)
 	fn_arr_cap = 1;
 	fn_arr = malloc(sizeof(*fn_arr) * fn_arr_cap);
 
+	st_open_scope();
+
 	while (!check(token_eof)) {
 		get_fn();
 	}
+
+	st_close_scope();
 
 	struct ir ir = new_ir(fn_arr, fn_arr_len);
 	debug_ir(ir);
