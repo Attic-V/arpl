@@ -401,13 +401,7 @@ static void get_fn(void)
 
 	st_add(id_tok, dtype);
 
-	consume(token_lbrace);
-
-	while (!check(token_rbrace)) {
-		get_stmt();
-	}
-
-	consume(token_rbrace);
+	get_block();
 
 	emit_fn(new_ir_fn(ins_arr, ins_arr_len, id_tok));
 }
