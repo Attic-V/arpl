@@ -42,6 +42,9 @@
 * struct
 * prototype
 
+======== File Inclusion ========
+* include
+
 ======== Linkage ========
 * global (functions have internal linkage by default and can be declared global
   to gain external linkage)
