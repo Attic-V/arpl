@@ -453,7 +453,8 @@ static void get_fn(void)
 	emit_fn(new_ir_fn(
 		ins_arr, ins_arr_len,
 		id_tok,
-		local_arr, local_arr_len
+		local_arr, local_arr_len,
+		dtype
 	));
 }
 

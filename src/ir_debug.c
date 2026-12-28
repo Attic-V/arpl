@@ -108,7 +108,9 @@ static void visit_ins(struct ir_ins ins)
 
 static void visit_fn(struct ir_fn fn)
 {
-	emit("fn %.*s\n", fn.id_token.len, fn.id_token.lexeme);
+	emit(": %.*s ", fn.id_token.len, fn.id_token.lexeme);
+	visit_dtype(fn.signature);
+	emit("\n");
 
 	emit("[");
 	for (size_t i = 0; i < fn.local_arr_len; i++) {
