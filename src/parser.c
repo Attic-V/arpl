@@ -169,12 +169,31 @@ static struct dtype *get_primary_bool(void)
 	return new_dtype_bool();
 }
 
+static struct dtype *get_primary_name(void)
+{
+	struct token id = consume(token_identifier);
+
+	if (st_get_depth(id) == -1) {
+		fprintf(
+			stderr, "%d: symbol '%.*s' does not exist\n",
+			id.line,
+			id.len, id.lexeme
+		);
+		exit(1);
+	}
+
+	struct symbol symbol = st_get(id);
+	emit(new_ir_push(symbol.uid));
+	return symbol.dtype;
+}
+
 static struct dtype *get_primary(void)
 {
 	switch (peek().type) {
 	case token_number: return get_primary_number();
 	case token_true: return get_primary_bool();
 	case token_false: return get_primary_bool();
+	case token_identifier: return get_primary_name();
 	default:
 		fprintf(
 			stderr, "%d: expected expression, found %s\n",

@@ -93,6 +93,11 @@ static void visit_jmpif(struct ir_jmpif jmpif)
 	emit("jmpif %d\n", jmpif.label_id);
 }
 
+static void visit_push(struct ir_push push)
+{
+	emit("push %zu\n", push.uid);
+}
+
 static void visit_ins(struct ir_ins ins)
 {
 	if (ins.type != ir_label) {
@@ -108,6 +113,7 @@ static void visit_ins(struct ir_ins ins)
 	case ir_not: visit_not(ins.not); break;
 	case ir_jmp: visit_jmp(ins.jmp); break;
 	case ir_jmpif: visit_jmpif(ins.jmpif); break;
+	case ir_push: visit_push(ins.push); break;
 	}
 }
 

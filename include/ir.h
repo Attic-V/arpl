@@ -49,6 +49,10 @@ struct ir_jmpif {
 	int label_id;
 };
 
+struct ir_push {
+	size_t uid;
+};
+
 enum ir_ins_type {
 	ir_imm,
 	ir_add,
@@ -58,6 +62,7 @@ enum ir_ins_type {
 	ir_not,
 	ir_jmp,
 	ir_jmpif,
+	ir_push,
 };
 
 struct ir_ins {
@@ -71,6 +76,7 @@ struct ir_ins {
 		struct ir_not not;
 		struct ir_jmp jmp;
 		struct ir_jmpif jmpif;
+		struct ir_push push;
 	};
 };
 
@@ -83,6 +89,7 @@ struct ir_ins new_ir_label(void);
 struct ir_ins new_ir_not(void);
 struct ir_ins new_ir_jmp(struct ir_ins label);
 struct ir_ins new_ir_jmpif(struct ir_ins label);
+struct ir_ins new_ir_push(size_t uid);
 
 struct ir_fn {
 	struct ir_ins *ins_arr;

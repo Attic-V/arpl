@@ -73,6 +73,13 @@ struct ir_ins new_ir_pop(void)
 	return ins;
 }
 
+struct ir_ins new_ir_push(size_t uid)
+{
+	struct ir_ins ins = new_ins(ir_push);
+	ins.push.uid = uid;
+	return ins;
+}
+
 struct ir_fn new_ir_fn(
 	struct ir_ins *ins_arr, size_t ins_arr_len,
 	struct token id_token,
