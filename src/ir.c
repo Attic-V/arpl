@@ -1,31 +1,31 @@
 #include "ir.h"
 
-static struct ir_imm new_imm(enum ir_imm_type type)
-{
-	return (struct ir_imm){
-		.type = type,
-	};
-}
-
-struct ir_imm new_ir_imm_ulong(uint64_t val)
-{
-	struct ir_imm imm = new_imm(ir_ulong);
-	imm.ulong_ = val;
-	return imm;
-}
-
-struct ir_imm new_ir_imm_bool(bool val)
-{
-	struct ir_imm imm = new_imm(ir_bool);
-	imm.bool_ = val;
-	return imm;
-}
-
 static struct ir_ins new_ins(enum ir_ins_type type)
 {
 	return (struct ir_ins){
 		.type = type,
 	};
+}
+
+static struct ir_ins new_imm(enum ir_imm_type type)
+{
+	struct ir_ins ins = new_ins(ir_imm);
+	ins.imm.type = type;
+	return ins;
+}
+
+struct ir_ins new_ir_imm_ulong(uint64_t val)
+{
+	struct ir_ins ins = new_imm(ir_ulong);
+	ins.imm.ulong_ = val;
+	return ins;
+}
+
+struct ir_ins new_ir_imm_bool(bool val)
+{
+	struct ir_ins ins = new_imm(ir_bool);
+	ins.imm.bool_ = val;
+	return ins;
 }
 
 struct ir_ins new_ir_not(void)
@@ -59,13 +59,6 @@ struct ir_ins new_ir_label(void)
 struct ir_ins new_ir_mul(void)
 {
 	return new_ins(ir_mul);
-}
-
-struct ir_ins new_ir_push(struct ir_imm imm)
-{
-	struct ir_ins ins = new_ins(ir_push);
-	ins.push.imm = imm;
-	return ins;
 }
 
 struct ir_ins new_ir_add(void)

@@ -21,13 +21,6 @@ struct ir_imm {
 	};
 };
 
-struct ir_imm new_ir_imm_ulong(uint64_t val);
-struct ir_imm new_ir_imm_bool(bool val);
-
-struct ir_push {
-	struct ir_imm imm;
-};
-
 struct ir_add {
 	char _;
 };
@@ -57,7 +50,7 @@ struct ir_jmpif {
 };
 
 enum ir_ins_type {
-	ir_push,
+	ir_imm,
 	ir_add,
 	ir_mul,
 	ir_pop,
@@ -70,7 +63,7 @@ enum ir_ins_type {
 struct ir_ins {
 	enum ir_ins_type type;
 	union {
-		struct ir_push push;
+		struct ir_imm imm;
 		struct ir_add add;
 		struct ir_mul mul;
 		struct ir_pop pop;
@@ -81,7 +74,8 @@ struct ir_ins {
 	};
 };
 
-struct ir_ins new_ir_push(struct ir_imm imm);
+struct ir_ins new_ir_imm_ulong(uint64_t val);
+struct ir_ins new_ir_imm_bool(bool val);
 struct ir_ins new_ir_add(void);
 struct ir_ins new_ir_mul(void);
 struct ir_ins new_ir_pop(void);

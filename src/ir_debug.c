@@ -50,12 +50,7 @@ static void visit_imm(struct ir_imm imm)
 		emit("bool %s", imm.bool_ ? "true" : "false");
 		break;
 	}
-}
 
-static void visit_push(struct ir_push push)
-{
-	emit("push ");
-	visit_imm(push.imm);
 	emit("\n");
 }
 
@@ -105,7 +100,7 @@ static void visit_ins(struct ir_ins ins)
 	}
 
 	switch (ins.type) {
-	case ir_push: visit_push(ins.push); break;
+	case ir_imm: visit_imm(ins.imm); break;
 	case ir_add: visit_add(ins.add); break;
 	case ir_mul: visit_mul(ins.mul); break;
 	case ir_pop: visit_pop(ins.pop); break;
