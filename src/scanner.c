@@ -85,6 +85,9 @@ struct token get_token(void)
 	case '*':
 		cur++;
 		return make_token(token_star);
+	case ',':
+		cur++;
+		return make_token(token_comma);
 	}
 
 	if (*cur == '|' && cur[1] == '|') {

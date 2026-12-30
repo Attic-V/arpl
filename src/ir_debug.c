@@ -6,6 +6,8 @@
 static char *debug_path = "debug.ir";
 static FILE *debug_fp;
 
+static void visit_dtype(struct dtype *dtype);
+
 static void emit(char *fmt, ...)
 {
 	va_list ap;
@@ -16,15 +18,23 @@ static void emit(char *fmt, ...)
 	va_end(ap);
 }
 
+static void visit_dtype_fn(struct dtype_fn fn)
+{
+	emit("fn(");
+	for (size_t i = 0; i < fn.param_type_arr_len; i++) {
+		visit_dtype(fn.param_type_arr[i]);
+		if (i < fn.param_type_arr_len - 1) emit(", ");
+	}
+	emit(") ");
+	visit_dtype(fn.return_type);
+}
+
 static void visit_dtype(struct dtype *dtype)
 {
 	switch (dtype->type) {
 	case dtype_ulong: emit("ulong"); break;
 	case dtype_bool: emit("bool"); break;
-	case dtype_fn:
-		emit("fn ");
-		visit_dtype(dtype->fn.return_type);
-		break;
+	case dtype_fn: visit_dtype_fn(dtype->fn); break;
 	}
 }
 
@@ -69,7 +79,7 @@ static void visit_pop(struct ir_pop pop)
 
 static void visit_label(struct ir_label label)
 {
-	emit("label %d\n", label.id);
+	emit(".%d\n", label.id);
 }
 
 static void visit_not(struct ir_not not)
@@ -108,11 +118,19 @@ static void visit_ins(struct ir_ins ins)
 
 static void visit_fn(struct ir_fn fn)
 {
-	emit(": %.*s ", fn.id_token.len, fn.id_token.lexeme);
+	emit("%.*s: ", fn.id_token.len, fn.id_token.lexeme);
 	visit_dtype(fn.signature);
 	emit("\n");
 
-	emit("[");
+	emit("{param}[");
+	for (size_t i = 0; i < fn.param_arr_len; i++) {
+		emit("%d ", fn.param_arr[i].uid);
+		visit_dtype(fn.param_arr[i].dtype);
+		if (i < fn.param_arr_len - 1) emit(", ");
+	}
+	emit("]\n");
+
+	emit("{local}[");
 	for (size_t i = 0; i < fn.local_arr_len; i++) {
 		emit("%d ", fn.local_arr[i].uid);
 		visit_dtype(fn.local_arr[i].dtype);

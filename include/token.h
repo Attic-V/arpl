@@ -23,6 +23,7 @@ enum token_type {
 	token_if,
 	token_else,
 	token_var,
+	token_comma,
 };
 
 struct token {

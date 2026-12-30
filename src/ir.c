@@ -84,6 +84,7 @@ struct ir_fn new_ir_fn(
 	struct ir_ins *ins_arr, size_t ins_arr_len,
 	struct token id_token,
 	struct symbol *local_arr, size_t local_arr_len,
+	struct symbol *param_arr, size_t param_arr_len,
 	struct dtype *signature
 )
 {
@@ -94,6 +95,8 @@ struct ir_fn new_ir_fn(
 		.local_arr = local_arr,
 		.local_arr_len = local_arr_len,
 		.signature = signature,
+		.param_arr = param_arr,
+		.param_arr_len = param_arr_len,
 	};
 }
 

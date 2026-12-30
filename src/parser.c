@@ -443,17 +443,74 @@ static void get_fn(void)
 		exit(1);
 	}
 
+	size_t p_builder_arr_len = 0;
+	size_t p_builder_arr_cap = 1;
+	struct dtype **p_builder_arr_type =
+		malloc(sizeof(*p_builder_arr_type) * p_builder_arr_cap);
+	struct token *p_builder_arr_id =
+		malloc(sizeof(*p_builder_arr_id) * p_builder_arr_cap);
+
+	consume(token_lparen);
+	if (!check(token_rparen)) do {
+		struct token param_id = consume(token_identifier);
+		struct dtype *param_type = get_dtype();
+
+		if (p_builder_arr_len == p_builder_arr_cap) {
+			p_builder_arr_cap *= 2;
+
+			p_builder_arr_type = realloc(
+				p_builder_arr_type,
+				sizeof(*p_builder_arr_type) * p_builder_arr_cap
+			);
+			p_builder_arr_id = realloc(
+				p_builder_arr_id,
+				sizeof(*p_builder_arr_id) * p_builder_arr_cap
+			);
+		}
+
+		p_builder_arr_type[p_builder_arr_len] = param_type;
+		p_builder_arr_id[p_builder_arr_len] = param_id;
+		p_builder_arr_len++;
+	} while (match(token_comma));
+	consume(token_rparen);
+
 	struct dtype *return_type = get_dtype();
-	struct dtype *dtype = new_dtype_fn(return_type);
+	struct dtype *dtype = new_dtype_fn(
+		p_builder_arr_type, p_builder_arr_len,
+		return_type
+	);
 
 	st_add(id_tok, dtype);
+	st_open_scope();
+
+	struct symbol *param_arr =
+		malloc(sizeof(*param_arr) * p_builder_arr_len);
+
+	for (size_t i = 0; i < p_builder_arr_len; i++) {
+		struct token param_id = p_builder_arr_id[i];
+		struct dtype *param_type = p_builder_arr_type[i];
+
+		if (st_get_depth(p_builder_arr_id[i]) == 0) {
+			fprintf(
+				stderr, "%d: redeclaration of '%.*s'\n",
+				param_id.line,
+				param_id.len, param_id.lexeme
+			);
+			exit(1);
+		}
+
+		st_add(param_id, param_type);
+		param_arr[i] = st_get(param_id);
+	}
 
 	get_block();
+	st_close_scope();
 
 	emit_fn(new_ir_fn(
 		ins_arr, ins_arr_len,
 		id_tok,
 		local_arr, local_arr_len,
+		param_arr, p_builder_arr_len,
 		dtype
 	));
 }

@@ -2,6 +2,8 @@
 #define dtype_h
 
 struct dtype_fn {
+	struct dtype **param_type_arr;
+	size_t param_type_arr_len;
 	struct dtype *return_type;
 };
 
@@ -20,6 +22,9 @@ struct dtype {
 
 struct dtype *new_dtype_ulong(void);
 struct dtype *new_dtype_bool(void);
-struct dtype *new_dtype_fn(struct dtype *return_type);
+struct dtype *new_dtype_fn(
+	struct dtype **param_type_arr, size_t param_type_arr_len,
+	struct dtype *return_type
+);
 
 #endif

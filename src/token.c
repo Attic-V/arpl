@@ -37,6 +37,7 @@ char *get_token_type_str(enum token_type type)
 	case token_if: return "if";
 	case token_else: return "else";
 	case token_var: return "var";
+	case token_comma: return "comma";
 	}
 
 	abort();
