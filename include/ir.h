@@ -21,6 +21,28 @@ struct ir_imm {
 	};
 };
 
+struct ir_imm new_ir_imm_ulong(uint64_t val);
+struct ir_imm new_ir_imm_bool(bool val);
+
+struct ir_vref {
+	size_t uid;
+};
+
+struct ir_vref new_ir_vref(size_t uid);
+
+enum ir_push_type {
+	ir_push_imm,
+	ir_push_vref,
+};
+
+struct ir_push {
+	enum ir_push_type type;
+	union {
+		struct ir_imm imm;
+		struct ir_vref vref;
+	};
+};
+
 struct ir_add {
 	char _;
 };
@@ -49,12 +71,7 @@ struct ir_jmpif {
 	int label_id;
 };
 
-struct ir_push {
-	size_t uid;
-};
-
 enum ir_ins_type {
-	ir_imm,
 	ir_add,
 	ir_mul,
 	ir_pop,
@@ -68,7 +85,6 @@ enum ir_ins_type {
 struct ir_ins {
 	enum ir_ins_type type;
 	union {
-		struct ir_imm imm;
 		struct ir_add add;
 		struct ir_mul mul;
 		struct ir_pop pop;
@@ -80,8 +96,6 @@ struct ir_ins {
 	};
 };
 
-struct ir_ins new_ir_imm_ulong(uint64_t val);
-struct ir_ins new_ir_imm_bool(bool val);
 struct ir_ins new_ir_add(void);
 struct ir_ins new_ir_mul(void);
 struct ir_ins new_ir_pop(void);
@@ -89,7 +103,8 @@ struct ir_ins new_ir_label(void);
 struct ir_ins new_ir_not(void);
 struct ir_ins new_ir_jmp(struct ir_ins label);
 struct ir_ins new_ir_jmpif(struct ir_ins label);
-struct ir_ins new_ir_push(size_t uid);
+struct ir_ins new_ir_push_imm(struct ir_imm imm);
+struct ir_ins new_ir_push_vref(struct ir_vref vref);
 
 struct ir_fn {
 	struct ir_ins *ins_arr;

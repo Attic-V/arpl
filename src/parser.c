@@ -147,16 +147,15 @@ static struct dtype *get_primary_number(void)
 	sprintf(buf, "%.*s", number.len, number.lexeme);
 	uint64_t value = strtoull(buf, NULL, 10);
 
-	struct ir_ins imm = new_ir_imm_ulong(value);
-
-	emit(imm);
+	struct ir_imm imm = new_ir_imm_ulong(value);
+	emit(new_ir_push_imm(imm));
 
 	return new_dtype_ulong();
 }
 
 static struct dtype *get_primary_bool(void)
 {
-	struct ir_ins imm;
+	struct ir_imm imm;
 
 	switch (advance().type) {
 	case token_true: imm = new_ir_imm_bool(true); break;
@@ -164,7 +163,7 @@ static struct dtype *get_primary_bool(void)
 	default: abort();
 	}
 
-	emit(imm);
+	emit(new_ir_push_imm(imm));
 
 	return new_dtype_bool();
 }
@@ -183,7 +182,7 @@ static struct dtype *get_primary_name(void)
 	}
 
 	struct symbol symbol = st_get(id);
-	emit(new_ir_push(symbol.uid));
+	emit(new_ir_push_vref(new_ir_vref(symbol.uid)));
 	return symbol.dtype;
 }
 
@@ -269,10 +268,10 @@ static struct dtype *get_and(void)
 		struct dtype *rt = get_sum();
 		emit(new_ir_not());
 		emit(new_ir_jmpif(true_label));
-		emit(new_ir_imm_bool(true));
+		emit(new_ir_push_imm(new_ir_imm_bool(true)));
 		emit(new_ir_jmp(exit_label));
 		emit(true_label);
-		emit(new_ir_imm_bool(false));
+		emit(new_ir_push_imm(new_ir_imm_bool(false)));
 		emit(exit_label);
 
 		if (lt->type != dtype_bool || rt->type != dtype_bool) {
@@ -302,10 +301,10 @@ static struct dtype *get_or(void)
 		emit(new_ir_jmpif(true_label));
 		struct dtype *rt = get_and();
 		emit(new_ir_jmpif(true_label));
-		emit(new_ir_imm_bool(false));
+		emit(new_ir_push_imm(new_ir_imm_bool(false)));
 		emit(new_ir_jmp(exit_label));
 		emit(true_label);
-		emit(new_ir_imm_bool(true));
+		emit(new_ir_push_imm(new_ir_imm_bool(true)));
 		emit(exit_label);
 
 		if (lt->type != dtype_bool || rt->type != dtype_bool) {

@@ -50,8 +50,11 @@ static void visit_imm(struct ir_imm imm)
 		emit("bool %s", imm.bool_ ? "true" : "false");
 		break;
 	}
+}
 
-	emit("\n");
+static void visit_vref(struct ir_vref vref)
+{
+	emit("vref %zu", vref.uid);
 }
 
 static void visit_add(struct ir_add add)
@@ -95,7 +98,12 @@ static void visit_jmpif(struct ir_jmpif jmpif)
 
 static void visit_push(struct ir_push push)
 {
-	emit("push %zu\n", push.uid);
+	emit("push ");
+	switch (push.type) {
+	case ir_push_imm: visit_imm(push.imm); break;
+	case ir_push_vref: visit_vref(push.vref); break;
+	}
+	emit("\n");
 }
 
 static void visit_ins(struct ir_ins ins)
@@ -105,7 +113,6 @@ static void visit_ins(struct ir_ins ins)
 	}
 
 	switch (ins.type) {
-	case ir_imm: visit_imm(ins.imm); break;
 	case ir_add: visit_add(ins.add); break;
 	case ir_mul: visit_mul(ins.mul); break;
 	case ir_pop: visit_pop(ins.pop); break;

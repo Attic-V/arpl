@@ -7,25 +7,25 @@ static struct ir_ins new_ins(enum ir_ins_type type)
 	};
 }
 
-static struct ir_ins new_imm(enum ir_imm_type type)
+static struct ir_imm new_imm(enum ir_imm_type type)
 {
-	struct ir_ins ins = new_ins(ir_imm);
-	ins.imm.type = type;
-	return ins;
+	return (struct ir_imm){
+		.type = type,
+	};
 }
 
-struct ir_ins new_ir_imm_ulong(uint64_t val)
+struct ir_imm new_ir_imm_ulong(uint64_t val)
 {
-	struct ir_ins ins = new_imm(ir_ulong);
-	ins.imm.ulong_ = val;
-	return ins;
+	struct ir_imm imm = new_imm(ir_ulong);
+	imm.ulong_ = val;
+	return imm;
 }
 
-struct ir_ins new_ir_imm_bool(bool val)
+struct ir_imm new_ir_imm_bool(bool val)
 {
-	struct ir_ins ins = new_imm(ir_bool);
-	ins.imm.bool_ = val;
-	return ins;
+	struct ir_imm imm = new_imm(ir_bool);
+	imm.bool_ = val;
+	return imm;
 }
 
 struct ir_ins new_ir_not(void)
@@ -73,10 +73,31 @@ struct ir_ins new_ir_pop(void)
 	return ins;
 }
 
-struct ir_ins new_ir_push(size_t uid)
+struct ir_vref new_ir_vref(size_t uid)
+{
+	return (struct ir_vref){
+		.uid = uid,
+	};
+}
+
+static struct ir_ins new_push(enum ir_push_type type)
 {
 	struct ir_ins ins = new_ins(ir_push);
-	ins.push.uid = uid;
+	ins.push.type = type;
+	return ins;
+}
+
+struct ir_ins new_ir_push_imm(struct ir_imm imm)
+{
+	struct ir_ins ins = new_push(ir_push_imm);
+	ins.push.imm = imm;
+	return ins;
+}
+
+struct ir_ins new_ir_push_vref(struct ir_vref vref)
+{
+	struct ir_ins ins = new_push(ir_push_vref);
+	ins.push.vref = vref;
 	return ins;
 }
 
