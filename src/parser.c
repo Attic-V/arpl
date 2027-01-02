@@ -460,6 +460,9 @@ static void get_fn(void)
 		exit(1);
 	}
 
+	// We do a builder first so that we can figure out what the function
+	// signature is. Then we can put the function in the symbol table, open
+	// the scope, and add parameters to the symbol table.
 	size_t p_builder_arr_len = 0;
 	size_t p_builder_arr_cap = 1;
 	struct dtype **p_builder_arr_type =
